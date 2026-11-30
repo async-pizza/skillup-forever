@@ -818,7 +818,7 @@ end
 local merchantPending = false
 local function RefreshTracker()
 	-- Price route uses only its own temporary list, including when its results change the route.
-	if not ns.ApplyingRoutePrices() then
+	if not ns.RoutePriceUpdateSkillLine() then
 		ns.SyncAuctionShoppingLists()
 	end
 	-- The switch turned off lays the section out too: its empty layout is what hides it.

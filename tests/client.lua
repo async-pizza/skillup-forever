@@ -1431,7 +1431,31 @@ function Client.load(options)
 		G.AuctionatorFullScanFrame = { inProgress = false }
 		G.AuctionatorIncrementalScanFrame = { doingFullScan = false }
 		G.AuctionatorShoppingFrame = { searchRunning = false }
+		local listeners = {}
+		function c.AuctionatorScanEvent(event)
+			for _, listener in ipairs(listeners[event] or {}) do
+				listener:ReceiveEvent(event)
+			end
+		end
 		G.Auctionator = {
+			FullScan = {
+				Events = { ScanStart = "full start", ScanComplete = "full complete", ScanFailed = "full failed" },
+			},
+			IncrementalScan = {
+				Events = {
+					ScanStart = "incremental start",
+					ScanComplete = "incremental complete",
+					ScanFailed = "incremental failed",
+				},
+			},
+			EventBus = {
+				Register = function(_, listener, events)
+					for _, event in ipairs(events) do
+						listeners[event] = listeners[event] or {}
+						table.insert(listeners[event], listener)
+					end
+				end,
+			},
 			API = {
 				v1 = {
 					GetAuctionPriceByItemID = function(_, itemID)

@@ -70,15 +70,20 @@ end
 -- An explicit route search may change a followed route once a requested observation arrives.
 ---@type table<integer, SkillUpPrice|false>
 local routeQuotes = {}
-local applyingRoutePrices = false
+---@type integer?
+local routeQuoteSkillLine
+---@type integer?
+local routePriceUpdateSkillLine
 
----@return boolean
-function ns.ApplyingRoutePrices()
-	return applyingRoutePrices
+---@return integer?
+function ns.RoutePriceUpdateSkillLine()
+	return routePriceUpdateSkillLine
 end
 
 ---@param items SkillUpShoppingItem[]
-function ns.ExpectRoutePrices(items)
+---@param skillLine integer?
+function ns.ExpectRoutePrices(items, skillLine)
+	routeQuoteSkillLine = skillLine
 	routeQuotes = {}
 	for _, item in ipairs(items) do
 		routeQuotes[item.itemID] = AuctionatorPrice(item.itemID) or false
@@ -86,6 +91,7 @@ function ns.ExpectRoutePrices(items)
 end
 
 local function AuctionatorPricesChanged()
+	local skillLine = routeQuoteSkillLine
 	local replan = false
 	for itemID, before in pairs(routeQuotes) do
 		local now = AuctionatorPrice(itemID)
@@ -94,9 +100,12 @@ local function AuctionatorPricesChanged()
 			replan = true
 		end
 	end
-	applyingRoutePrices = replan
+	if not next(routeQuotes) then
+		routeQuoteSkillLine = nil
+	end
+	routePriceUpdateSkillLine = skillLine
 	ns.Changed("prices", replan and "replan" or nil)
-	applyingRoutePrices = false
+	routePriceUpdateSkillLine = nil
 end
 
 -- AuctionDB's market value of the latest snapshot, which one underpriced listing does not move; the snapshot's

@@ -1459,7 +1459,12 @@ ns.WhenStaleObserver("schematics", function()
 end)
 
 ns.WhenStale("replan", function()
-	committed = {}
+	local skillLine = ns.RoutePriceUpdateSkillLine()
+	if skillLine then
+		committed[skillLine] = nil
+	else
+		committed = {}
+	end
 end)
 
 -- A bag change can choose a route's recipes: a plan made before it priced the bags as they were. The plan cache

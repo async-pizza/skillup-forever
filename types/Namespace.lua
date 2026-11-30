@@ -183,8 +183,8 @@
 ---@field DetailsBarRoom fun(form: SkillUpSchematicForm, anchor: FontString, height: number): boolean? whether the pane leaves the bar its room, nil before it is laid out
 ---@field AuctionatorAutoscan fun(): boolean?
 ---@field SyncAuctionShoppingLists fun()
----@field ApplyingRoutePrices fun(): boolean
----@field ExpectRoutePrices fun(items: SkillUpShoppingItem[])
+---@field RoutePriceUpdateSkillLine fun(): integer?
+---@field ExpectRoutePrices fun(items: SkillUpShoppingItem[], skillLine: integer?)
 ---@field SearchAuctionator fun(searches: string[], search: fun(caller: string), routePrices: boolean?): boolean
 ---@field WriteOwnedAuctionList fun(base: string, searches: string[], signature?: string)
 ---@field OwnedAuctionListName fun(profession: string): string?

@@ -559,7 +559,7 @@
     },
     {
       "source": "UI/AuctionSearch.lua",
-      "sha256": "95c4f91464a82ae0acd2339b5d2685f9ad1d6dc8c37d0b6708054ad98d3afd36",
+      "sha256": "f36995c34cb675b14237acfffbcd9b818daf4e7e6d11a33e516ebbe863c2382b",
       "review": "Read AttachAuctionSearch, Refresh, OnRecipeSelected and search callbacks. bar.Label and bar.Crafts explicitly use GameFontNormal with no override. bar.Search uses SharedButtonSmallTemplate: pinned ThreeSliceButtonTemplate.xml supplies normal/highlight/disabled GameFontNormal/GameFontHighlight/GameFontDisable, all bound. Count is numeric game state. Tooltips, chat search messages and dynamic reagent names are excluded. Reviewed #860: the Search tooltip names the kept or crafting list and skips a nil note; tooltip text only, no widget font change. Reviewed #880: house events refresh bar visibility and the Search button uses the existing click handler. The Price route button uses the same SharedButtonSmallTemplate with all three inherited font states bound.",
       "bindings": [
         {
@@ -733,7 +733,7 @@
     },
     {
       "source": "UI/Shopping.lua",
-      "sha256": "d411acbbd487af34d404540b158aaf9e7e21905f61382d27017be0a1f0e6dbd9",
+      "sha256": "fe3721a79624feadcf9c425a408d218682c19ab87c00b7a534b43cca497dea59",
       "review": "The Reagents page instruction uses GameFontHighlight. The MerchantItemTemplate owns the item names and count fonts. The tab template owns the tab font. Tracker fonts depend on ForeverCore TrackerSection and its interactive line template. Temporary list ownership has no text widget bindings.",
       "bindings": [
         {

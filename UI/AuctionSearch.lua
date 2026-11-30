@@ -213,28 +213,49 @@ local function RoutePriceAPI()
 	end
 end
 
+-- Auctionator clears the frame flags before it finishes filing the scan in its database.
+local activeScans = {}
+
+---@param events SkillUpAuctionatorScanEvents?
+local function WatchAuctionatorScan(events)
+	local bus = Auctionator and Auctionator.EventBus
+	if not (bus and events) then
+		return
+	end
+	bus:Register({
+		ReceiveEvent = function(_, event)
+			activeScans[events.ScanStart] = event == events.ScanStart or nil
+		end,
+	}, { events.ScanStart, events.ScanComplete, events.ScanFailed })
+end
+
+if Auctionator then
+	WatchAuctionatorScan(Auctionator.FullScan and Auctionator.FullScan.Events)
+	WatchAuctionatorScan(Auctionator.IncrementalScan and Auctionator.IncrementalScan.Events)
+end
+
 local function AuctionatorBusy()
 	-- AuctionatorAutoscan reads the automatic list search preference. The frames own the live state.
 	local full = _G.AuctionatorFullScanFrame
 	local incremental = _G.AuctionatorIncrementalScanFrame
 	local shopping = _G.AuctionatorShoppingFrame
-	return (full and full.inProgress)
+	return next(activeScans) ~= nil
+		or (full and full.inProgress)
 		or (incremental and incremental.doingFullScan)
 		or (shopping and shopping.searchRunning)
 end
 
 ---@param plan SkillUpPlan
 ---@return SkillUpShoppingItem[]
-local function RoutePriceShortfall(plan)
+local function RoutePriceReagents(plan)
 	local counts = {}
 	for _, item in ipairs(ns.RouteReagents(plan, true)) do
 		local price = item.allocatedPrice or ns.Price(item.itemID)
-		local held = ns.RouteDemand.Held(item)
-		if held and item.need > held and (not price or price.unknown or ns.StaleAuctionPrice(price)) then
-			counts[item.itemID] = (counts[item.itemID] or 0) + item.need - held
+		if not price or price.unknown or ns.StaleAuctionPrice(price) then
+			counts[item.itemID] = (counts[item.itemID] or 0) + item.need
 		end
 	end
-	-- A recipe left out for its missing price has no planned quantities. Discover its one-craft shortfall.
+	-- A recipe left out for its missing price has no planned quantities. Use its one-craft quantity.
 	local unpriced = {}
 	for _, itemID in ipairs(ns.UnpricedReagents(plan)) do
 		unpriced[itemID] = true
@@ -243,7 +264,7 @@ local function RoutePriceShortfall(plan)
 		for _, reagent in ipairs(ns.Reagents(id) or {}) do
 			local itemID = reagent.itemID
 			if unpriced[itemID] then
-				counts[itemID] = math.max(counts[itemID] or 0, reagent.quantity - ns.Have(itemID))
+				counts[itemID] = math.max(counts[itemID] or 0, reagent.quantity)
 			end
 		end
 	end
@@ -270,7 +291,7 @@ local function OnPriceRoute()
 	end
 	local recipe = recipeID and ns.RecipeData[recipeID]
 	local profession = recipe and ns.RouteProfessions()[recipe.skillLine]
-	local short = profession and RoutePriceShortfall(ns.PlanRoute(profession)) or {}
+	local short = profession and RoutePriceReagents(ns.PlanRoute(profession)) or {}
 	if #short == 0 then
 		ns.Print(L["No missing or old reagent prices."])
 		return
@@ -287,7 +308,7 @@ local function OnPriceRoute()
 		return
 	end
 	local ok, submitted = ns.core.SafeCall("auction house route prices", function()
-		ns.ExpectRoutePrices(short)
+		ns.ExpectRoutePrices(short, profession and profession.skillLine)
 		return SubmitSearch(api, short, nil, true)
 	end)
 	if not (ok and submitted) then

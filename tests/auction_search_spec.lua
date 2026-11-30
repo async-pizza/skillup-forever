@@ -325,6 +325,12 @@ for _, scan in ipairs({
 	frame[state] = false
 end
 
+local events = c.G.Auctionator.FullScan.Events
+c.AuctionatorScanEvent(events.ScanStart)
+priceRoute.scripts.OnClick(priceRoute)
+equal(#c.auctionSearches, 0, "Auctionator can still be filing prices after the full scan flag is cleared")
+c.AuctionatorScanEvent(events.ScanComplete)
+
 local thread = c.items[THREAD]
 c.items[THREAD] = nil
 priceRoute.scripts.OnClick(priceRoute)
@@ -348,8 +354,14 @@ equal(c.shoppingLists[temporaryName], personalList, "the recipe search's tempora
 equal(c.shoppingLists["SkillUp Forever Route Prices 2 (temporary)"], terms, "only the free temporary list is used")
 equal(ns.PlanRoute(profession), before, "submitting the search keeps the current plan until prices arrive")
 
-c.auction[LINEN], c.auction[THREAD] = 8, 1
-c.auctionAge[LINEN], c.auctionAge[THREAD] = 0, 0
+c.auction[THREAD], c.auctionAge[THREAD] = 1, 0
+c.AuctionatorScan()
+c.Advance(0)
+equal(listWrites, writesBefore, "the first quote does not change a persistent list")
+c.AuctionatorScan()
+c.Advance(0)
+equal(listWrites, writesBefore, "an empty browse result still leaves persistent lists alone")
+c.auction[LINEN], c.auctionAge[LINEN] = 8, 0
 c.AuctionatorScan()
 c.Advance(0)
 local after = ns.PlanRoute(profession)
@@ -357,6 +369,14 @@ equal(after.crafts[1].recipeID, HEAVY, "the route takes the newly priced recipe 
 equal(#ns.UnpricedReagents(after), 0, "the replan uses the reported live prices")
 equal(listWrites, writesBefore, "replanning on the search results leaves persistent lists alone")
 equal(#c.auctionSearches, 1, "arriving prices do not start another search")
+
+c = Load({})
+c.bags[LINEN] = 1000
+c.auctionAge = 2
+c.ns.SetCollectMode("auction")
+bar = AttachBar(c)
+bar.PriceRoute.scripts.OnClick(bar.PriceRoute)
+equal(#c.auctionSearches, 1, "a stale route price is searched even when the reagent is in the bags")
 
 c = Load({ auctionator = false })
 bar = AttachBar(c)
