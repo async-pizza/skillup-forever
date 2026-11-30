@@ -350,9 +350,15 @@ end
 
 -- Something changed that no event below reports: a setting, a target, a price.
 ---@param kind SkillUpChange
-function ns.Changed(kind)
+---@param also SkillUpChange?
+function ns.Changed(kind, also)
 	assert(STALE[kind], kind)
-	Apply({ [kind] = true })
+	local kinds = { [kind] = true }
+	if also then
+		assert(STALE[also], also)
+		kinds[also] = true
+	end
+	Apply(kinds)
 end
 
 -- How the owner of a cache drops it, or of a view redraws it. A view registers once its frames exist;

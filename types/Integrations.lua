@@ -21,6 +21,14 @@ Auctionator = nil
 ---@type string?
 AUCTIONATOR_L_TEMPORARY_LOWER_CASE = nil
 
+-- Read-only active scan state from Auctionator's modern auction house frames.
+---@type {inProgress: boolean?}?
+AuctionatorFullScanFrame = nil
+---@type {doingFullScan: boolean?}?
+AuctionatorIncrementalScanFrame = nil
+---@type {searchRunning: boolean?}?
+AuctionatorShoppingFrame = nil
+
 -- TradeSkillMaster's public API: the price is in copper, nil with a message when it has none.
 ---@class SkillUpTSMAPI
 ---@field GetCustomPriceValue fun(customPrice: string, itemString: string): number?, string?

@@ -1952,8 +1952,9 @@ end
 -- Everything the plan's crafts use, as totals: what you have is compared live, so the
 -- list stays right as you buy, craft or bank things.
 ---@param plan SkillUpPlan
+---@param reagentsOnly boolean?
 ---@return SkillUpNeededItem[]
-function ns.RouteReagents(plan)
+function ns.RouteReagents(plan, reagentsOnly)
 	-- The raw reagents are worked out from the recipes as they stand now, so a bought or gathered
 	-- source in the settings shows without rebuilding the plan.
 	if #plan.crafts == 0 then
@@ -2019,6 +2020,9 @@ function ns.RouteReagents(plan)
 		end
 		return (a.allocatedPrice and a.allocatedPrice.copper or 0) < (b.allocatedPrice and b.allocatedPrice.copper or 0)
 	end)
+	if reagentsOnly then
+		return items
+	end
 	-- A carried tool the route needs goes in once, after the reagents, so its place is stable.
 	for _, itemID in ipairs(ns.MissingToolItems and ns.MissingToolItems(plan) or {}) do
 		items[#items + 1] = { itemID = itemID, need = 1, source = ns.Model.ShoppingSource(ns.PriceSource(itemID)) }

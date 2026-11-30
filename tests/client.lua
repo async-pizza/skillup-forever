@@ -203,6 +203,9 @@ local OPTIONAL_GLOBALS = {
 	AtlasLoot = true,
 	-- Auctionator: its addon table, present only when Auctionator is installed and enabled.
 	Auctionator = true,
+	AuctionatorFullScanFrame = true,
+	AuctionatorIncrementalScanFrame = true,
+	AuctionatorShoppingFrame = true,
 	-- TradeSkillMaster: its public API table, present only when TSM is installed and enabled.
 	TSM_API = true,
 	AuctionDB = true,
@@ -1425,6 +1428,9 @@ function Client.load(options)
 	}
 	if options.auctionator ~= false then
 		G.AUCTIONATOR_L_TEMPORARY_LOWER_CASE = "temporary"
+		G.AuctionatorFullScanFrame = { inProgress = false }
+		G.AuctionatorIncrementalScanFrame = { doingFullScan = false }
+		G.AuctionatorShoppingFrame = { searchRunning = false }
 		G.Auctionator = {
 			API = {
 				v1 = {

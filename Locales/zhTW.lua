@@ -572,3 +572,11 @@ L["Click Search in the Professions window to find missing reagents. Without Auct
 L["Keep Auctionator shopping lists"] = "保留 Auctionator 購物清單"
 L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
 	"為設為購買材料的追蹤路線與配方搜尋儲存購物清單。關閉後不再儲存購物清單，仍可使用搜尋。"
+
+L["Price route"] = "查詢路線價格" -- mt
+L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
+	"使用 Auctionator 的暫時購物清單查詢缺少或過時的材料價格。" -- mt
+L["Price route requires Auctionator."] = "查詢路線價格需要 Auctionator。" -- mt
+L["Wait for Auctionator to finish searching."] = "請等待 Auctionator 完成搜尋。" -- mt
+L["No missing or old reagent prices."] = "所有材料價格皆為最新。" -- mt
+L["Auctionator could not start the route search."] = "Auctionator 無法開始搜尋路線材料。" -- mt

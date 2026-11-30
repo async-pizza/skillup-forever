@@ -103,6 +103,50 @@ local function SearchGame(recipeID, count, short)
 	return "game", item
 end
 
+---@return SkillUpAuctionatorAPI?
+local function SearchAPI()
+	local api = ns.HasAuctionator() and Auctionator.API.v1
+	if
+		api
+		and api.GetShoppingListItems
+		and (api.MultiSearchAdvanced or api.MultiSearchExact)
+		and _G.AUCTIONATOR_L_TEMPORARY_LOWER_CASE
+	then
+		return api
+	end
+end
+
+---@param api SkillUpAuctionatorAPI
+---@param short SkillUpShoppingItem[]
+---@param listName string?
+---@param routePrices boolean?
+---@return boolean
+local function SubmitSearch(api, short, listName, routePrices)
+	local searches, names, advanced, exact = {}, {}, {}, {}
+	for index, item in ipairs(short) do
+		local name = assert(C_Item.GetItemNameByID(item.itemID))
+		local request = { searchString = name, isExact = true, quantity = item.count }
+		names[index], advanced[index] = name, request
+		if listName or api.MultiSearchAdvanced then
+			searches[index] = api.ConvertToSearchString(CALLER, request)
+		end
+		if not api.MultiSearchAdvanced then
+			-- MultiSearchExact stores each name wrapped in quotes, without a quantity.
+			exact[index] = '"' .. name .. '"'
+		end
+	end
+	return ns.SearchAuctionator(api.MultiSearchAdvanced and searches or exact, function(caller)
+		if listName then
+			ns.WriteOwnedAuctionList(listName, searches)
+		end
+		if api.MultiSearchAdvanced then
+			api.MultiSearchAdvanced(caller, advanced)
+		elseif api.MultiSearchExact then
+			api.MultiSearchExact(caller, names)
+		end
+	end, routePrices)
+end
+
 -- Search the shortfall in Auctionator or fill the game's search box one reagent at a time.
 -- "pending" means the Auctionator request is waiting for item names.
 ---@param recipeID integer
@@ -114,15 +158,8 @@ function ns.SearchReagents(recipeID, count)
 	if #short == 0 then
 		return elsewhere > 0 and "elsewhere" or "none"
 	end
-	local api = ns.HasAuctionator() and Auctionator.API.v1
-	if
-		not (
-			api
-			and api.GetShoppingListItems
-			and (api.MultiSearchAdvanced or api.MultiSearchExact)
-			and _G.AUCTIONATOR_L_TEMPORARY_LOWER_CASE
-		)
-	then
+	local api = SearchAPI()
+	if not api then
 		return SearchGame(recipeID, count, short)
 	end
 	if not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then
@@ -139,30 +176,8 @@ function ns.SearchReagents(recipeID, count)
 			return
 		end
 		local ok, submitted = ns.core.SafeCall("auction house reagent search", function()
-			local searches, names, advanced, exact = {}, {}, {}, {}
 			local listName = ns.db.auctionShoppingLists ~= false and ns.AuctionListName("crafting") or nil
-			for index, item in ipairs(short) do
-				local name = assert(C_Item.GetItemNameByID(item.itemID))
-				local request = { searchString = name, isExact = true, quantity = item.count }
-				names[index], advanced[index] = name, request
-				if listName or api.MultiSearchAdvanced then
-					searches[index] = api.ConvertToSearchString(CALLER, request)
-				end
-				if not api.MultiSearchAdvanced then
-					-- MultiSearchExact stores each name wrapped in quotes, without a quantity.
-					exact[index] = '"' .. name .. '"'
-				end
-			end
-			return ns.SearchAuctionator(api.MultiSearchAdvanced and searches or exact, function(caller)
-				if listName then
-					ns.WriteOwnedAuctionList(listName, searches)
-				end
-				if api.MultiSearchAdvanced then
-					api.MultiSearchAdvanced(caller, advanced)
-				elseif api.MultiSearchExact then
-					api.MultiSearchExact(caller, names)
-				end
-			end)
+			return SubmitSearch(api, short, listName)
 		end)
 		if ok and submitted then
 			how = "auctionator"
@@ -183,11 +198,118 @@ end
 ---@field Count EditBox
 ---@field Crafts FontString
 ---@field Search Button
+---@field PriceRoute Button
 
 ---@type SkillUpAuctionBar?
 local bar
 ---@type integer?
 local recipeID
+
+---@return SkillUpAuctionatorAPI?
+local function RoutePriceAPI()
+	local api = SearchAPI()
+	if api and api.RegisterForDBUpdate then
+		return api
+	end
+end
+
+local function AuctionatorBusy()
+	-- AuctionatorAutoscan reads the automatic list search preference. The frames own the live state.
+	local full = _G.AuctionatorFullScanFrame
+	local incremental = _G.AuctionatorIncrementalScanFrame
+	local shopping = _G.AuctionatorShoppingFrame
+	return (full and full.inProgress)
+		or (incremental and incremental.doingFullScan)
+		or (shopping and shopping.searchRunning)
+end
+
+---@param plan SkillUpPlan
+---@return SkillUpShoppingItem[]
+local function RoutePriceShortfall(plan)
+	local counts = {}
+	for _, item in ipairs(ns.RouteReagents(plan, true)) do
+		local price = item.allocatedPrice or ns.Price(item.itemID)
+		local held = ns.RouteDemand.Held(item)
+		if held and item.need > held and (not price or price.unknown or ns.StaleAuctionPrice(price)) then
+			counts[item.itemID] = (counts[item.itemID] or 0) + item.need - held
+		end
+	end
+	-- A recipe left out for its missing price has no planned quantities. Discover its one-craft shortfall.
+	local unpriced = {}
+	for _, itemID in ipairs(ns.UnpricedReagents(plan)) do
+		unpriced[itemID] = true
+	end
+	for _, id in ipairs(plan.unpricedRecipes) do
+		for _, reagent in ipairs(ns.Reagents(id) or {}) do
+			local itemID = reagent.itemID
+			if unpriced[itemID] then
+				counts[itemID] = math.max(counts[itemID] or 0, reagent.quantity - ns.Have(itemID))
+			end
+		end
+	end
+	local short = {}
+	for itemID, count in pairs(counts) do
+		if count > 0 then
+			short[#short + 1] = { itemID = itemID, count = count }
+		end
+	end
+	table.sort(short, function(a, b)
+		return a.itemID < b.itemID
+	end)
+	return short
+end
+
+local function OnPriceRoute()
+	local api = RoutePriceAPI()
+	if not (api and AuctionHouseFrame and AuctionHouseFrame:IsShown()) then
+		return
+	end
+	if AuctionatorBusy() then
+		ns.Print(L["Wait for Auctionator to finish searching."])
+		return
+	end
+	local recipe = recipeID and ns.RecipeData[recipeID]
+	local profession = recipe and ns.RouteProfessions()[recipe.skillLine]
+	local short = profession and RoutePriceShortfall(ns.PlanRoute(profession)) or {}
+	if #short == 0 then
+		ns.Print(L["No missing or old reagent prices."])
+		return
+	end
+	local loaded = true
+	for _, item in ipairs(short) do
+		if not C_Item.GetItemNameByID(item.itemID) then
+			ns.RequestItemData(item.itemID)
+			loaded = false
+		end
+	end
+	if not loaded then
+		ns.Print(L["the reagent names are still loading; search again in a moment."])
+		return
+	end
+	local ok, submitted = ns.core.SafeCall("auction house route prices", function()
+		ns.ExpectRoutePrices(short)
+		return SubmitSearch(api, short, nil, true)
+	end)
+	if not (ok and submitted) then
+		ns.ExpectRoutePrices({})
+		ns.Print(L["Auctionator could not start the route search."])
+	end
+end
+
+local function ShowPriceRouteTooltip(button)
+	GameTooltip:SetOwner(button, "ANCHOR_TOP")
+	GameTooltip_SetTitle(GameTooltip, L["Price route"])
+	GameTooltip_AddNormalLine(
+		GameTooltip,
+		L["Search for missing or old reagent prices using a temporary Auctionator shopping list."]
+	)
+	if not RoutePriceAPI() then
+		GameTooltip_AddNormalLine(GameTooltip, L["Price route requires Auctionator."])
+	elseif AuctionatorBusy() then
+		GameTooltip_AddNormalLine(GameTooltip, L["Wait for Auctionator to finish searching."])
+	end
+	GameTooltip:Show()
+end
 
 -- The count typed into the bar, at least one.
 ---@return integer
@@ -313,9 +435,28 @@ function ns.AttachAuctionSearch()
 	bar.Search:SetSize(bar.Search:GetTextWidth() + 32, 22)
 	bar.Search:SetPoint("LEFT", bar.Crafts, "RIGHT", 10, 0)
 	bar.Search:SetScript("OnClick", OnSearch)
+	bar.PriceRoute = CreateFrame("Button", nil, bar, "SharedButtonSmallTemplate") --[[@as Button]]
+	bar.PriceRoute:SetText(L["Price route"])
+	local priceWidth = bar.PriceRoute:GetTextWidth() + 32
+	bar.PriceRoute:SetSize(priceWidth, 22)
+	bar.PriceRoute:SetPoint("LEFT", bar.Search, "RIGHT", 4, 0)
+	bar.PriceRoute:SetEnabled(RoutePriceAPI() ~= nil)
+	bar.PriceRoute:SetMotionScriptsWhileDisabled(true)
+	bar.PriceRoute:SetScript("OnClick", OnPriceRoute)
+	bar.PriceRoute:SetScript("OnEnter", ShowPriceRouteTooltip)
+	bar.PriceRoute:SetScript("OnLeave", GameTooltip_Hide)
 	-- The row's own width, so a longer translated label grows it leftwards instead of over Create All.
 	bar:SetWidth(
-		bar.Label:GetStringWidth() + 10 + 36 + 4 + bar.Crafts:GetStringWidth() + 10 + bar.Search:GetTextWidth() + 32
+		bar.Label:GetStringWidth()
+			+ 10
+			+ 36
+			+ 4
+			+ bar.Crafts:GetStringWidth()
+			+ 10
+			+ bar.Search:GetTextWidth()
+			+ 32
+			+ 4
+			+ priceWidth
 	)
 	bar.Search:SetScript("OnEnter", ShowSearchTooltip)
 	bar.Search:SetScript("OnLeave", GameTooltip_Hide)

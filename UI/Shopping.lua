@@ -199,15 +199,18 @@ end
 -- MultiSearch replaces a list whose name Auctionator derives from the caller ID.
 ---@param searches string[]
 ---@param search fun(caller: string)
+---@param routePrices boolean?
 ---@return boolean
-function ns.SearchAuctionator(searches, search)
+function ns.SearchAuctionator(searches, search, routePrices)
 	local suffix = " (" .. assert(_G.AUCTIONATOR_L_TEMPORARY_LOWER_CASE) .. ")"
-	local record = ns.db.auctionTemporarySearch
-	local caller = record and record.caller or CALLER
+	local preferred = routePrices and CALLER .. " Route Prices" or CALLER
+	local key = routePrices and "auctionTemporaryRoutePrices" or "auctionTemporarySearch"
+	local record = ns.db[key]
+	local caller = record and record.caller or preferred
 	local held, known = ReadAuctionList(caller .. suffix)
 	local index = 2
 	while known and held and not (record and caller == record.caller and SameSearches(held, record.searches)) do
-		caller = CALLER .. " " .. index
+		caller = preferred .. " " .. index
 		held, known = ReadAuctionList(caller .. suffix)
 		index = index + 1
 	end
@@ -215,7 +218,7 @@ function ns.SearchAuctionator(searches, search)
 		return false
 	end
 	search(caller)
-	ns.db.auctionTemporarySearch = { caller = caller, searches = searches }
+	ns.db[key] = { caller = caller, searches = searches }
 	return true
 end
 
@@ -814,7 +817,10 @@ end
 -- replan of every tracked route. A closed merchant takes the immediate path, since there is nothing to draw.
 local merchantPending = false
 local function RefreshTracker()
-	ns.SyncAuctionShoppingLists()
+	-- Price route uses only its own temporary list, including when its results change the route.
+	if not ns.ApplyingRoutePrices() then
+		ns.SyncAuctionShoppingLists()
+	end
 	-- The switch turned off lays the section out too: its empty layout is what hides it.
 	if module then
 		module:MarkDirty()

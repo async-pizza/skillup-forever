@@ -67,6 +67,38 @@ local function AuctionatorPrice(itemID)
 	}
 end
 
+-- An explicit route search may change a followed route once a requested observation arrives.
+---@type table<integer, SkillUpPrice|false>
+local routeQuotes = {}
+local applyingRoutePrices = false
+
+---@return boolean
+function ns.ApplyingRoutePrices()
+	return applyingRoutePrices
+end
+
+---@param items SkillUpShoppingItem[]
+function ns.ExpectRoutePrices(items)
+	routeQuotes = {}
+	for _, item in ipairs(items) do
+		routeQuotes[item.itemID] = AuctionatorPrice(item.itemID) or false
+	end
+end
+
+local function AuctionatorPricesChanged()
+	local replan = false
+	for itemID, before in pairs(routeQuotes) do
+		local now = AuctionatorPrice(itemID)
+		if now and (not before or now.copper ~= before.copper or now.days ~= before.days) then
+			routeQuotes[itemID] = nil
+			replan = true
+		end
+	end
+	applyingRoutePrices = replan
+	ns.Changed("prices", replan and "replan" or nil)
+	applyingRoutePrices = false
+end
+
 -- AuctionDB's market value of the latest snapshot, which one underpriced listing does not move; the snapshot's
 -- lowest buyout, then the 14-day value, for an item the first has nothing for.
 local TSM_PRICE = "first(DBRecent, DBMinBuyout, DBMarket)"
@@ -1806,7 +1838,10 @@ function ns.InitPrices()
 	-- On this client Auctionator fires this after a search or a full scan has filed its prices.
 	local api = AuctionatorAPI()
 	if api and api.RegisterForDBUpdate then
-		api.RegisterForDBUpdate(addonName, PricesChanged)
+		api.RegisterForDBUpdate(addonName, AuctionatorPricesChanged)
+		ns.WhenEvent("AUCTION_HOUSE_CLOSED", function()
+			ns.ExpectRoutePrices({})
+		end)
 	end
 	-- Installed price addons finish loading their databases at login. Drop any early misses once on entering the world.
 	if ns.HasAHDB() and type(AuctionDB.Listen) == "function" then

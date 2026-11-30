@@ -19,8 +19,6 @@ local SKIPPED_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 local GOLD = CreateColor(1, 0.82, 0)
 -- A source a reagent's row can name with the client's own minimap art: there is no auction gavel.
 local SOURCE_ICON = { auction = "auctioneer", vendor = "reagents" }
--- An Auctionator price older than a day is flagged: auction prices move that fast.
-local STALE_AFTER = 24 * 3600
 
 ---@type SkillUpPage
 local page
@@ -741,6 +739,20 @@ local function RenderReagents(list, reagents)
 	end
 end
 
+-- An Auctionator price older than a day is flagged: auction prices move that fast.
+local STALE_AFTER = 24 * 3600
+
+-- The Route page and its manual search use the same freshness rule.
+---@param price SkillUpPrice
+---@return boolean
+function ns.StaleAuctionPrice(price)
+	if price.source ~= "auctionator" then
+		return false
+	end
+	local age = ns.PriceAge(price)
+	return age == nil or age > STALE_AFTER
+end
+
 -- Identify the auction source and flag prices that need a fresh scan.
 ---@param reagents SkillUpNeededItem[]
 ---@return string
@@ -752,10 +764,7 @@ local function AuctionPriceStatus(reagents)
 		tsm = tsm or (price and price.source == "tsm")
 		if price and price.source == "auctionator" then
 			found = true
-			local age = ns.PriceAge(price)
-			if age == nil or age > STALE_AFTER then
-				stale = true
-			end
+			stale = stale or ns.StaleAuctionPrice(price)
 		end
 	end
 	if not found then
@@ -772,14 +781,8 @@ end
 local function NeedsAuctionScan(reagents)
 	for _, item in ipairs(reagents) do
 		local price = item.allocatedPrice or ns.Price(item.itemID)
-		if not price then
+		if not price or ns.StaleAuctionPrice(price) then
 			return true
-		end
-		if price and price.source == "auctionator" then
-			local age = ns.PriceAge(price)
-			if age == nil or age > STALE_AFTER then
-				return true
-			end
 		end
 	end
 	return false

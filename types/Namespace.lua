@@ -24,7 +24,7 @@
 ---@field Print fun(msg: string)
 ---@field GamepadUI fun(): boolean Whether the client is in its gamepad interface.
 ---@field StepDropdownUnderGamepad fun(dropdown: DropdownButton) Makes a press on the dropdown step to its next choice under the gamepad interface instead of opening a menu.
----@field Changed fun(kind: SkillUpChange)
+---@field Changed fun(kind: SkillUpChange, also: SkillUpChange?)
 ---@field NoteItemCount fun(itemID: integer) Records an item whose bag count SkillUp read, so the next bag event checks whether it moved.
 ---@field Dyadic SkillUpDyadicProducer
 ---@field Demand SkillUpJointDemandProducer
@@ -183,7 +183,9 @@
 ---@field DetailsBarRoom fun(form: SkillUpSchematicForm, anchor: FontString, height: number): boolean? whether the pane leaves the bar its room, nil before it is laid out
 ---@field AuctionatorAutoscan fun(): boolean?
 ---@field SyncAuctionShoppingLists fun()
----@field SearchAuctionator fun(searches: string[], search: fun(caller: string)): boolean
+---@field ApplyingRoutePrices fun(): boolean
+---@field ExpectRoutePrices fun(items: SkillUpShoppingItem[])
+---@field SearchAuctionator fun(searches: string[], search: fun(caller: string), routePrices: boolean?): boolean
 ---@field WriteOwnedAuctionList fun(base: string, searches: string[], signature?: string)
 ---@field OwnedAuctionListName fun(profession: string): string?
 ---@field AuctionListName fun(profession: string): string?
@@ -193,7 +195,7 @@
 ---@field Readable fun(value: any): any
 ---@field Usable fun(frame?: Frame): boolean
 ---@field AltCounts fun(itemID: integer): {name: string, count: number}[]
----@field RouteReagents fun(plan: SkillUpPlan): SkillUpNeededItem[]
+---@field RouteReagents fun(plan: SkillUpPlan, reagentsOnly: boolean?): SkillUpNeededItem[]
 ---@field RouteSparesNote fun(): string What the route and shopping list say about their spares.
 ---@field InitLive fun()
 ---@field LiveRecipes table<integer, SkillUpLiveRecipe>
@@ -242,6 +244,7 @@
 ---@field WHATS_NEW_VERSION string the release whose headline WHATS_NEW is
 ---@field FormatNet fun(copper: number, profit: boolean): string
 ---@field FormatSigned fun(copper: number, profit: boolean): string
+---@field StaleAuctionPrice fun(price: SkillUpPrice): boolean
 ---@field PriceAge fun(price: SkillUpPrice): number?
 ---@field PriceAgeText fun(price: SkillUpPrice): string
 ---@field PriceSourceText fun(price: SkillUpPrice): string
@@ -365,6 +368,7 @@
 
 ---@class SkillUpDB : SkillUpDefaults
 ---@field trackerHost? ForeverTrackerLegacySettings the addon's old tracker table, offered to ForeverCore once
+---@field auctionTemporaryRoutePrices? {caller: string, searches: string[]} The separate temporary route pricing list
 ---@field auctionTemporarySearch? {caller: string, searches: string[]} The temporary list SkillUp submitted to Auctionator
 ---@field auctionListSignatures? table<string, string|SkillUpOwnedAuctionList> Lists SkillUp created, or legacy demand signatures
 ---@field showTooltips? boolean Legacy migration only.

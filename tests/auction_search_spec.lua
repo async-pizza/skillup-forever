@@ -1,6 +1,5 @@
 -- Run from the repository root: luajit tests/auction_search_spec.lua
--- The auction house reagent search from the Professions window (#142): how many crafts it searches for, what
--- the bags and bank still lack for them, and how it searches with Auctionator and without.
+-- The Professions window's recipe reagent search (#142) and route price refresh (#561) at the auction house.
 local Client = dofile("tests/client.lua")
 local equal = Client.equal
 
@@ -209,6 +208,18 @@ c.CloseAuctionHouse()
 equal((ns.SearchReagents(HEAVY, 3)), "unfilled", "nothing is written while the auction house is closed")
 equal(#searched, 7, "so the box is left alone")
 
+local function AttachBar(client)
+	local page = client.G.CreateFrame("Frame")
+	page.SchematicForm = {
+		GetRecipeInfo = function()
+			return { recipeID = BANDAGE }
+		end,
+	}
+	client.G.ProfessionsFrame = { CraftingPage = page }
+	client.ns.AttachAuctionSearch()
+	return assert(page:GetChildren())
+end
+
 -- Opening the auction house leaves Auctionator alone even when a tracked route needs prices.
 c = Load({})
 ns = c.ns
@@ -223,15 +234,7 @@ house.shown = false
 function house:IsShown()
 	return self.shown
 end
-local page = c.G.CreateFrame("Frame")
-page.SchematicForm = {
-	GetRecipeInfo = function()
-		return { recipeID = BANDAGE }
-	end,
-}
-c.G.ProfessionsFrame = { CraftingPage = page }
-ns.AttachAuctionSearch()
-local bar = assert(page:GetChildren())
+local bar = AttachBar(c)
 local search = assert(bar.Search)
 c.Advance(0)
 local createList = api.CreateShoppingList
@@ -277,6 +280,88 @@ c.Fire("AUCTION_HOUSE_CLOSED")
 house.shown = false
 c.Advance(0)
 equal(bar:IsShown(), false, "closing the auction house hides the Search button")
+
+-- Price route refreshes stale purchases and discovers prices for recipes the planner had to leave out.
+c = Load({})
+ns = c.ns
+c.known[HEAVY] = true
+c.professions[1].rank = 40
+ns.RecipeData[BANDAGE].reagents[2] = { itemID = SALT, quantity = 1 }
+c.auction[SALT] = 4
+c.auctionAge = { [LINEN] = 2, [SALT] = 0 }
+ns.SetCollectMode("auction")
+ns.db.craftValue = "none"
+local profession = ns.RouteProfessions()[129]
+local before = ns.PlanRoute(profession)
+equal(before.crafts[1].recipeID, BANDAGE, "the route can only use the lighter bandage before pricing")
+equal(ns.UnpricedReagents(before)[1], THREAD, "the heavier bandage is missing a thread quote")
+bar = AttachBar(c)
+c.Advance(0)
+local priceRoute = assert(bar.PriceRoute)
+equal(#c.auctionSearches, 0, "attaching Price route never submits a search")
+equal(priceRoute:IsEnabled(), true, "Auctionator enables Price route")
+
+local priceListName = "SkillUp Forever Route Prices (temporary)"
+local routeList = ns.AuctionListName(profession.name)
+c.shoppingLists[routeList] = personalList
+c.shoppingLists[priceListName] = personalList
+c.shoppingLists[temporaryName] = personalList
+api = c.G.Auctionator.API.v1
+createList = api.CreateShoppingList
+listWrites = 0
+api.CreateShoppingList = function(...)
+	listWrites = listWrites + 1
+	createList(...)
+end
+for _, scan in ipairs({
+	{ c.G.AuctionatorFullScanFrame, "inProgress" },
+	{ c.G.AuctionatorIncrementalScanFrame, "doingFullScan" },
+	{ c.G.AuctionatorShoppingFrame, "searchRunning" },
+}) do
+	local frame, state = scan[1], scan[2]
+	frame[state] = true
+	priceRoute.scripts.OnClick(priceRoute)
+	equal(#c.auctionSearches, 0, "Price route waits while Auctionator is busy: " .. state)
+	frame[state] = false
+end
+
+local thread = c.items[THREAD]
+c.items[THREAD] = nil
+priceRoute.scripts.OnClick(priceRoute)
+equal(c.requested[THREAD], true, "the click requests an uncached reagent name")
+equal(#c.auctionSearches, 0, "the click does not submit a partial search")
+c.items[THREAD] = thread
+c.Fire("ITEM_DATA_LOAD_RESULT", THREAD, true)
+c.Advance(0)
+equal(#c.auctionSearches, 0, "loading the name does not submit a search without a click")
+writesBefore = listWrites
+priceRoute.scripts.OnClick(priceRoute)
+equal(#c.auctionSearches, 1, "one Price route click submits one search")
+equal(listWrites, writesBefore, "the click does not write a persistent shopping list")
+local terms = c.auctionSearches[1]
+equal(#terms, 2, "only stale linen and unpriced thread are searched")
+equal(terms[1]:match("^Linen Clothx") ~= nil, true, "the click searches for stale linen")
+equal(terms[2]:match("^Coarse Threadx") ~= nil, true, "the click searches for unpriced thread")
+equal(c.shoppingLists[routeList], personalList, "the route list is preserved")
+equal(c.shoppingLists[priceListName], personalList, "the player's list at the preferred name is preserved")
+equal(c.shoppingLists[temporaryName], personalList, "the recipe search's temporary list is preserved")
+equal(c.shoppingLists["SkillUp Forever Route Prices 2 (temporary)"], terms, "only the free temporary list is used")
+equal(ns.PlanRoute(profession), before, "submitting the search keeps the current plan until prices arrive")
+
+c.auction[LINEN], c.auction[THREAD] = 8, 1
+c.auctionAge[LINEN], c.auctionAge[THREAD] = 0, 0
+c.AuctionatorScan()
+c.Advance(0)
+local after = ns.PlanRoute(profession)
+equal(after.crafts[1].recipeID, HEAVY, "the route takes the newly priced recipe when prices arrive")
+equal(#ns.UnpricedReagents(after), 0, "the replan uses the reported live prices")
+equal(listWrites, writesBefore, "replanning on the search results leaves persistent lists alone")
+equal(#c.auctionSearches, 1, "arriving prices do not start another search")
+
+c = Load({ auctionator = false })
+bar = AttachBar(c)
+c.Advance(0)
+equal(bar.PriceRoute:IsEnabled(), false, "Price route is disabled without Auctionator")
 
 -- Saved TSM realm prices are auction purchases, including before this character visits the auction house.
 for _, auctionator in ipairs({ false, true }) do

@@ -588,3 +588,11 @@ L["Click Search in the Professions window to find missing reagents. Without Auct
 L["Keep Auctionator shopping lists"] = "Auctionator 쇼핑 목록 유지"
 L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
 	"재료 구매로 설정된 추적 경로와 재료 검색의 목록을 저장합니다. 끄면 목록 저장이 중단되며 검색은 계속 사용할 수 있습니다."
+
+L["Price route"] = "경로 가격 확인" -- mt
+L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
+	"Auctionator의 임시 구매 목록으로 없거나 오래된 재료 가격을 검색합니다." -- mt
+L["Price route requires Auctionator."] = "경로 가격을 확인하려면 Auctionator가 필요합니다." -- mt
+L["Wait for Auctionator to finish searching."] = "Auctionator가 검색을 마칠 때까지 기다리세요." -- mt
+L["No missing or old reagent prices."] = "모든 재료 가격이 최신입니다." -- mt
+L["Auctionator could not start the route search."] = "Auctionator가 경로 검색을 시작하지 못했습니다." -- mt

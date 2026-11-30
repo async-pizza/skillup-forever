@@ -583,3 +583,11 @@ L["Click Search in the Professions window to find missing reagents. Without Auct
 L["Keep Auctionator shopping lists"] = "Conserver les listes d’achats Auctionator"
 L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
 	"Enregistre des listes pour les parcours suivis avec achat de composants et pour les recherches de recettes. Désactivez cette option pour arrêter d’enregistrer les listes tout en gardant la recherche."
+
+L["Price route"] = "Actualiser les prix du parcours" -- mt
+L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
+	"Recherche les prix de composants manquants ou périmés avec une liste d’achats temporaire Auctionator." -- mt
+L["Price route requires Auctionator."] = "La recherche des prix du parcours nécessite Auctionator." -- mt
+L["Wait for Auctionator to finish searching."] = "Attendez qu’Auctionator termine la recherche." -- mt
+L["No missing or old reagent prices."] = "Tous les prix des composants sont à jour." -- mt
+L["Auctionator could not start the route search."] = "Auctionator n’a pas pu lancer la recherche pour le parcours." -- mt
