@@ -88,6 +88,21 @@ local function PercentSlider(target, setting, minimum, maximum, tooltip)
 	Settings.RegisterInitializer(target, Secure(Settings.CreateSliderInitializer)(setting, options, tooltip))
 end
 
+---@param target SkillUpCategory
+local function MarketSlider(target, key, name, formatter, tooltip)
+	local bounds = ns.Market.options[key]
+	local setting = Register(target, key, Settings.VarType.Number, name)
+	local options = Secure(Settings.CreateSliderOptions)(bounds[1], bounds[2], 1)
+	if formatter then
+		Secure(options.SetLabelFormatter)(
+			options,
+			MinimalSliderWithSteppersMixin.Label.Right,
+			Secure(_G.GenerateClosure)(_G.securecallfunction, formatter)
+		)
+	end
+	Settings.RegisterInitializer(target, Secure(Settings.CreateSliderInitializer)(setting, options, tooltip))
+end
+
 -- A phrase is one key however long, so its line may run past the limit.
 -- luacheck: push no max line length
 function ns.RegisterSettings()
@@ -425,6 +440,74 @@ function ns.RegisterSettings()
 			L["Sort recipes in one list, learned first, then unlearned. Highest craft profit includes grey recipes. Default restores categories."]
 				.. " "
 				.. L["The list keeps the game's own order while the gamepad interface is on."]
+		)
+	end)
+
+	Section(L["Market and liquidity"], function(rows)
+		Checkbox(
+			rows,
+			"marketLiquidity",
+			L["Consider market liquidity"],
+			L["Use estimated auction demand and alternative ways to sell levelling crafts. Turn this off to restore the original price calculation."]
+		)
+		MarketSlider(
+			rows,
+			"minRegionSaleRate",
+			L["Minimum region sale rate"],
+			Percent,
+			L["Reject auction resale below this regional sale rate."]
+		)
+		MarketSlider(
+			rows,
+			"minRegionDailySold",
+			L["Minimum region daily sold"],
+			nil,
+			L["Reject auction resale below this regional sales volume per day."]
+		)
+		Checkbox(
+			rows,
+			"limitMarketBatch",
+			L["Limit batch size by estimated demand"],
+			L["Share the auction quantity limit across all steps that make the same item."]
+		)
+		MarketSlider(
+			rows,
+			"maxMarketDays",
+			L["Maximum estimated days to sell"],
+			nil,
+			L["Apply the estimated daily demand over this many days."]
+		)
+		MarketSlider(
+			rows,
+			"marketShare",
+			L["Estimated market share"],
+			Percent,
+			L["The share of reported regional sales you expect to capture."]
+		)
+		Checkbox(
+			rows,
+			"ignoreUnknownSales",
+			L["Ignore auction resale without sales data"],
+			L["Require TSM sale rate and daily volume before counting auction resale."]
+		)
+		Checkbox(
+			rows,
+			"marketVendor",
+			L["Fall back to vendor sell price"],
+			L["Compare the guaranteed vendor price with the other available methods."]
+		)
+		Checkbox(
+			rows,
+			"marketDisenchant",
+			L["Consider disenchant value"],
+			L["For an enchanter, estimate what the resulting materials would sell for. Check the item's skill requirement before disenchanting."]
+		)
+		MarketSlider(
+			rows,
+			"marketCommission",
+			L["Auction house commission"],
+			Percent,
+			L["The commission on listing prices and estimated disenchant material sales. TSM's regional sale average is used as reported."]
 		)
 	end)
 

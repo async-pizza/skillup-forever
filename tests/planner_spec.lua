@@ -358,7 +358,7 @@ local PROFESSIONS = {
 	{ name = "First Aid", id = 129, rank = 110, max = 150 },
 	{ name = "Mining", id = 186, rank = 140, max = 150 },
 }
-local saved = { routeTargets = {} }
+local saved = { routeTargets = {}, marketLiquidity = false }
 for _, profession in ipairs(PROFESSIONS) do
 	saved.routeTargets[profession.id] = 300
 end

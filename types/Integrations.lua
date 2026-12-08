@@ -3,6 +3,7 @@
 -- Optional addons own these APIs; callers test availability before using them.
 ---@class SkillUpAuctionatorAPI
 ---@field GetAuctionPriceByItemID fun(caller: string, itemID: integer): number?
+---@field GetDisenchantPriceByItemID? fun(caller: string, itemID: integer): number?
 ---@field GetAuctionAgeByItemID fun(caller: string, itemID: integer): number?
 ---@field RegisterForDBUpdate? fun(caller: string, callback: fun())
 ---@field CreateShoppingList fun(caller: string, name: string, searches: string[])

@@ -264,6 +264,21 @@ Model.ROUTE_CONFIDENCE = 0.95
 -- a free recipe's last point before grey, which can take dozens of crafts, would still look free (#400).
 Model.CRAFT_TIME_COST = 100
 
+---@param quote SkillUpMarketQuote
+---@param materials number
+---@param crafts number
+---@param already number
+---@param units number?
+---@return number
+local function MarketStepCost(quote, materials, crafts, already, units)
+	if crafts <= 0 then
+		return 0
+	end
+	local revenue = ns.Market.Revenue(quote, units or quote.quantity * crafts, already)
+	-- Keep the existing guard against fishing for near-grey skill-ups on profitable recipes.
+	return Model.RouteStepCost((materials - revenue) / crafts, materials / crafts, crafts, Model.CRAFT_TIME_COST) or 0
+end
+
 -- A certainty no floating-point run quite reaches, and the most crafts one leg may ask for: the second only
 -- bounds a recipe whose chance is so low that no practical run reaches the target.
 local CERTAIN = 1 - 1e-9
@@ -626,7 +641,9 @@ local function Rank(recipe, skill)
 		return math.huge, chance
 	end
 	local covered = Model.CoveredCrafts(thresholds, skill, skill + ups, ups, Model.ROUTE_CONFIDENCE)
-	local cost = Model.RouteStepCost(recipe.netCost, recipe.reagentCost, covered, Model.CRAFT_TIME_COST)
+	local market = recipe.market
+	local cost = market and recipe.reagentCost and MarketStepCost(market, recipe.reagentCost * covered, covered, 0)
+		or Model.RouteStepCost(recipe.netCost, recipe.reagentCost, covered, Model.CRAFT_TIME_COST)
 	return (cost or 0) / ups, chance
 end
 
@@ -776,6 +793,12 @@ local function Planner(snapshot)
 		return pooledRecipe
 	end
 
+	---@param recipe SkillUpCandidate
+	local function NeedsWalk(recipe)
+		local market = recipe.market
+		return IsPooled(recipe) or (market and market.cap and market.cap > 0 and market.premium > 0)
+	end
+
 	-- What `crafts` crafts' reagents cost: held copies nothing, the rest at the buy price.
 	-- Nil when a unit it still needs has no price, as Rank's own cost is.
 	---@param recipe SkillUpCandidate
@@ -817,7 +840,7 @@ local function Planner(snapshot)
 	---@param bestChance number?
 	---@return number?
 	---@return number?
-	local function PoolRank(recipe, skill, pool, stock, best, bestKey, bestChance)
+	local function PoolRank(recipe, skill, pool, stock, best, bestKey, bestChance, offered)
 		local ups = math.max(recipe.skillUps or 1, 1)
 		local chance = Model.Chance(recipe.thresholds, skill)
 		if not chance or chance <= 0 then
@@ -842,11 +865,17 @@ local function Planner(snapshot)
 				quotes[crafts] = quote
 			end
 			batch = quote or nil
-		else
+		elseif IsPooled(recipe) then
 			batch = PoolReagentCost(recipe, crafts, pool)
+		elseif recipe.reagentCost then
+			batch = recipe.reagentCost * crafts
 		end
 		if not batch then
 			return recipe.stockSensitive and math.huge or nil, chance
+		end
+		local market = recipe.market
+		if market then
+			return MarketStepCost(market, batch, crafts, offered[market.itemID] or 0) / ups, chance
 		end
 		-- RouteStepCost takes one craft's money and multiplies it by the crafts, so the batch is divided back.
 		local each = crafts > 0 and batch / crafts or 0
@@ -896,7 +925,7 @@ local function Planner(snapshot)
 		thresholds[recipe.recipeID] = recipe.thresholds
 		costOf[recipe.recipeID] = recipe.netCost
 		reagentOf[recipe.recipeID] = recipe.reagentCost
-		if IsPooled(recipe) then
+		if NeedsWalk(recipe) then
 			pooled[#pooled + 1] = recipe
 			return
 		end
@@ -915,8 +944,9 @@ local function Planner(snapshot)
 	local function Price(route, extra)
 		local money = CopyHeld()
 		local stock
+		local outputs, batches, markets, material, offered = {}, {}, {}, {}, {}
 		route.expectedCost = 0
-		for _, segment in ipairs(route.segments) do
+		for index, segment in ipairs(route.segments) do
 			local recipeID = segment.recipeID
 			local t, cost, reagentCost = thresholds[recipeID], costOf[recipeID], reagentOf[recipeID]
 			local candidate = byID[recipeID]
@@ -928,6 +958,17 @@ local function Planner(snapshot)
 			segment.reagentCost = reagentCost
 			if not route.completion then
 				segment.crafts = Covered(t, segment.fromSkill, segment.toSkill, segment.skillUps)
+			end
+			local consumedValue = 0
+			if candidate and candidate.marketInputs then
+				for _, input in ipairs(candidate.marketInputs) do
+					local needed = math.max(0, input.quantity * segment.crafts - (money[input.itemID] or 0))
+					local short = ns.Market.Consume(outputs, input.itemID, needed)
+					if short < needed then
+						local price = ns.ObtainCost(input.itemID)
+						consumedValue = consumedValue + (needed - short) * (price or 0)
+					end
+				end
 			end
 			if candidate and IsPooled(candidate) then
 				local pooledCost
@@ -946,8 +987,28 @@ local function Planner(snapshot)
 					cost = each - (candidate.value or 0)
 				end
 			end
-			route.expectedCost = route.expectedCost
-				+ (Model.RouteStepCost(cost, reagentCost, segment.crafts, Model.CRAFT_TIME_COST) or 0)
+			local market = candidate and candidate.market
+			if market then
+				batches[index] = ns.Market.Produce(outputs, market.itemID, market.quantity * segment.crafts)
+			end
+			if market and cost and reagentCost then
+				markets[index] = market
+				material[index] = math.max(0, reagentCost * segment.crafts - consumedValue)
+			else
+				local adjusted = cost and cost - consumedValue / segment.crafts
+				route.expectedCost = route.expectedCost
+					+ (Model.RouteStepCost(adjusted, reagentCost, segment.crafts, Model.CRAFT_TIME_COST) or 0)
+			end
+		end
+		for index, segment in ipairs(route.segments) do
+			local quote = markets[index]
+			if quote then
+				local already = offered[quote.itemID] or 0
+				local units = batches[index].remaining
+				route.expectedCost = route.expectedCost
+					+ MarketStepCost(quote, material[index], segment.crafts, already, units)
+				offered[quote.itemID] = already + units
+			end
 		end
 	end
 
@@ -965,6 +1026,7 @@ local function Planner(snapshot)
 		-- a later step sees only what is left. Each call starts from the same pool, so a training search's
 		-- re-plans are all weighed against today's bags.
 		local pool = CopyHeld()
+		local offered = {}
 		stockQuotes = {}
 		local stock
 		while route.reachedSkill < target do
@@ -975,15 +1037,15 @@ local function Planner(snapshot)
 			-- at this skill, which can only change which of them wins here.
 			local best, bestKey, bestChance = BestAt(skill)
 			for _, recipe in ipairs(pooled) do
-				local key, chance = PoolRank(recipe, skill, pool, stock, best, bestKey, bestChance)
+				local key, chance = PoolRank(recipe, skill, pool, stock, best, bestKey, bestChance, offered)
 				if Beats(recipe, key, chance, best, bestKey, bestChance, buffs) then
 					best, bestKey, bestChance = recipe, key, chance
 				end
 			end
 			if extra then
 				local key, chance
-				if IsPooled(extra) then
-					key, chance = PoolRank(extra, skill, pool, stock, best, bestKey, bestChance)
+				if NeedsWalk(extra) then
+					key, chance = PoolRank(extra, skill, pool, stock, best, bestKey, bestChance, offered)
 				else
 					key, chance = RankAt(extra, skill)
 				end
@@ -1007,6 +1069,12 @@ local function Planner(snapshot)
 			end
 			segment.toSkill = skill + gain
 			route.reachedSkill = skill + gain
+			local market = best.market
+			if market and market.cap and market.cap > 0 and market.premium > 0 then
+				local previous = segment.crafts or 0
+				segment.crafts = Covered(best.thresholds, segment.fromSkill, segment.toSkill, best.skillUps)
+				offered[market.itemID] = (offered[market.itemID] or 0) + (segment.crafts - previous) * market.quantity
+			end
 			if IsPooled(best) then
 				stockQuotes = {}
 				local ups = math.max(best.skillUps or 1, 1)
@@ -1036,7 +1104,7 @@ local function Planner(snapshot)
 	local function Changes(extra, picked)
 		if extra.netCost == nil and not extra.gatherableUnknown then
 			return false
-		elseif IsPooled(extra) or costOf[extra.recipeID] ~= nil then
+		elseif NeedsWalk(extra) or costOf[extra.recipeID] ~= nil then
 			return true
 		end
 		for _, skill in ipairs(picked) do

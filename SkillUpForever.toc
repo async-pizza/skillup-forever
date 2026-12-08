@@ -47,6 +47,7 @@ Core\Model.lua
 Core\Demand.lua
 Core\Dyadic.lua
 Core\Changes.lua
+Core\Market.lua
 Core\Live.lua
 Core\Plan.lua
 Core\Gear.lua

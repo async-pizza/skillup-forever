@@ -258,6 +258,16 @@ local ns = {
 		priceSource = "auctionator",
 		restockCost = 0,
 		craftValue = "vendor",
+		marketLiquidity = true,
+		minRegionSaleRate = 30,
+		minRegionDailySold = 10,
+		limitMarketBatch = true,
+		maxMarketDays = 3,
+		marketShare = 20,
+		ignoreUnknownSales = true,
+		marketVendor = true,
+		marketDisenchant = true,
+		marketCommission = 5,
 		reagentTooltip = "route",
 		recipeTooltip = "window",
 		rowCost = "skillup",
@@ -294,6 +304,7 @@ local ns = {
 	end,
 }
 assert(loadfile("Locales/enUS.lua"))("SkillUpForever", ns)
+assert(loadfile("Core/Market.lua"))("SkillUpForever", ns)
 -- The shared opener is ForeverCore's: the settings page asks it, not Settings.OpenToCategory.
 setfenv(assert(loadfile("UI/Settings.lua")), env)("SkillUpForever", ns)
 ns.OpenSettings() -- before registration, as when an update's files are missing: no error
@@ -375,6 +386,12 @@ local groups = {
 		"Tooltips and sorting",
 		"dropdown:reagentTooltip checkbox:craftedItemTooltip checkbox:showTooltipRoute"
 			.. " checkbox:gatherTooltip dropdown:sortMode",
+	},
+	{
+		"Market and liquidity",
+		"checkbox:marketLiquidity slider:minRegionSaleRate slider:minRegionDailySold checkbox:limitMarketBatch"
+			.. " slider:maxMarketDays slider:marketShare checkbox:ignoreUnknownSales checkbox:marketVendor"
+			.. " checkbox:marketDisenchant slider:marketCommission",
 	},
 	{ "Addon", "checkbox:whatsNew" },
 }

@@ -202,6 +202,25 @@ local function CraftTooltip(tooltip, profession, craft)
 	GameTooltip_AddBlankLineToTooltip(tooltip)
 	AddReagentLines(tooltip, recipeID, craft.crafts)
 	AddLine(tooltip, L["Cost"], Money(ns.StepCost(recipeID, craft.crafts, craft)))
+	local sale = craft.realization
+	if sale then
+		if sale.auction > 0 then
+			GameTooltip_AddNormalLine(tooltip, string.format(L["Sell %g at the auction house"], sale.auction))
+		end
+		if sale.disenchant > 0 then
+			GameTooltip_AddNormalLine(tooltip, string.format(L["Disenchant %g"], sale.disenchant))
+		end
+		if sale.vendor > 0 then
+			GameTooltip_AddNormalLine(tooltip, string.format(L["Sell %g to a vendor"], sale.vendor))
+		end
+		AddLine(tooltip, L["Expected revenue"], Money(sale.total))
+		if sale.limited then
+			GameTooltip_AddDisabledLine(
+				tooltip,
+				L["Estimated demand supports only part of the auction resale, or sales data is missing."]
+			)
+		end
+	end
 	if profession.skillLine == ns.OpenSkillLine() then
 		local info = C_TradeSkillUI.GetRecipeInfo(recipeID)
 		if (info and info.learned) or not ns.GamepadUI() then
@@ -1117,6 +1136,14 @@ local function RenderMoney(plan)
 	local incomplete = money.unknown > 0 or plan.unpriced > 0
 	local phrase = incomplete and L["Needs %s, sells back %s (incomplete)"] or L["Needs %s, sells back %s"]
 	local text = string.format(phrase, Money(money.buy + money.fees), Money(money.sells))
+	if money.market then
+		local net = money.buy + money.fees - money.sells
+		local netText = ns.FormatSigned(math.abs(net), net < 0)
+		text = string.format(
+			incomplete and L["Expected net expenses: %s (incomplete)"] or L["Expected net expenses: %s"],
+			netText
+		)
+	end
 	page.MoneyText:SetText(text)
 	page.Money.money, page.Money.unpriced = money, plan.unpriced
 end
@@ -1291,7 +1318,22 @@ local function CreateHeader()
 		if self.money then
 			AddLine(tooltip, L["Reagents"], Money(self.money.buy))
 			AddLine(tooltip, L["Fees"], Money(self.money.fees))
-			if self.money.sells > 0 then
+			local market = self.money.market
+			if market then
+				local gross = self.money.buy + self.money.fees
+				local net = gross - self.money.sells
+				AddLine(tooltip, L["Total expenses"], Money(gross))
+				AddLine(tooltip, L["Expected auction revenue"], Money(market.auction))
+				AddLine(tooltip, L["Expected disenchant revenue"], Money(market.disenchant))
+				AddLine(tooltip, L["Expected vendor revenue"], Money(market.vendor))
+				AddLine(tooltip, L["Expected net expenses"], ns.FormatSigned(math.abs(net), net < 0))
+				if market.limited then
+					GameTooltip_AddDisabledLine(
+						tooltip,
+						L["Estimated demand supports only part of the auction resale, or sales data is missing."]
+					)
+				end
+			elseif self.money.sells > 0 then
 				AddLine(tooltip, L["Sales"], Money(self.money.sells))
 			end
 			if self.money.unknown > 0 then
