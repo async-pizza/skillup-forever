@@ -39,6 +39,16 @@ local DEFAULTS = {
 	rowCost = "skillup", -- "skillup" (cost per skill-up) or "craft" (net per craft)
 	priceSource = "auctionator", -- the auction addon whose price wins when both are installed; the other fills gaps
 	craftValue = "vendor",
+	marketLiquidity = true,
+	minRegionSaleRate = 30,
+	minRegionDailySold = 10,
+	limitMarketBatch = true,
+	maxMarketDays = 3,
+	marketShare = 20,
+	ignoreUnknownSales = true,
+	marketVendor = true,
+	marketDisenchant = true,
+	marketCommission = 5,
 	valueGathered = true, -- a reagent you gather costs what it would sell for, not nothing
 	gatheredValueSeen = false, -- the sale-value default has reached this player once (#807)
 	auctionOnly = false, -- a self-supplied reagent costs a market price, and is unpriced when none is known
@@ -296,6 +306,12 @@ local function LoadDB()
 		end
 	end
 	-- A choice the menu no longer offers (or a typo) goes back to its default.
+	for key, bounds in pairs(ns.Market and ns.Market.options or {}) do
+		local value = loaded[key]
+		if type(value) ~= "number" or value ~= value or value < bounds[1] or value > bounds[2] then
+			loaded[key] = DEFAULTS[key]
+		end
+	end
 	for key, options in pairs({
 		priceSource = ns.PRICE_SOURCE_OPTIONS,
 		craftValue = ns.CRAFT_VALUE_OPTIONS,

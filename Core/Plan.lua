@@ -225,8 +225,14 @@ end
 -- One craft's reagent cost, what it makes and its net: the price module's answer. A client
 -- without that module knows only the net, which stands in for both.
 ---@param recipeID integer
----@return number?, SkillUpValue?, number?
+---@return number?, SkillUpValue?, number?, SkillUpMarketQuote?
 local function RecipeCosts(recipeID)
+	if ns.Market.Enabled() then
+		local material = ns.CraftMaterialCost(recipeID)
+		local quote = ns.Market.Quote(recipeID)
+		local revenue = quote and ns.Market.Revenue(quote, quote.quantity, 0) or 0
+		return material, nil, material and material - revenue, quote
+	end
 	if ns.CraftCost then
 		return ns.CraftCost(recipeID)
 	end
@@ -255,6 +261,22 @@ end
 ---@param craft SkillUpPlanCraft?
 ---@return number?
 function ns.StepCost(recipeID, crafts, craft)
+	if ns.Market.Enabled() then
+		local materials = craft and craft.materialCost
+		if materials == nil then
+			local each = ns.CraftMaterialCost(recipeID)
+			materials = each and each * crafts
+		end
+		if type(materials) ~= "number" then
+			return nil
+		end
+		local realization = craft and craft.realization
+		if realization then
+			return materials - realization.total
+		end
+		local quote = ns.Market.Quote(recipeID)
+		return materials - (quote and ns.Market.Revenue(quote, quote.quantity * crafts, 0) or 0)
+	end
 	local _, value, net = RecipeCosts(recipeID)
 	return PricedStepCost(crafts, craft and craft.materialCost, value, net)
 end
@@ -403,7 +425,7 @@ local function Snapshot(profession, target, known)
 		if thresholds and not Skipped(recipeID) and (known and known[recipeID] or ns.IsLearned(recipeID)) then
 			local reagents = ns.Reagents and ns.Reagents(recipeID)
 			local held = CountHeld(snapshot, reagents)
-			local reagentCost, value, netCost = RecipeCosts(recipeID)
+			local reagentCost, value, netCost, market = RecipeCosts(recipeID)
 			local unknown = netCost == nil and GatherableUnknown(reagents)
 			recipes[#recipes + 1] = {
 				recipeID = recipeID,
@@ -414,6 +436,8 @@ local function Snapshot(profession, target, known)
 				stockSensitive = (netCost ~= nil or unknown) and ns.RecipeUsesStock and ns.RecipeUsesStock(recipeID),
 				reagents = PricedReagents(recipeID, reagents, held),
 				value = value and value.copper or nil,
+				market = market,
+				marketInputs = ns.Market.Enabled() and reagents or nil,
 				preference = ns.PinPreference(recipeID),
 				skillUps = ns.RecipeSkillUps and ns.RecipeSkillUps(recipeID) or 1,
 			}
@@ -548,7 +572,7 @@ local function Trainable(profession, snapshot)
 				-- is weighed with its held copies costing nothing.
 				local reagents = ns.Reagents and ns.Reagents(recipeID)
 				local held = CountHeld(snapshot, reagents)
-				local reagentCost, value, netCost = RecipeCosts(recipeID)
+				local reagentCost, value, netCost, market = RecipeCosts(recipeID)
 				local unknown = netCost == nil and GatherableUnknown(reagents)
 				services[#services + 1] = {
 					recipeID = recipeID,
@@ -561,6 +585,8 @@ local function Trainable(profession, snapshot)
 					),
 					reagents = PricedReagents(recipeID, reagents, held),
 					value = value and value.copper or nil,
+					market = market,
+					marketInputs = ns.Market.Enabled() and reagents or nil,
 					preference = ns.PinPreference(recipeID),
 					fee = training[1],
 					skillUps = ns.RecipeSkillUps and ns.RecipeSkillUps(recipeID) or 1,
@@ -875,7 +901,7 @@ end
 ---@return {itemID: integer, count: number}[]
 ---@return boolean held Whether a held copy, raw or intermediate, stood in for a reagent.
 ---@return boolean wholeBatches Whether this expansion made or used spare batch output.
-local function Expand(recipeID, crafts, depth, making, bags, reserved, stock, spare)
+local function Expand(recipeID, crafts, depth, making, bags, reserved, stock, spare, outputs)
 	local subcrafts, raw = {}, {}
 	-- Only a caller that passes the bags writes or reads what they stood in for; the rest share one empty table.
 	local used = bags and {} or NONE_USED
@@ -903,6 +929,11 @@ local function Expand(recipeID, crafts, depth, making, bags, reserved, stock, sp
 			wholeBatches = true
 			spares[-reagent.itemID] = spares[-reagent.itemID] - copies
 			need = need - copies
+		end
+		if outputs then
+			local short = held + ns.Market.Consume(outputs, reagent.itemID, need - held)
+			wholeBatches = wholeBatches or short < need
+			need = short
 		end
 		local maker
 		if depth < MAX_SUB_DEPTH and not making[reagent.itemID] and ns.SubCraft then
@@ -938,7 +969,7 @@ local function Expand(recipeID, crafts, depth, making, bags, reserved, stock, sp
 			if batches > 0 then
 				making[reagent.itemID] = true
 				local childSubcrafts, childRaw, childUsed, childHeld, childBatches =
-					Expand(maker.recipeID, batches, depth + 1, making, bags, nil, reagentStock, spare)
+					Expand(maker.recipeID, batches, depth + 1, making, bags, nil, reagentStock, spare, outputs)
 				making[reagent.itemID] = nil
 				wholeBatches = wholeBatches or childBatches
 				for _, sub in ipairs(childSubcrafts) do
@@ -1009,6 +1040,8 @@ end
 ---@field held boolean
 ---@field stockSensitive? boolean
 ---@field wholeBatches boolean
+---@field output? SkillUpProduced
+---@field quote? SkillUpMarketQuote
 
 -- Expands each of a route's crafts against one shared view of the bags. Every craft's own reagents are reserved
 -- before any craft expands, so a held sub-craft of an earlier craft cannot spend what a later one uses directly.
@@ -1016,14 +1049,25 @@ end
 ---@return SkillUpExpanded[]
 local function ExpandRoute(crafts)
 	local bags, reserved, expanded, ledger = {}, {}, {}, {}
+	local outputs = ns.Market.Enabled() and {} or nil
 	for index, craft in ipairs(crafts) do
 		reserved[index] = Reserve(craft.recipeID, craft.crafts, bags)
 	end
 	for index, craft in ipairs(crafts) do
 		ns.PlanCheckpoint()
 		local sensitive = ns.RecipeUsesStock and ns.RecipeUsesStock(craft.recipeID)
-		local subcrafts, raw, used, held, wholeBatches =
-			Expand(craft.recipeID, craft.crafts, 0, {}, bags, reserved[index], sensitive and ledger or nil, ledger)
+		local subcrafts, raw, used, held, wholeBatches = Expand(
+			craft.recipeID,
+			craft.crafts,
+			0,
+			{},
+			bags,
+			reserved[index],
+			sensitive and ledger or nil,
+			ledger,
+			outputs
+		)
+		local quote = outputs and ns.Market.Quote(craft.recipeID) or nil
 		expanded[index] = {
 			subcrafts = subcrafts,
 			raw = raw,
@@ -1031,6 +1075,8 @@ local function ExpandRoute(crafts)
 			held = held,
 			stockSensitive = sensitive,
 			wholeBatches = wholeBatches,
+			quote = quote,
+			output = outputs and quote and ns.Market.Produce(outputs, quote.itemID, quote.quantity * craft.crafts),
 		}
 	end
 	return expanded
@@ -1197,7 +1243,7 @@ end
 -- still to pay, what its crafts sell for, and how many needed reagents no price covers. A held book is not
 -- bought again, and an unpriced reagent is counted rather than dropped from a lower total (#567).
 ---@param plan SkillUpPlan
----@return { buy: number, fees: number, sells: number, unknown: integer }
+---@return SkillUpPlanMoney
 function ns.PlanMoney(plan)
 	local stockSensitive = false
 	for _, craft in ipairs(plan.crafts or {}) do
@@ -1251,13 +1297,27 @@ function ns.PlanMoney(plan)
 		end
 	end
 	local sells = 0
-	for _, craft in ipairs(plan.crafts or {}) do
-		local _, value = RecipeCosts(craft.recipeID)
-		if value then
-			sells = sells + value.copper * craft.crafts
+	local market = ns.Market.Enabled() and { auction = 0, vendor = 0, disenchant = 0, limited = false } or nil
+	local offered = {}
+	for index, craft in ipairs(plan.crafts or {}) do
+		if market then
+			local part = expanded[index]
+			if part.quote and part.output then
+				local sale = ns.Market.Allocate(part.quote, part.output.remaining, offered)
+				sells = sells + sale.total
+				market.auction = market.auction + sale.auctionRevenue
+				market.vendor = market.vendor + sale.vendorRevenue
+				market.disenchant = market.disenchant + sale.disenchantRevenue
+				market.limited = market.limited or sale.limited
+			end
+		else
+			local _, value = RecipeCosts(craft.recipeID)
+			if value then
+				sells = sells + value.copper * craft.crafts
+			end
 		end
 	end
-	return { buy = buy, fees = fees, sells = sells, unknown = unknown }
+	return { buy = buy, fees = fees, sells = sells, unknown = unknown, market = market }
 end
 
 -- The order the plan is walked in: each rank once the route passes the cap below it, a recipe's
@@ -1348,6 +1408,7 @@ local function Finish(profession, target, route)
 	end
 	local crafts = {}
 	local expanded = ExpandRoute(route.segments)
+	local offered = {}
 	for index, segment in ipairs(route.segments) do
 		local part = expanded[index]
 		crafts[index] = {
@@ -1363,6 +1424,7 @@ local function Finish(profession, target, route)
 			raw = part.raw,
 			held = part.held or nil,
 			materialCost = ExpandedMaterialCost(part),
+			realization = part.quote and part.output and ns.Market.Allocate(part.quote, part.output.remaining, offered),
 		}
 	end
 	local training = {}
@@ -1591,11 +1653,20 @@ end
 ---@param expanded SkillUpExpanded[]
 local function RefreshSubcrafts(plan, expanded)
 	-- Prepare costs before editing the committed route. Cost reads can yield or fail.
-	local materials, cost = {}, plan.cost
+	local materials, realizations, offered, cost = {}, {}, {}, plan.cost
 	for index, craft in ipairs(plan.crafts) do
-		local revised = ExpandedMaterialCost(expanded[index])
+		local part = expanded[index]
+		local revised = ExpandedMaterialCost(part)
 		materials[index] = revised
-		if craft.materialCost ~= nil or revised ~= nil then
+		if ns.Market.Enabled() then
+			local sale = part.quote and part.output and ns.Market.Allocate(part.quote, part.output.remaining, offered)
+			realizations[index] = sale
+			local before = type(craft.materialCost) == "number"
+					and craft.materialCost - (craft.realization and craft.realization.total or 0)
+				or 0
+			local after = type(revised) == "number" and revised - (sale and sale.total or 0) or 0
+			cost = cost - before + after
+		elseif craft.materialCost ~= nil or revised ~= nil then
 			local _, value, net = RecipeCosts(craft.recipeID)
 			local before = PricedStepCost(craft.crafts, craft.materialCost, value, net) or 0
 			local after = PricedStepCost(craft.crafts, revised, value, net) or 0
@@ -1607,6 +1678,7 @@ local function RefreshSubcrafts(plan, expanded)
 		local part = expanded[index]
 		craft.subcrafts, craft.raw, craft.held = part.subcrafts, part.raw, part.held or nil
 		craft.materialCost = materials[index]
+		craft.realization = realizations[index]
 	end
 	-- The plan stays the same table while its expansion follows the bags, so the revision follows the expansion.
 	local signature = ExpandedSignature(expanded)

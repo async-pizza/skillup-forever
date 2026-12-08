@@ -429,6 +429,9 @@ local function AddCost(tooltip, recipeID, d)
 		end
 		tooltip:AddDoubleLine(label, string.format(L["%s (%s)"], Money(value.copper), detail), 1, 0.82, 0, 1, 1, 1)
 	end
+	if ns.Market.Enabled() then
+		return
+	end
 	if ns.db.craftValue ~= "none" then
 		local values = ns.CraftSaleValues(recipeID)
 		if values.vendor then
@@ -488,6 +491,64 @@ local function AddCost(tooltip, recipeID, d)
 	local perSkillUp = not comparedSale and ns.Model.CostPerSkillUp(d.cost, d.chance)
 	if perSkillUp then
 		tooltip:AddDoubleLine(L["Per skill-up"], ns.FormatSigned(perSkillUp, false), 1, 0.82, 0, 1, 1, 1)
+	end
+end
+
+---@param tooltip GameTooltip
+---@param recipeID integer
+---@param cost number?
+---@param chance number?
+local function AddMarket(tooltip, recipeID, cost, chance)
+	local quote = ns.Market.Quote(recipeID)
+	if not quote then
+		return
+	end
+	local sale = ns.Market.Allocate(quote, quote.quantity, {})
+	local data = ns.MarketData(quote.itemID, true)
+	local details = data.details
+	GameTooltip_AddBlankLineToTooltip(tooltip)
+	---@param label string
+	---@param value string
+	local function Line(label, value)
+		tooltip:AddDoubleLine(label, value, 1, 0.82, 0, 1, 1, 1)
+	end
+	local unknown = L["Unknown"]
+	Line(
+		L["Market liquidity"],
+		quote.status == "low" and L["Low"] or quote.status == "eligible" and L["Eligible"] or unknown
+	)
+	Line(L["Region sale average"], data.sale and Money(data.sale) or unknown)
+	Line(L["Region sale rate"], data.rate and string.format("%.1f%%", data.rate * 100) or unknown)
+	Line(L["Region average daily sold"], data.daily and string.format("%.3g", data.daily) or unknown)
+	if details and details.auctions ~= nil then
+		Line(L["TSM snapshot listings"], tostring(details.auctions))
+	end
+	if details and IsShiftKeyDown and IsShiftKeyDown() then
+		Line(L["TSM market value"], details.market and Money(details.market) or unknown)
+		Line(L["TSM historical value"], details.historical and Money(details.historical) or unknown)
+		Line(L["TSM minimum buyout"], details.buyout and Money(details.buyout) or unknown)
+		Line(L["TSM regional market value"], details.region and Money(details.region) or unknown)
+	end
+	Line(L["Maximum estimated auction quantity"], quote.cap and tostring(quote.cap) or L["No estimated limit"])
+	Line(L["Expected auction revenue"], Money(sale.auctionRevenue))
+	Line(L["Expected disenchant value"], quote.disenchant and Money(quote.disenchant * quote.quantity) or unknown)
+	Line(L["Vendor sell price"], data.vendor and Money(data.vendor * quote.quantity) or unknown)
+	if sale.auction > 0 then
+		Line(L["Recommended realization"], L["Auction house"])
+	end
+	if sale.disenchant > 0 or sale.vendor > 0 or sale.total == 0 then
+		Line(
+			L["Recommended realization"],
+			sale.disenchant > 0 and L["Disenchant"] or sale.vendor > 0 and L["Vendor"] or L["No resale counted"]
+		)
+	end
+	if cost then
+		local net = cost - sale.total
+		Line(L["Expected net cost per craft"], ns.FormatSigned(math.abs(net), net < 0))
+		local per = ns.Model.CostPerSkillUp(net, chance)
+		if per then
+			Line(L["Expected net cost per skill-up"], ns.FormatSigned(math.abs(per), per < 0))
+		end
 	end
 end
 
@@ -590,6 +651,7 @@ function ns.ShowRecipeTooltip(_, row, data)
 		GameTooltip_AddColoredLine(tooltip, buff.text, buff.color)
 	end
 	AddCost(tooltip, recipeInfo.recipeID, d)
+	AddMarket(tooltip, recipeInfo.recipeID, d.cost, d.chance)
 	tooltip:Show()
 end
 

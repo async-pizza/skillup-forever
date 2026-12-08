@@ -136,7 +136,10 @@
 ---@field SourceFactionUsable fun(faction: string?): boolean
 ---@field PlayerSide fun(): 'A'|'H'|nil
 ---@field RankHeld fun(rank: SkillUpRank): boolean
----@field PlanMoney fun(plan: SkillUpPlan): { buy: number, fees: number, sells: number, unknown: integer }
+---@field PlanMoney fun(plan: SkillUpPlan): SkillUpPlanMoney
+---@field Market SkillUpMarket
+---@field MarketData fun(itemID: integer, details?: boolean): SkillUpMarketData
+---@field CraftMaterialCost fun(recipeID: integer): number?
 ---@field StepCost fun(recipeID: integer, crafts: number, craft?: SkillUpPlanCraft): number? What a step's crafts cost, every craft at its net
 ---@field CreateList fun(parent: Frame): SkillUpList
 ---@field NextCraft fun(plan: SkillUpPlan): SkillUpCraft
@@ -323,6 +326,16 @@
 ---@field rowCost 'skillup'|'craft'
 ---@field priceSource 'auctionator'|'tsm'|'ahdb'|'naowh'|'foreverledger'
 ---@field craftValue 'none'|'vendor'|'auction'|'sale'
+---@field marketLiquidity boolean
+---@field minRegionSaleRate number
+---@field minRegionDailySold number
+---@field limitMarketBatch boolean
+---@field maxMarketDays number
+---@field marketShare number
+---@field ignoreUnknownSales boolean
+---@field marketVendor boolean
+---@field marketDisenchant boolean
+---@field marketCommission number
 ---@field valueGathered boolean
 ---@field gatheredValueSeen boolean
 ---@field auctionOnly boolean
@@ -445,6 +458,8 @@ SkillUpForeverDB = nil
 ---@field reagentCost? number What one craft's reagents cost, before the crafted item's value.
 ---@field reagents? SkillUpPricedReagent[] Its reagents, priced to buy and to use from the bags.
 ---@field value? number What one craft's output sells for, as CraftCost reports it.
+---@field market? SkillUpMarketQuote
+---@field marketInputs? SkillUpReagent[]
 ---@field preference? integer Most recently pinned recipe wins.
 ---@field skillUps? integer Skill points one craft grants, from the client.
 
@@ -501,6 +516,7 @@ SkillUpForeverDB = nil
 
 ---@class SkillUpPlanCraft
 ---@field materialCost? number|false False when the expanded inputs have no complete price.
+---@field realization? SkillUpRealization
 ---@field recipeID integer
 ---@field from number
 ---@field to number
@@ -1011,8 +1027,49 @@ SkillUpForeverDB = nil
 ---@field ScrollOffset number
 ---@field Hi number
 
+---@class SkillUpPlanMoney
+---@field buy number
+---@field fees number
+---@field sells number
+---@field unknown integer
+---@field market? { auction: number, vendor: number, disenchant: number, limited: boolean }
+
+---@class SkillUpProduced
+---@field remaining number
+
+---@class SkillUpMarketData
+---@field rate? number
+---@field daily? number
+---@field sale? number
+---@field listing? number
+---@field tradeable boolean
+---@field vendor? number
+---@field destroy? number
+---@field details? { auctions?: number, market?: number, historical?: number, buyout?: number, region?: number }
+
+---@class SkillUpMarketQuote
+---@field itemID integer
+---@field quantity number
+---@field cap? number
+---@field auction? number
+---@field vendor? number
+---@field disenchant? number
+---@field status 'low'|'unknown'|'eligible'
+---@field fallback number
+---@field premium number
+
+---@class SkillUpRealization
+---@field auction number
+---@field vendor number
+---@field disenchant number
+---@field auctionRevenue number
+---@field vendorRevenue number
+---@field disenchantRevenue number
+---@field total number
+---@field limited boolean
+
 ---@class SkillUpRouteMoney : Frame
----@field money? { buy: number, fees: number, sells: number, unknown: integer }
+---@field money? SkillUpPlanMoney
 ---@field unpriced? integer
 
 -- The route's read-only count: the client's count box, with the spinner's arrows present but hidden.

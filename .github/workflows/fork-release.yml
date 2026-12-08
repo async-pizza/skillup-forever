@@ -1,0 +1,54 @@
+name: Liquidity fork release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: ZIP version, for example 1.21.1-liquidity.1
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository == 'async-pizza/skillup-forever' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read ForeverCore pin
+        id: core
+        run: echo "ref=$(cat tools/forever-core.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cjber/forever-core
+          ref: ${{ steps.core.outputs.ref }}
+          path: forever-core
+          persist-credentials: false
+      - uses: cjber/forever-core/.github/actions/toolchain@ec8beb20795fc968a2f5cb2a6ecb6645a10b23e4 # main
+        with:
+          tools: lua stylua
+      - name: Verify the addon
+        env:
+          FOREVER_CORE: forever-core
+        run: |
+          stylua --check Core Integrations UI tests types
+          luacheck .
+          python3 -m tools.forever_tools.specs
+      - name: Build and verify the ZIP
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 -m tools.build_fork --version "$VERSION"
+      - name: Publish the checked ZIP to GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v$VERSION" ".release/SkillUpForever-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "SkillUp Forever $VERSION" --notes-file LIQUIDITY.md

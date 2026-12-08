@@ -12,6 +12,8 @@ Classic profession-levelling numbers inside WoW: Forever's Professions window.<b
 
 SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in the Professions window, with levelling routes, shopping lists, crafted gear and buffs in its side panel.
 
+For the fork's market-aware route estimates, Windows installation and upstream sync, see [Liquidity-aware levelling](LIQUIDITY.md).
+
 ## Known limitations
 
 - Unseen recipes use bundled colour thresholds that can be slightly off.

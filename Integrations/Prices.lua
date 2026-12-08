@@ -312,6 +312,20 @@ end
 local TSM_SALE = "DBRegionSaleAvg"
 local TSM_VOLUME = "DBRegionSoldPerDay"
 
+-- Custom prices round their result and omit zero. Scale fractional sources before rounding
+-- and offset by one so an observed zero can round-trip without inventing a value for nil.
+---@param source string
+---@param itemID integer
+---@return number?
+local function TSMNumber(source, itemID)
+	if ns.HasTradeSkillMaster() then
+		local ok, value = pcall(TSM_API.GetCustomPriceValue, source, "i:" .. itemID)
+		if ok and type(value) == "number" and value >= 0 and value < math.huge then
+			return value
+		end
+	end
+end
+
 ---@param itemID integer
 ---@return number?
 local function TradeSkillMasterSale(itemID)
@@ -373,6 +387,80 @@ local function ObservedSellPrice(itemID)
 		sellQuotes[itemID] = sell or false
 	end
 	return sell
+end
+
+---@type table<integer, SkillUpMarketData>
+local marketData = {}
+---@type table<integer, boolean>
+local awaitingMarket = {}
+local enchanting
+
+---@param itemID integer
+---@param quality number?
+---@param classID number?
+---@return number?
+local function DestroyValue(itemID, quality, classID)
+	-- Destroy can also value milling and prospecting. Only use it for gear.
+	if not ns.db.marketDisenchant or not quality or quality < 2 or quality > 4 or (classID ~= 2 and classID ~= 4) then
+		return nil
+	end
+	if enchanting == nil then
+		local profession = ns.PlayerProfessions()[333]
+		enchanting = profession ~= nil and profession.base > 0
+	end
+	if not enchanting then
+		return nil
+	end
+	local tsm = TSMNumber("Destroy", itemID)
+	if tsm and tsm > 0 then
+		return tsm
+	end
+	local api = AuctionatorAPI()
+	if api and api.GetDisenchantPriceByItemID then
+		local ok, value = pcall(api.GetDisenchantPriceByItemID, addonName, itemID)
+		if ok and type(value) == "number" and value > 0 and value < math.huge then
+			return value
+		end
+	end
+end
+
+---@param itemID integer
+---@param details? boolean Also read sources used only in the tooltip.
+---@return SkillUpMarketData
+function ns.MarketData(itemID, details)
+	local data = marketData[itemID]
+	if not data then
+		local rate = TSMNumber("DBRegionSaleRate * 1000 + 1", itemID)
+		local daily = TSMNumber("DBRegionSoldPerDay * 1000 + 1", itemID)
+		local _, _, quality, _, _, _, _, _, _, _, _, classID, _, bind = C_Item.GetItemInfo(itemID)
+		quality, classID, bind = ns.Readable(quality), ns.Readable(classID), ns.Readable(bind)
+		local vendor = ObservedSellPrice(itemID)
+		if quality == nil then
+			awaitingMarket[itemID] = true
+		end
+		local listing = AuctionPrice(itemID)
+		data = {
+			rate = rate and rate >= 1 and rate <= 1001 and (rate - 1) / 1000 or nil,
+			daily = daily and daily >= 1 and (daily - 1) / 1000 or nil,
+			sale = TradeSkillMasterSale(itemID),
+			listing = listing and ValidPrice(listing.copper) and listing.copper or nil,
+			tradeable = bind == nil or bind == 0 or bind == 2 or bind == 3,
+			vendor = vendor and ValidPrice(vendor) and vendor or nil,
+			destroy = DestroyValue(itemID, quality, classID),
+		}
+		marketData[itemID] = data
+	end
+	if details and not data.details then
+		local auctions = TSMNumber("DBNumAuctions + 1", itemID)
+		data.details = {
+			auctions = auctions and auctions >= 1 and auctions - 1 or nil,
+			market = TSMNumber("DBMarket", itemID),
+			historical = TSMNumber("DBHistorical", itemID),
+			buyout = TSMNumber("DBMinBuyout", itemID),
+			region = TSMNumber("DBRegionMarketAvg", itemID),
+		}
+	end
+	return data
 end
 
 -- Auction value is net of the house's 5% cut and only counts when it beats the vendor.
@@ -1680,6 +1768,7 @@ local function ReagentCost(recipeID)
 	end
 	return total
 end
+ns.CraftMaterialCost = ReagentCost
 
 -- What one crafted item is worth under the craft value setting, and where that came from: the higher of the
 -- vendor's guaranteed price and the market value the chosen source gives it. A listing is worth what it leaves
@@ -2005,7 +2094,14 @@ function ns.InitPrices()
 		end
 		priceCache, linearCosts, stockVendors, limitedQuotes, sellQuotes = {}, {}, {}, {}, {}
 		professions = nil
+		marketData, enchanting = {}, nil
 		ResetCraftCosts()
+	end)
+	ns.WhenStaleObserver("replan", function()
+		if ns.Market.Enabled() then
+			auctionQuotes = { preferred = {}, auctionator = {} }
+			marketData, enchanting = {}, nil
+		end
 	end)
 	ns.WhenEvent("ZONE_CHANGED_NEW_AREA", function()
 		for itemID, previous in pairs(stockVendors) do
@@ -2050,12 +2146,14 @@ function ns.InitPrices()
 	end
 	ns.WhenEvent("GET_ITEM_INFO_RECEIVED", function(itemID, success)
 		local used = awaitingSell[itemID]
-		if used == nil then
+		local market = awaitingMarket[itemID]
+		if used == nil and not market then
 			return nil
 		end
 		awaitingSell[itemID] = nil
+		awaitingMarket[itemID] = nil
 		local sell = success and ns.Readable((select(11, C_Item.GetItemInfo(itemID))))
-		if sell == nil or sell == used then
+		if not (success and market) and (sell == nil or sell == used) then
 			return nil
 		end
 		repricedItems[itemID] = true

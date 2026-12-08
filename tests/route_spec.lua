@@ -463,6 +463,7 @@ for _, file in ipairs({
 	"Data/Recipes.lua",
 	"Data/Trainer.lua",
 	"Core/Model.lua",
+	"Core/Market.lua",
 	"Core/Changes.lua",
 	"Core/Plan.lua",
 	"Core/RouteDemand.lua",

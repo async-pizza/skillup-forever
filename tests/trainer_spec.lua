@@ -152,7 +152,13 @@ end
 function ns.NetCost()
 	return 1
 end
-for _, file in ipairs({ "Locales/enUS.lua", "Core/Model.lua", "Core/Plan.lua", "Integrations/Trainer.lua" }) do
+for _, file in ipairs({
+	"Locales/enUS.lua",
+	"Core/Model.lua",
+	"Core/Market.lua",
+	"Core/Plan.lua",
+	"Integrations/Trainer.lua",
+}) do
 	setfenv(assert(loadfile(file)), env)("SkillUpForever", ns)
 end
 ns.AttachTrainer()

@@ -1344,10 +1344,26 @@ function Client.load(options)
 
 	--[[ Items, bags and the merchant ]]
 
+	G.IsShiftKeyDown = function()
+		return c.shiftDown or false
+	end
 	G.C_Item = {
 		GetItemInfo = function(id)
 			local item = c.items[id] or {}
-			return item.name, nil, nil, item.level, nil, nil, nil, nil, nil, nil, item.sell
+			return item.name,
+				nil,
+				item.quality,
+				item.level,
+				nil,
+				nil,
+				nil,
+				nil,
+				nil,
+				nil,
+				item.sell,
+				item.classID,
+				nil,
+				item.bind
 		end,
 		GetItemNameByID = function(id)
 			return c.items[id] and c.items[id].name

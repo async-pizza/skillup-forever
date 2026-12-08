@@ -143,6 +143,7 @@ c.items[BANDAGE_ITEM] = { name = "Linen Bandage", sell = 3 }
 c.known[BANDAGE] = true
 c.professions = { { name = "First Aid", rank = 20, max = 75, id = 129 } }
 c.Boot()
+c.ns.db.marketLiquidity = false -- This spec checks the original sale lines.
 c.EnterWorld()
 c.Advance(0)
 
