@@ -102,6 +102,10 @@ equal(Rule(20), 100, "100 at 20")
 equal(Rule(30), 150, "five times the level above")
 equal(Rule(-1), nil, "a skull level has none")
 equal(table.concat(ns.Model.GatherThresholds(125), " "), "125 150 175 225", "Classic's gathering bands")
+equal(table.concat(ns.Model.GatherThresholds(70, 182), " "), "70 95 135 170", "Briarthorn in Forever")
+equal(table.concat(ns.Model.GatherThresholds(1, 182), " "), "1 25 65 100", "starter herbs in Forever")
+equal(table.concat(ns.Model.GatherThresholds(270, 182), " "), "270 290 340 370", "Dreamfoil in Forever")
+equal(table.concat(ns.Model.GatherThresholds(70, 186), " "), "70 95 120 170", "Mining bands are unchanged")
 
 -- Issue #1041: the nodes new in Forever, which classic-db lacks, from the bundled data.
 c = Client.load({ saved = { gatherTooltip = true } })
@@ -111,6 +115,16 @@ c.professions = {
 	{ name = "Mining", icon = 1, rank = 300, max = 300, id = 186 },
 }
 c.Boot()
+c.professions[1].rank = 120
+c.Fire("SKILL_LINES_CHANGED")
+local briarthorn = Show(OBJECT, { "Briarthorn" }, nil, "GameObject-0-5250-0-1234-1621-0000A1B2C3")[1]
+equal(briarthorn and briarthorn.right, "yellow until 135", "Briarthorn stays yellow at 120")
+c.professions[1].rank = 135
+c.Fire("SKILL_LINES_CHANGED")
+briarthorn = Show(OBJECT, { "Briarthorn" }, nil, "GameObject-0-5250-0-1234-1621-0000A1B2C3")[1]
+equal(briarthorn and briarthorn.right, "green until 170", "Briarthorn turns green at 135")
+c.professions[1].rank = 300
+c.Fire("SKILL_LINES_CHANGED")
 for _, node in ipairs({
 	{ entry = 566786, name = "Demonsage", item = 248821, profession = "Herbalism" },
 	{ entry = 566779, name = "Heavy Thorium Vein", item = 248815, profession = "Mining" },

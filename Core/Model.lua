@@ -62,17 +62,28 @@ function ns.Usable(frame)
 	return not (frame.IsForbidden and frame:IsForbidden())
 end
 
--- Classic's gathering bands: a node is orange from its required skill, then yellow, green and grey this far past.
+-- Default gathering bands, used for professions without verified Forever-specific thresholds.
 local GATHER_BANDS = { 0, 25, 50, 100 }
 -- Classic asks a skinner (or a herbalist or miner on a corpse) for 1 up to level 10, ten points a level to 20 and
 -- five times the level above that. Nobody has checked Forever kept it, so until someone does a corpse shows "?"
 -- (#122). Once it is confirmed in game, set this to true.
 local CORPSE_RULE_CONFIRMED = false
 
--- A gathering requirement as recipe thresholds, so it colours like a recipe.
+local HERBALISM = 182
+
+-- Herbalism uses Forever's later green threshold, with exceptions for skill 1 and Dreamfoil.
 ---@param required number
+---@param skillLine number?
 ---@return number[]
-function Model.GatherThresholds(required)
+function Model.GatherThresholds(required, skillLine)
+	if skillLine == HERBALISM then
+		if required == 1 then
+			return { 1, 25, 65, 100 }
+		elseif required == 270 then
+			return { 270, 290, 340, 370 }
+		end
+		return { required, required + 25, required + 65, required + 100 }
+	end
 	local t = {}
 	for i, past in ipairs(GATHER_BANDS) do
 		t[i] = required + past

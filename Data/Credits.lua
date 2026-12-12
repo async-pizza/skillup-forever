@@ -5,6 +5,7 @@ local _, ns = ...
 ns.Credits = {
 	players = {
 		{ name = "adamhl8", what = "Replanning keeps the route target and raw materials already bought" },
+		{ name = "zazomazzo", what = "Herb tooltips use Forever's later yellow-to-green point" },
 		{
 			name = "MatthewSokol",
 			what = "API for live auction prices and on-demand replans; alt counts exclude current character with surnames",

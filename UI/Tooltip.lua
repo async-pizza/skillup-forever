@@ -1126,7 +1126,7 @@ end
 -- itself sets, which reads IsShiftKeyDown then.
 
 -- Gathering (#122): the skill a herb or ore node asks, found by the name on its tooltip, and a gatherable
--- corpse's. Both are coloured from your live skill with Classic's gathering bands (Model.GatherThresholds).
+-- corpse's. Both are coloured from your live skill with the gathering bands in Model.GatherThresholds.
 
 -- "Mining 175" and how it colours at your skill, for a gathering profession you have; "?" for an unknown
 -- requirement. Nothing for a profession you don't have. The line is kept by the skill it asks, so a repeated
@@ -1146,7 +1146,7 @@ local function GatherLines(skillLine, required)
 	elseif not required then
 		lines = { DoubleLine(profession.name, "?", ns.COLORS.unknown) }
 	else
-		local band, color = Band(ns.Model.GatherThresholds(required), profession.skill)
+		local band, color = Band(ns.Model.GatherThresholds(required, skillLine), profession.skill)
 		lines = { DoubleLine(string.format(L["%s %d"], profession.name, required), band, color) }
 	end
 	gatherLines[key] = lines
