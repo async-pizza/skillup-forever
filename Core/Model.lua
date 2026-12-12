@@ -8,6 +8,16 @@ end
 local Model = {}
 ns.Model = Model
 
+-- Recipes whose held raw inputs make one of their reagents: Plan marks them, and the planner prices them
+-- through the sub-crafts that use those inputs. Keyed by the candidate, so one plan's holdings never speak
+-- for another's, and weak, so a dropped snapshot leaves nothing behind.
+local subcraftHeld = setmetatable({}, { __mode = "k" })
+
+---@param recipe SkillUpCandidate
+function Model.MarkSubcraftHeld(recipe)
+	subcraftHeld[recipe] = true
+end
+
 -- Cost calculations yield only while the scheduler is running a tracked plan slice.
 ---@type thread?
 local activePlan
@@ -768,12 +778,22 @@ local function Planner(snapshot)
 		return byUps[ups]
 	end
 
+	-- The crafts one skill point takes on average at `skill`: a held pool lasts as long as the average, while
+	-- the 95% count ranks and budgets a step as reliably as the route promises (#1157).
+	---@param t number[]
+	---@param skill number
+	---@return number
+	local function ExpectedCrafts(t, skill)
+		local chance = Model.Chance(t, skill)
+		return chance and chance > 0 and 1 / chance or 1
+	end
+
 	-- Whether a held copy could stand in for one of a recipe's reagents, so its cost has to be worked out from
 	-- the pool at this skill rather than taken from the list's static ranking.
 	---@param recipe SkillUpCandidate
 	---@return boolean
 	local function IsPooled(recipe)
-		if recipe.stockSensitive then
+		if recipe.stockSensitive or (subcraftHeld[recipe] and stockCost) then
 			return true
 		end
 		if recipe.gatherableUnknown then
@@ -865,6 +885,8 @@ local function Planner(snapshot)
 				quotes[crafts] = quote
 			end
 			batch = quote or nil
+		elseif subcraftHeld[recipe] and stockCost then
+			batch = stockCost(recipe.recipeID, crafts, pool, nil, false)
 		elseif IsPooled(recipe) then
 			batch = PoolReagentCost(recipe, crafts, pool)
 		elseif recipe.reagentCost then
@@ -976,6 +998,9 @@ local function Planner(snapshot)
 					stock = stock or {}
 					pooledCost = stockCost(recipeID, segment.crafts, money, stock, true)
 					cost, reagentCost = nil, nil
+				elseif subcraftHeld[candidate] and stockCost then
+					pooledCost = stockCost(recipeID, segment.crafts, money, nil, true)
+					cost, reagentCost = nil, nil
 				else
 					pooledCost = PoolReagentCost(candidate, segment.crafts, money)
 					TakePool(candidate, segment.crafts, money)
@@ -1077,13 +1102,14 @@ local function Planner(snapshot)
 			end
 			if IsPooled(best) then
 				stockQuotes = {}
-				local ups = math.max(best.skillUps or 1, 1)
-				local crafts = Covered(best.thresholds, skill, skill + gain, ups)
+				local expected = ExpectedCrafts(best.thresholds, skill)
 				if best.stockSensitive and stockCost then
 					stock = stock or {}
-					stockCost(best.recipeID, crafts, pool, stock, true)
+					stockCost(best.recipeID, expected, pool, stock, true)
+				elseif subcraftHeld[best] and stockCost then
+					stockCost(best.recipeID, expected, pool, nil, true)
 				else
-					TakePool(best, crafts, pool)
+					TakePool(best, expected, pool)
 				end
 			end
 		end

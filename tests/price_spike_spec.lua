@@ -150,10 +150,10 @@ local manual, _, manualImmediate = Profile("explicit replan", function()
 	ns.Changed("replan")
 end)
 Profile("Questie becomes available", function()
-	c.G.LibQuestieDB = Client.QuestieDB({
+	c.G.GetLibQuestieDB = Client.GetLibQuestieDB(Client.QuestieDB({
 		items = { [765] = { vendors = { 1313 } } },
 		npcs = { [1313] = { name = "Herbalism Supplier" } },
-	})
+	}))
 	c.Fire("ADDON_LOADED", "Questie")
 end)
 local vendorRead = Profile("unrelated limited vendor read", function()

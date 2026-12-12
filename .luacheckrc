@@ -33,7 +33,7 @@ read_globals = { "BATTLE_PET_FAVORITE", "BATTLE_PET_UNFAVORITE", "ForeverCore", 
 	"ShortestPathForever", "GatheringGuideForever", "InCombatLockdown", "GetLocale", "C_AddOns",
 	"STAT_ATTACK_POWER", "STAT_ARMOR", "STAT_SPELLDAMAGE", "STAT_SPELLHEALING",
 	"STAT_CRITICAL_STRIKE", "STAT_MOVEMENT_SPEED", "RESISTANCE_LABEL",
-	"LibQuestieDB", "Questie", "AtlasLoot", "bit", "debugprofilestop", "loadstring", "setfenv",
+	"LibQuestieDB", "GetLibQuestieDB", "Questie", "AtlasLoot", "bit", "debugprofilestop", "loadstring", "setfenv",
 	"UNKNOWN", "UNIT_SKINNABLE_LEATHER", "UNIT_SKINNABLE_HERB", "UNIT_SKINNABLE_ROCK", "UnitRace", "geterrorhandler", "debugstack", "date", "ChatFontNormal", "UISpecialFrames", "APPRENTICE", "JOURNEYMAN", "EXPERT", "ARTISAN", "DEFAULT", "OFF", "TOTAL",
 	"RAID_CLASS_COLORS", "GREEN_FONT_COLOR", "GetGuildRosterInfo", "GetNumGuildMembers",
 }

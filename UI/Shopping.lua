@@ -36,6 +36,22 @@ function ns.Have(itemID)
 	return lastCounts[itemID] or 0
 end
 
+-- Whether a Syndicator inventory record is this character: prefer Syndicator's own key (which includes
+-- Forever surnames and normalized realm), falling back to UnitName's first and surname parts.
+---@param character SkillUpInventoryCharacter
+---@param current string?
+---@param me string?
+---@param realm string
+---@return boolean
+local function IsCurrentCharacter(character, current, me, realm)
+	local name = character.character or ""
+	local charRealm = character.realmNormalized or ""
+	if current then
+		return name .. "-" .. charRealm == current or (charRealm == "" and name == current)
+	end
+	return name == me and charRealm == realm
+end
+
 -- What your other characters on this realm and faction hold (bags, bank, mail),
 -- most first, when Syndicator is installed: they can mail it over.
 ---@param itemID integer
@@ -46,12 +62,25 @@ function ns.AltCounts(itemID)
 		return {}
 	end
 	local info = api.GetInventoryInfoByItemID(itemID, true, true)
-	-- Syndicator records the client's normalized realm, which is "" on a Forever realm.
-	local me, realm = UnitName("player"), GetNormalizedRealmName() or ""
+	local getCurrent = api.GetCurrentCharacter
+	local current = type(getCurrent) == "function" and getCurrent() or nil
+	if type(current) ~= "string" or current == "" then
+		current = nil
+	end
+	local me, realm
+	if not current then
+		local first, last = UnitName("player")
+		me = first
+		if type(first) == "string" and type(last) == "string" and last ~= "" then
+			local sep = rawget(_G, "CHARACTERNAME_SURNAME_SEPARATOR")
+			me = first .. (type(sep) == "string" and sep or " ") .. last
+		end
+		realm = GetNormalizedRealmName() or ""
+	end
 	local alts = {}
 	for _, character in ipairs(info and info.characters or {}) do
 		local count = character.bags + character.bank + character.mail
-		if count > 0 and not (character.character == me and (character.realmNormalized or "") == realm) then
+		if count > 0 and not IsCurrentCharacter(character, current, me, realm or "") then
 			alts[#alts + 1] = { name = character.character, count = count }
 		end
 	end
@@ -877,7 +906,7 @@ local merchantPending = false
 -- Price route writes only its own temporary list while its search runs; the kept lists catch up once the house closes.
 local keptListsDeferred = false
 local function RefreshTracker()
-	keptListsDeferred = keptListsDeferred or ns.RoutePriceUpdateSkillLine() ~= nil
+	keptListsDeferred = keptListsDeferred or ns.DeferKeptAuctionLists()
 	if not keptListsDeferred then
 		ns.SyncAuctionShoppingLists()
 	end

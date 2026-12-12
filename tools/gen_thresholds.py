@@ -10,12 +10,12 @@ from pathlib import Path
 from forever_tools import wago
 
 USER_AGENT = "SkillUpForever/1.0"
-BUILD = "1.60.1.71309"
+BUILD = "1.60.1.71346"
 # The Classic Era build Forever's thresholds are compared with: where Forever moved a recipe's yellow and
 # grey but kept Classic's minimum, the minimum is stale. gen_trainer.py reads its teaching spells too.
 TEACH_BUILD = "1.15.9.71313"
 # Date this source snapshot was selected, not the date of each regeneration.
-SOURCE_DATE = "2026-12-06"
+SOURCE_DATE = "2026-12-09"
 # SpellEffect.Effect codes the generators read.
 DUMMY = 3
 TELEPORT_UNITS = 5

@@ -47,7 +47,7 @@ local function noop() end
 --   items = { [id] = { vendors, quests, drops, class, teaches } }
 --   npcs = { [id] = { name, spawns = { [area] = { { x, y } } }, zone, side } }, side "A", "H", "AH" or nil
 --   quests = { [id] = { name, races, starts } }, starts the NPCs who give it
---   areas = { [area] = uiMapID }, parents = { [area] = parent area }; contract (2 unless set); a field
+--   areas = { [area] = uiMapID }, parents = { [area] = parent area }; a field
 --   named in `without` is left out of the schema. `db.reads` counts the records read.
 function Client.QuestieDB(db)
 	db.reads = 0
@@ -93,9 +93,6 @@ function Client.QuestieDB(db)
 	local npc = { name = "name", spawns = "spawns", zoneID = "zone", friendlyToFaction = "side" }
 	local quest = { name = "name", requiredRaces = "races" }
 	return {
-		RequireContract = function(required)
-			return required == (db.contract or 2), "QuestieDB contract mismatch"
-		end,
 		Meta = {
 			ItemMeta = { itemKeys = Keys({ "vendors", "questRewards", "npcDrops", "class", "teachesSpell" }) },
 			NpcMeta = { npcKeys = Keys({ "name", "spawns", "zoneID", "friendlyToFaction" }) },
@@ -132,6 +129,14 @@ function Client.QuestieDB(db)
 			return row[quest[field]]
 		end),
 	}
+end
+
+-- The GetLibQuestieDB a QuestieDB offers: the library for the contract it supports (6 unless set), nil
+-- for any other, as it refuses one.
+function Client.GetLibQuestieDB(lib, contract)
+	return function(required)
+		return required == (contract or 6) and lib or nil
+	end
 end
 
 -- A synthetic AtlasLoot: `db.recipes` = { [scroll item] = { profession, skill, recipe } } as its recipe
@@ -199,6 +204,7 @@ local OPTIONAL_GLOBALS = {
 	-- Questie: its addon table and database, present only when Questie is installed and enabled.
 	Questie = true,
 	LibQuestieDB = true,
+	GetLibQuestieDB = true,
 	-- AtlasLoot: its addon table, present only when AtlasLoot Classic is installed and enabled.
 	AtlasLoot = true,
 	-- Auctionator: its addon table, present only when Auctionator is installed and enabled.
@@ -428,6 +434,28 @@ function Client.load(options)
 	function Methods:GetAlpha()
 		return self.alpha or 1
 	end
+	-- A frame that ignores its parent alpha keeps its own, which is how a professions skin's hidden window leaves
+	-- the registered page visible.
+	function Methods:SetIgnoreParentAlpha(ignore)
+		self.ignoreParentAlpha = ignore and true or false
+	end
+	function Methods:IsIgnoringParentAlpha()
+		return self.ignoreParentAlpha == true
+	end
+	function Methods:GetEffectiveAlpha()
+		local alpha, frame = 1, self
+		while frame do
+			alpha = alpha * frame:GetAlpha()
+			if frame.ignoreParentAlpha then
+				break
+			end
+			frame = frame.parent
+		end
+		return alpha
+	end
+	function Methods:SetAllPoints(relativeTo)
+		self.allPoints = relativeTo or self.parent
+	end
 	function Methods:SetID(id)
 		self.id = id
 	end
@@ -490,8 +518,14 @@ function Client.load(options)
 	function Methods:CreateFontString()
 		return NewFrame(nil, self)
 	end
-	function Methods:CreateTexture()
-		return NewFrame(nil, self)
+	-- The texture's draw layer, default ARTWORK as the client's own CreateTexture gives it.
+	function Methods:CreateTexture(_, layer)
+		local texture = NewFrame(nil, self)
+		texture.drawLayer = layer or "ARTWORK"
+		return texture
+	end
+	function Methods:GetDrawLayer()
+		return self.drawLayer or "ARTWORK"
 	end
 	-- A mask is a region too; a texture keeps the masks drawn over it, and a status bar its fill texture, so a spec
 	-- can check what shapes a fill.
@@ -610,11 +644,32 @@ function Client.load(options)
 	function Methods:SetFrameLevel(level)
 		self.level = level
 	end
+	-- A frame without its own strata inherits its parent's, including one created after the parent's last change.
 	function Methods:GetFrameStrata()
-		return self.strata or "MEDIUM"
+		if self.strata then
+			return self.strata
+		end
+		return self.parent and self.parent:GetFrameStrata() or "MEDIUM"
 	end
+	function Methods:SetFixedFrameStrata(fixed)
+		if fixed then
+			self.strata = self:GetFrameStrata()
+		end
+		self.fixedStrata = fixed and true or false
+	end
+	-- The client moves every descendant that did not fix its own strata; a fixed child keeps its strata and so do
+	-- the frames below it.
 	function Methods:SetFrameStrata(strata)
 		self.strata = strata
+		local function Follow(frame)
+			for _, child in ipairs(frame.children or {}) do
+				if not child.fixedStrata then
+					child.strata = strata
+					Follow(child)
+				end
+			end
+		end
+		Follow(self)
 	end
 	function Methods:SetScale(scale)
 		self.scale = scale
@@ -1975,7 +2030,8 @@ function Client.load(options)
 			return false
 		end,
 	}
-	G.LibQuestieDB = options.questie and Client.QuestieDB(options.questie)
+	G.GetLibQuestieDB = options.questie
+		and (Client.GetLibQuestieDB(Client.QuestieDB(options.questie), options.questie.contract))
 	G.AtlasLoot = options.atlasLoot and Client.AtlasLoot(options.atlasLoot)
 	G.APPRENTICE, G.JOURNEYMAN, G.EXPERT, G.ARTISAN = "Apprentice", "Journeyman", "Expert", "Artisan"
 	G.Mixin = function(target, source)

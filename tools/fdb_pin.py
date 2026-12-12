@@ -7,7 +7,7 @@ checksum, as the release's own SHA256SUMS states it. The database is GPL-3.0 (th
 carries every source's credit in its NOTICE.md; see THIRD_PARTY.md for what SkillUp reads from it.
 """
 
-FDB_TAG = "data-v2026.11.2"
-FDB_ASSET = "forever-db-2026.11.2.zip"
-FDB_SHA256 = "43157067315537a8b95e5c517e30a1b6d55e117022f89094f039e9e6eb6438ad"
+FDB_TAG = "data-v2026.12.1"
+FDB_ASSET = "forever-db-2026.12.1.zip"
+FDB_SHA256 = "ded2968d38434f5d9176e1cec7bfaf9b343332c7a8c941e495af7fe8e5bdd586"
 FDB_URL = f"https://github.com/fitzforge/polestar/releases/download/{FDB_TAG}/{FDB_ASSET}"

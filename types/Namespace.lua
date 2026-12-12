@@ -194,6 +194,9 @@
 ---@field AuctionatorAutoscan fun(): boolean?
 ---@field SyncAuctionShoppingLists fun()
 ---@field RoutePriceUpdateSkillLine fun(): integer?
+---@field DeferKeptAuctionLists fun(): boolean
+---@field ObservePrices fun(callerID: string, prices: table<integer, number>): boolean
+---@field ReplanSkillLine fun(skillLine?: integer)
 ---@field ExpectRoutePrices fun(items: SkillUpShoppingItem[], skillLine: integer?)
 ---@field SearchAuctionator fun(searches: string[], search: fun(caller: string), routePrices: boolean?): boolean
 ---@field WriteOwnedAuctionList fun(base: string, searches: string[], signature?: string)
@@ -908,6 +911,7 @@ SkillUpForeverDB = nil
 -- The one side tab and the bottom tabs of the pages that are on (UI/Pages.lua).
 ---@class SkillUpPages
 ---@field ScaleReagentText fun(text: FontString)
+---@field Parent fun(): Frame
 ---@field Register fun(spec: SkillUpPageSpec)
 ---@field Unlocked fun(fn: fun()): boolean
 ---@field Close fun(id: SkillUpPageID)

@@ -6,7 +6,7 @@ later, `ForeverCore.APIKit.Addons()` also lists the API.
 
 `version` changes only when a published member breaks: its arguments, the shape of its result or its meaning. An
 addition keeps `version` at 1 and raises `minor`, so check that a function exists before calling it. The current
-`minor` is 18; the history:
+`minor` is 19; the history:
 
 | minor | added |
 |---|---|
@@ -28,6 +28,7 @@ addition keeps `version` at 1 and raises `minor`, so check that a function exist
 | 16 | `RecipeSkill`, a recipe's four skill bands and the Working Overtime bonus |
 | 17 | `Open`, select SkillUp's tab on the open Professions window |
 | 18 | `RecipeSkill`'s `chanceMultiplier`, the factor the Working Overtime estimate applies |
+| 19 | `ObservePrices` and `Replan`, feed live auction observations and re-plan routes |
 
 ## Not ready
 
@@ -203,6 +204,32 @@ A shopping item has no `acquisitions`: the field is reserved for selected purcha
 
 `ShoppingTrip(skillLineID?)` starts the same route the shopping list's own button does, for one profession when
 `skillLineID` is given, and returns whether the route was started. It is a request, for a player's click.
+
+## Live auction prices and replanning
+
+`ObservePrices(callerID, prices)` records live auction house observations from another addon for the current session
+only (never written to SavedVariables), treating each entry as a fresh auction price with age `0`. `callerID` must be
+a non-empty string identifying the caller, and `prices` must be a table mapping positive integer item IDs to finite
+non-negative copper-per-unit numbers. Validation is atomic: if `callerID`, `prices`, or any entry in `prices` is
+malformed, nothing is recorded and the function returns `nil, "invalid"`. Before the saved variables load it returns
+`nil, "loading"`. Otherwise it returns `true`.
+
+Observed prices take precedence over auction price addon quotes for the same item, while cheaper vendor prices still
+win as usual. SkillUp invalidates affected price caches and notifies `Subscribe` listeners only for items whose price
+or freshness actually changed; repeating the same price is a no-op that still returns `true`.
+
+`Replan(skillLineID?)` triggers the same re-plan as the Route page's Replan button: pass a positive integer
+`skillLineID` to re-plan that single profession (leaving other professions' followed routes intact), or omit it (`nil`)
+to re-plan all professions. It returns `true` when accepted, `nil, "invalid"` for a malformed `skillLineID`, or
+`nil, "loading"` before the saved variables load.
+
+```lua
+local api = SkillUpForever and SkillUpForever.API
+if api and api.ObservePrices and api.Replan then
+	api.ObservePrices("BargainBasement", { [4306] = 150 })
+	api.Replan(197)
+end
+```
 
 ## Materials
 

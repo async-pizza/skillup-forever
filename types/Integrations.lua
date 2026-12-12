@@ -59,6 +59,7 @@ TSM_API = nil
 ---@field mail number
 ---@class SkillUpSyndicatorAPI
 ---@field IsReady fun(): boolean
+---@field GetCurrentCharacter? fun(): string?
 ---@field GetInventoryInfoByItemID fun(itemID: integer, sameConnectedRealm: boolean, sameFaction: boolean): {characters: SkillUpInventoryCharacter[]}?
 ---@type {API: SkillUpSyndicatorAPI}?
 Syndicator = nil
@@ -79,19 +80,21 @@ ShortestPathForever = nil
 ---@type SkillUpTomTom?
 TomTom = nil
 
--- QuestieDB's public tables (contract 2), as Integrations/Questie.lua reads them.
+-- QuestieDB's public tables (contract 6), as Integrations/Questie.lua reads them.
 ---@class SkillUpQuestieEntity
 ---@field GetAll fun(id: integer, fields: string[]): any[]?
 ---@field GetAllIds fun(): integer[]
 ---@class SkillUpQuestieDB
----@field RequireContract fun(required: integer): boolean, string?
 ---@field Meta table<string, table<string, table<string, integer>>>
 ---@field Support {Get: fun(name: string): table?}
 ---@field Item SkillUpQuestieEntity
 ---@field Npc SkillUpQuestieEntity
 ---@field Quest SkillUpQuestieEntity
+-- The old global, read only from a QuestieDB that predates GetLibQuestieDB.
 ---@type SkillUpQuestieDB?
 LibQuestieDB = nil
+---@type (fun(contract: integer, addonName: string): SkillUpQuestieDB?)?
+GetLibQuestieDB = nil
 
 ---@class SkillUpQuestieZones
 ---@field area table<integer, integer>

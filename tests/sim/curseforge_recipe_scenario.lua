@@ -45,11 +45,18 @@ scenario("Opening a route recipe keeps native profession state secure", {
 	assert(frame.CraftingPage:GetAlpha() == 0, "only alpha-hidden beneath SkillUp's page")
 
 	local routePage
-	for _, child in ipairs({ frame:GetChildren() }) do
-		if child.Profession ~= nil and child.RouteList ~= nil then
-			routePage = child
+	local function Find(region)
+		for _, child in ipairs({ region:GetChildren() }) do
+			if child.Profession ~= nil and child.RouteList ~= nil then
+				return child
+			end
+			local found = Find(child)
+			if found then
+				return found
+			end
 		end
 	end
+	routePage = Find(frame)
 	assert(routePage and routePage:IsShown(), "the route page covers the crafting page")
 
 	-- The route step's click path, with the recipe the client knows.

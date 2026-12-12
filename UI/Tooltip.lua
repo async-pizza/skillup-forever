@@ -345,7 +345,10 @@ function ns.PriceSourceText(price)
 	elseif price.source == "tsm" then
 		return L["TradeSkillMaster"]
 	elseif price.source == "auction" then
-		return L["price unknown"]
+		if price.unknown then
+			return L["price unknown"]
+		end
+		return L["Auction house"] .. ", " .. ns.PriceAgeText(price)
 	end
 	error("unknown price source: " .. tostring(price.source))
 end

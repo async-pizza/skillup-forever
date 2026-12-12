@@ -39,7 +39,7 @@ Open **Settings → AddOns → SkillUp Forever → Market and liquidity**.
 2. From the fork checkout, run the installer with the ZIP and your Forever client's `Interface/AddOns` directory. The script stages and checks the package first, then moves the existing `SkillUpForever` into a backup directory outside `AddOns`. It uses the original addon directory and SavedVariables name. Use only one copy in `AddOns`.
 
    ```powershell
-   ./tools/Install-Fork.ps1 -Archive './.release/SkillUpForever-1.21.1-liquidity.1.zip' -AddOns '<WoW>/_forever_/Interface/AddOns'
+   ./tools/Install-Fork.ps1 -Archive './.release/SkillUpForever-1.22.3-liquidity.1.zip' -AddOns '<WoW>/_forever_/Interface/AddOns'
    ```
 
 3. Start the game and open the desired profession. For Lua-only edits, use `/reload`. Restart the client after changing the TOC or the list of addon files.
@@ -53,7 +53,7 @@ In the fork checkout, obtain the ForeverCore version listed in `tools/forever-co
 ```powershell
 $coreTag = (Get-Content tools/forever-core.txt -Raw).Trim()
 git clone --branch $coreTag --depth 1 https://github.com/cjber/forever-core.git forever-core
-python -X utf8 -m tools.build_fork --version 1.21.1-liquidity.1
+python -X utf8 -m tools.build_fork --version 1.22.3-liquidity.1
 ```
 
 For development, a Windows junction named `SkillUpForever` can point to the source checkout if the exact pinned standalone ForeverCore is also installed. Keep any prior addon folder outside `AddOns`. The built ZIP is the supported layout for ordinary local installation.

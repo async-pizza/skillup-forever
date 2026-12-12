@@ -12,14 +12,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bump_pins
 
+# The fixture pin FdbPinTest writes, independent of whatever tools/fdb_pin.py currently holds.
+FIXTURE_TAG = "data-v2026.11.2"
+FIXTURE_ASSET = "forever-db-2026.11.2.zip"
+FIXTURE_SHA256 = "43157067315537a8b95e5c517e30a1b6d55e117022f89094f039e9e6eb6438ad"
+FIXTURE_PIN = f'''\
+#!/usr/bin/env python3
+"""A fixture forever-db pin: the pin the tests start from."""
+
+FDB_TAG = "{FIXTURE_TAG}"
+FDB_ASSET = "{FIXTURE_ASSET}"
+FDB_SHA256 = "{FIXTURE_SHA256}"
+FDB_URL = f"https://github.com/fitzforge/polestar/releases/download/{{FDB_TAG}}/{{FDB_ASSET}}"
+'''
+
 RELEASES = [
     {"tag_name": "data-v2026.10.1", "draft": False, "prerelease": False, "assets": []},
     {
-        "tag_name": "data-v2026.11.2",
+        "tag_name": FIXTURE_TAG,
         "draft": False,
         "prerelease": False,
         "assets": [
-            {"name": "forever-db-2026.11.2.zip", "browser_download_url": "https://example/forever-db-2026.11.2.zip"},
+            {"name": FIXTURE_ASSET, "browser_download_url": f"https://example/{FIXTURE_ASSET}"},
         ],
     },
     {
@@ -30,7 +44,7 @@ RELEASES = [
         "assets": [{"name": "forever-db-2026.12.1.zip", "browser_download_url": "https://example/forever-db.zip"}],
     },
 ]
-SUMS = "43157067315537a8b95e5c517e30a1b6d55e117022f89094f039e9e6eb6438ad  forever-db-2026.11.2.zip\n"
+SUMS = f"{FIXTURE_SHA256}  {FIXTURE_ASSET}\n"
 
 
 def fetch_by_url(url):
@@ -65,9 +79,17 @@ class FdbPinTest(unittest.TestCase):
         self.scratch = tempfile.TemporaryDirectory()
         self.addCleanup(self.scratch.cleanup)
         self.tools = Path(self.scratch.name)
-        shutil.copy(bump_pins.TOOLS / "fdb_pin.py", self.tools / "fdb_pin.py")
+        (self.tools / "fdb_pin.py").write_text(FIXTURE_PIN, encoding="utf-8")
         self.gen_thresholds = self.tools / "gen_thresholds.py"
         shutil.copy(bump_pins.TOOLS / "gen_thresholds.py", self.gen_thresholds)
+        for name, value in (
+            ("FDB_TAG", FIXTURE_TAG),
+            ("FDB_ASSET", FIXTURE_ASSET),
+            ("FDB_SHA256", FIXTURE_SHA256),
+        ):
+            patcher = mock.patch.object(bump_pins.fdb_pin, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
         patcher = mock.patch.dict(bump_pins.PINS, clear=True)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -79,7 +101,7 @@ class FdbPinTest(unittest.TestCase):
         with mock.patch.object(bump_pins, "TOOLS", self.tools), mock.patch.object(bump_pins, "fetch", fetch_by_url):
             with mock.patch("sys.stderr"):
                 self.assertEqual(bump_pins.main([]), None)
-        self.assertIn('FDB_TAG = "data-v2026.11.2"', self.pin())
+        self.assertIn(f'FDB_TAG = "{FIXTURE_TAG}"', self.pin())
         self.assertNotIn("2026.10.1", self.pin())
 
     def test_a_newer_release_moves_tag_asset_and_digest(self):
@@ -135,7 +157,7 @@ class FdbPinTest(unittest.TestCase):
                         with self.assertRaises(SystemExit) as raised:
                             bump_pins.main([])
                 self.assertIn(expectation, str(raised.exception))
-                self.assertIn('FDB_TAG = "data-v2026.11.2"', self.pin())
+                self.assertIn(f'FDB_TAG = "{FIXTURE_TAG}"', self.pin())
 
     def test_a_sums_without_the_asset_or_a_sha256_is_refused(self):
         release = dict(
@@ -164,7 +186,7 @@ class FdbPinTest(unittest.TestCase):
                         with self.assertRaises(SystemExit) as raised:
                             bump_pins.main([])
                 self.assertIn(expectation, str(raised.exception))
-                self.assertIn('FDB_TAG = "data-v2026.11.2"', self.pin())
+                self.assertIn(f'FDB_TAG = "{FIXTURE_TAG}"', self.pin())
 
 
 if __name__ == "__main__":

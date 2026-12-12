@@ -4,8 +4,8 @@ if GetLocale() ~= "esMX" then
 	return
 end
 local L = ns.L
-L["Working Overtime estimates use the measured multiplier."] =
-	"Las estimaciones de Working Overtime usan el multiplicador medido." -- mt
+L["The reagent search stays out of a linked profession window."] =
+	"La búsqueda de componentes ya no aparece en una ventana de profesión enlazada." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Muestra el dinero junto a cada receta. Si lo desactivas, los precios siguen en el tooltip de la receta." -- mt
 L["Show prices on recipe rows"] = "Mostrar precios en las filas de recetas" -- mt
@@ -369,16 +369,18 @@ L["Copy shopping list"] = "Copiar lista de compras"
 L["Gather"] = "Recolección"
 L["Need %d, have %d, missing %d  %s  %s each  %s"] = "Necesitas %d, tienes %d, faltan %d  %s  %s cada uno  %s"
 L["No tracked profession"] = "Ninguna profesión seguida"
+L["No vendor or trainer on the shopping list has a known location."] =
+	"Ningún vendedor o instructor de la lista de compras tiene una ubicación conocida."
 L["Nothing is missing from the shopping list."] = "No falta nada en la lista de compras."
 L["Nothing to buy"] = "No hay nada que comprar"
 L["Plan buy trip"] = "Planificar la compra"
 L["Plan this route again from today's prices and recipes."] =
 	"Vuelve a planificar esta ruta con los precios y recetas de hoy."
 L["Shopping list"] = "Lista de compras"
-L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first vendor."] =
-	"Shortest Path Forever no puede planificar todo el viaje; se fija un punto de ruta al primer vendedor."
-L["Shortest Path Forever is needed to plan this trip."] =
-	"Se necesita Shortest Path Forever para planificar este viaje."
+L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first stop."] =
+	"Shortest Path Forever no puede planificar todo el viaje; se fija un punto de ruta al primer destino."
+L["Shortest Path Forever is needed to plan the full trip; setting a waypoint to the first stop."] =
+	"Se necesita Shortest Path Forever para planificar todo el viaje; se fija un punto de ruta al primer destino."
 L["SkillUp Forever shopping list"] = "Lista de compras de SkillUp Forever"
 L["The text is selected. Press Ctrl+C (Cmd+C on a Mac) to copy it."] =
 	"El texto está seleccionado. Presiona Ctrl+C (Cmd+C en Mac) para copiarlo."

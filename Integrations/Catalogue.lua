@@ -282,8 +282,8 @@ function C.Scrolls(spellID)
 	return itemID and { itemID } or {}
 end
 
--- Where a recipe's scroll comes from, once its profession has been read; nil before then, for a recipe
--- no scroll teaches, and for one neither provider knows.
+-- The source bundled for a recipe's pattern, for a recipe neither provider knows where to buy; nil for a
+-- recipe with no bundled pattern, or one only the other side's vendors sell.
 ---@param spellID integer
 ---@return SkillUpScrollSource?
 local function BundledRecipe(spellID)
@@ -304,10 +304,16 @@ local function BundledRecipe(spellID)
 	}
 end
 
+-- Where a recipe's scroll comes from, once its profession has been read; nil while it is still being read, for
+-- a recipe no scroll teaches, and for one neither provider knows. The first ask starts the profession's reading,
+-- so a caller that reads before anything has asked for it gets its answer once the queue has published it.
 ---@param spellID integer
 ---@return SkillUpScrollSource?
 function C.Recipe(spellID)
 	local recipe = ns.RecipeData[spellID]
+	if recipe then
+		C.EnsureProfession(recipe.skillLine)
+	end
 	local snapshot = recipe and professions[recipe.skillLine]
 	return snapshot and (snapshot[spellID] or BundledRecipe(spellID)) or nil
 end

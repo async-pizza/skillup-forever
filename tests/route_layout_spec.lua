@@ -22,7 +22,7 @@ local function TextWidth(text)
 end
 
 local function noop() end
-local created, insets, tabs, pageFrame = {}, {}, {}, nil
+local created, insets, tabs, pageFrame, shellFrame = {}, {}, {}, nil, nil
 
 -- Where a point sits inside a region: its own fraction of the region's width and height.
 local function Fraction(point)
@@ -396,7 +396,9 @@ local function CreateFrame(frameType, name, parent, template)
 		region.IncrementButton = NewRegion(region, "Button")
 		region.DecrementButton = NewRegion(region, "Button")
 		region.MouseWheelCatcher = NewRegion(region, "Frame")
-	elseif parent == ProfessionsFrame and template == nil and name == nil then
+	elseif name == "SkillUpForeverProfessionTabPage" then
+		shellFrame = region
+	elseif parent == shellFrame and template == nil and name == nil then
 		pageFrame = region
 	end
 	return region

@@ -10,6 +10,47 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.22.3] - 2026-12-11
+
+### Fixed
+
+- **The reagent search stays out of a linked profession window.** At the auction house, SkillUp's reagent search no longer covers the bottom lines of someone else's linked profession window or another addon's options there; it shows only in your own professions. Thanks to bromidious for the report (cjber/skillup-forever#1189).
+
+## [1.22.2] - 2026-12-11
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+### Fixed
+
+- **SkillUp's page stays visible under a Professions skin.** With Naowh Forever's professions skin open, SkillUp's route, Crafted gear and Buffs pages and their bottom tabs now draw over the skin with their own background, so the skin's window no longer shows through. Thanks to leepeque for the report (cjber/skillup-forever#1152).
+- **Plan buy trip no longer blames Shortest Path Forever when no stop has a known location.** A shopping list of only auction, gathered or unknown items, or one with no vendor chosen, printed that Shortest Path Forever was needed even when it was installed, because the trip had no NPC to route to. It now says nothing on the list has a known location. When Shortest Path is missing or cannot plan the full trip, the fallback sets a waypoint to the first vendor or trainer stop and says which. Thanks to khallean for the report (cjber/skillup-forever#1184).
+
+## [1.22.1] - 2026-12-10
+
+### Fixed
+
+- **The route opens in the bracket you are in.** With a higher rank already trained, the Route page's first section named that rank (Artisan 225-300 at skill 210) above steps that start lower. It now starts with your current bracket and its progress, and the next one begins where the route reaches it. Thanks to airplaner for the report (cjber/skillup-forever#1182).
+
+## [1.22.0] - 2026-12-10
+
+<!-- discord-image: docs/screenshots/route.png -->
+
+### Changed
+
+- **QuestieDB is asked for through its current contract call.** SkillUp now requests QuestieDB's version 6 interface by name, so a QuestieDB update never silently breaks the vendor, quest and trainer places it shows. Older QuestieDB releases still work.
+
+### Fixed
+
+- **Replanning keeps the route and materials you already bought.** Clicking Replan mid-way through a plan no longer moves the target forward, and a plan no longer ignores the raw materials in your bags that make its intermediate reagents, so you are not sent to buy a second shopping list for skill points you did not ask for, thanks to adamhl8 for the report.
+- **Alt counts no longer include the current character on Forever realms.** Characters with surnames now match Syndicator's current character key (and fall back to the full character name with surname), so shopping list alt counts only list your other characters, thanks to MatthewSokol for the report.
+- **A Buy Recipe step names its nearest vendor even when the route has no trainer step.** A route made only of recipes to buy and craft never read where those recipes are sold, so the step showed no vendor and clicking it did nothing for the whole session, thanks to icouldonlygetthisname for the report and the fix.
+
+### For addon authors
+
+- API minor 19 adds `ObservePrices(callerID, prices)` for feeding live session auction observations (age 0) and `Replan(skillLineID?)` to re-plan one or all professions on demand, thanks to MatthewSokol for the idea.
+
 ## [1.21.1] - 2026-12-06
 
 ### Changed

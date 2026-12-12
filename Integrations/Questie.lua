@@ -1,5 +1,5 @@
 ---@type string, SkillUpNamespace
-local _, ns = ...
+local addonName, ns = ...
 
 if ns.broken then
 	return
@@ -10,9 +10,8 @@ end
 -- bundled.
 
 local ADDON = "QuestieDB"
--- The contract this file was written against. QuestieDB accepts a range, so a newer additive release keeps
--- working; a removed field is caught by Fit.
-local CONTRACT = 2
+-- The contract this file asks QuestieDB for; a removed field is caught by Fit.
+local CONTRACT = 6
 -- Questie can load and never report ready. Past this the database is read as it stands; a ready callback
 -- that arrives later reads it again.
 local READY_WAIT = 60
@@ -59,16 +58,34 @@ local function Table(source)
 	return ok and type(value) == "table" and value or nil
 end
 
+---@type SkillUpQuestieDB?
+local library
+-- "none" until QuestieDB has loaded, then "found" or "refused" for good: a refusal is asked once, since
+-- QuestieDB tells the player about it each time it is asked.
+local asked = "none"
+
+-- The one place QuestieDB is resolved, through its contract call; the global is read only from a QuestieDB
+-- that predates it. QuestieDB may load after this file, so an absent library is asked for again.
+---@return SkillUpQuestieDB?
+local function Library()
+	if asked ~= "none" then
+		return library
+	end
+	if GetLibQuestieDB then
+		library = GetLibQuestieDB(CONTRACT, addonName) -- nil when refused
+		asked = library and "found" or "refused"
+	elseif type(_G.LibQuestieDB) == "table" then
+		library, asked = _G.LibQuestieDB, "found"
+	end
+	return library
+end
+
 -- QuestieDB as this file reads it, with its zone tables; nil when it is absent or not the one written for.
 ---@return SkillUpQuestieDB?
 ---@return SkillUpQuestieZones?
 local function Fit()
-	local db = LibQuestieDB
-	if type(db) ~= "table" or type(db.RequireContract) ~= "function" then
-		return nil
-	end
-	local called, fits = pcall(db.RequireContract, CONTRACT)
-	if not (called and fits) or C_AddOns.GetAddOnMetadata(ADDON, "X-Flavor") ~= "Forever" then
+	local db = Library()
+	if not db or C_AddOns.GetAddOnMetadata(ADDON, "X-Flavor") ~= "Forever" then
 		return nil
 	end
 	for name, fields in pairs(FIELDS) do
@@ -105,7 +122,7 @@ local function Settle()
 	lib, zones = Fit()
 	local meta = lib and lib.Meta.QuestMeta
 	questFields = meta and meta.questKeys.startedBy and QUEST_WITH_GIVERS or FIELDS.Quest
-	state = lib and "ready" or (type(LibQuestieDB) == "table" and "unfit" or "missing")
+	state = lib and "ready" or (asked ~= "none" and "unfit" or "missing")
 end
 
 -- "missing" without QuestieDB, "unfit" when it is not the one this was written for, "waiting" until Questie
@@ -119,7 +136,11 @@ end
 -- missing: an addon that loads later is picked up.
 ---@param onReady fun()
 function Q.Start(onReady)
-	if state ~= "missing" or type(LibQuestieDB) ~= "table" then
+	if state ~= "missing" or (Library() == nil and asked == "none") then
+		return
+	end
+	if asked == "refused" then
+		state = "unfit"
 		return
 	end
 	local api = type(Questie) == "table" and Questie.API

@@ -4,8 +4,8 @@ if GetLocale() ~= "koKR" then
 	return
 end
 local L = ns.L
-L["Working Overtime estimates use the measured multiplier."] =
-	"Working Overtime 추정치는 측정된 배율을 사용합니다." -- mt
+L["The reagent search stays out of a linked profession window."] =
+	"재료 검색이 링크된 전문 기술 창에 더 이상 표시되지 않습니다." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"각 제조법 옆에 금액을 표시합니다. 끄면 가격은 제조법 툴팁에만 표시됩니다." -- mt
 L["Show prices on recipe rows"] = "제조법 줄에 가격 표시" -- mt
@@ -370,16 +370,18 @@ L["Copy shopping list"] = "구매 목록 복사"
 L["Gather"] = "채집"
 L["Need %d, have %d, missing %d  %s  %s each  %s"] = "필요 %d, 보유 %d, 부족 %d  %s  개당 %s  %s"
 L["No tracked profession"] = "추적 중인 전문 기술 없음"
+L["No vendor or trainer on the shopping list has a known location."] =
+	"구매 목록의 상인이나 전문가 중 위치가 확인된 대상이 없습니다."
 L["Nothing is missing from the shopping list."] = "구매 목록에서 빠진 것이 없습니다."
 L["Nothing to buy"] = "구매할 것 없음"
 L["Plan buy trip"] = "구매 경로 계획"
 L["Plan this route again from today's prices and recipes."] =
 	"오늘의 가격과 제작법으로 이 경로를 다시 계획합니다."
 L["Shopping list"] = "구매 목록"
-L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first vendor."] =
-	"Shortest Path Forever가 전체 경로를 계획할 수 없습니다. 첫 상인으로 웨이포인트를 설정합니다."
-L["Shortest Path Forever is needed to plan this trip."] =
-	"이 경로를 계획하려면 Shortest Path Forever가 필요합니다."
+L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first stop."] =
+	"Shortest Path Forever가 전체 경로를 계획할 수 없습니다. 첫 정류장으로 웨이포인트를 설정합니다."
+L["Shortest Path Forever is needed to plan the full trip; setting a waypoint to the first stop."] =
+	"전체 경로를 계획하려면 Shortest Path Forever가 필요합니다. 첫 정류장으로 웨이포인트를 설정합니다."
 L["SkillUp Forever shopping list"] = "SkillUp Forever 구매 목록"
 L["The text is selected. Press Ctrl+C (Cmd+C on a Mac) to copy it."] =
 	"텍스트가 선택되었습니다. Ctrl+C(Mac은 Cmd+C)로 복사하십시오."

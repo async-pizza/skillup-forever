@@ -260,7 +260,7 @@ end
 
 ---@param spec SkillUpPageSpec
 local function CreateBottomTab(spec)
-	local button = CreateFrame("Button", nil, ProfessionsFrame, "PanelTabButtonTemplate") --[[@as Button]]
+	local button = CreateFrame("Button", nil, shell, "PanelTabButtonTemplate") --[[@as Button]]
 	button:SetText(spec.title)
 	PanelTemplates_TabResize(button, 0)
 	PanelTemplates_DeselectTab(button)
@@ -272,10 +272,20 @@ local function CreateBottomTab(spec)
 end
 
 -- Core's one frame for SkillUp: the client's side tab column, its checked state and the one page on show all
--- belong to ForeverCore.ProfessionTabs. The frame itself carries no art; the pages still draw in the window.
+-- belong to ForeverCore.ProfessionTabs. The frame carries the host's own surface, because a professions skin hides
+-- the window beneath it; every page and bottom tab hangs off it.
 local function CreateFrames()
 	shell = CreateFrame("Frame", "SkillUpForeverProfessionTabPage", ProfessionsFrame)
+	-- Pages inherit HIGH so What's Training? cannot cover them, and core's lift and restore move them with the shell.
+	shell:SetFrameStrata("HIGH")
 	shell:SetAllPoints(ProfessionsFrame)
+	-- The native page stays hidden beneath, so the shell carries the host's own surface instead of leaving the skin's
+	-- window visible in every gap. Pages sit at higher levels and draw their own content above it.
+	local surface = shell:CreateTexture(nil, "BACKGROUND")
+	-- art-ok: the host's own overview surface fills the page above the native page it covers.
+	surface:SetAtlas("Profession-Background-Overview")
+	surface:SetPoint("TOPLEFT", 4, -28)
+	surface:SetPoint("BOTTOMRIGHT", -4, 4)
 	shell:Hide()
 	shell:SetScript("OnShow", Reveal)
 	shell:SetScript("OnHide", Hide)
@@ -303,16 +313,24 @@ local function CreateFrames()
 	end)
 end
 
--- Register a page, in the order its bottom tab should read. The first registration creates core's one tab and
--- the frame core shows; each one's own frame already exists.
+-- The frame core shows and hides, and the parent every page and bottom tab is built under. A page needs it before
+-- it registers, so this builds core's one tab the first time any page asks.
+---@return Frame
+function ns.Pages.Parent()
+	if not shell then
+		CreateFrames()
+	end
+	return shell --[[@as Frame]]
+end
+
+-- Register a page, in the order its bottom tab should read. The page's own frame already exists under the frame
+-- core shows, which Parent built with core's one tab.
 ---@param spec SkillUpPageSpec
 function ns.Pages.Register(spec)
 	if byID[spec.id] then
 		return
 	end
-	if not shell then
-		CreateFrames()
-	end
+	ns.Pages.Parent()
 	pages[#pages + 1] = spec
 	byID[spec.id] = spec
 	-- Native pages are alpha-hidden by ForeverCore. Catch hover on our foreground page even in its empty areas.

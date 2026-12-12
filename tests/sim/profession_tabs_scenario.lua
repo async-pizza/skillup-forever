@@ -245,3 +245,139 @@ scenario("SkillUp's professions tab shares the window with another addon", {
 	sim:expectNoErrors(ADDON)
 	sim:expectNoGamepadTaint(ADDON)
 end)
+
+-- #1152: a professions skin (Naowh Forever's) draws its own window over ProfessionsFrame and sets the frame's alpha
+-- to 0. ForeverCore 1.18.9+ lifts the page SkillUp registered above that alpha, so every SkillUp page and bottom tab
+-- must be its child rather than the hidden frame's, and the pages must still open and switch.
+scenario("SkillUp's pages stay visible under a professions skin", {
+	addons = ForeverCore.addons(),
+}, function(sim)
+	local G = sim.G
+	sim.world.professions = {
+		{
+			skillLineID = 164,
+			name = "Blacksmithing",
+			skill = 30,
+			max = 75,
+			categories = { { id = 1, name = "Materials" } },
+			recipes = { { id = 2660, name = "Rough Sharpening Stone", category = 1, itemID = 2862 } },
+		},
+	}
+	sim:login()
+	local ns
+	for _, entry in ipairs(sim.loader.addons) do
+		if entry.name == ADDON then
+			ns = entry.ns
+		end
+	end
+	assert(ns, "the full addon namespace loaded")
+	local key = ns.CharacterKey()
+	ns.db.learned = ns.db.learned or {}
+	ns.db.learned[key] = ns.db.learned[key] or {}
+	ns.db.learned[key][2660] = true
+
+	local pf = sim:openProfessions(164)
+	assert(pf and pf:IsShown(), "the client's Professions window is open")
+	local core = G.ForeverCore.ProfessionTabs
+	assert(core, "ForeverCore's ProfessionTabs module is loaded")
+
+	local function find(root, matches)
+		for _, child in ipairs({ root:GetChildren() }) do
+			if matches(child) then
+				return child
+			end
+			local found = find(child, matches)
+			if found then
+				return found
+			end
+		end
+	end
+	local function hasAncestor(frame, ancestor)
+		local current = frame:GetParent()
+		while current do
+			if current == ancestor then
+				return true
+			end
+			current = current:GetParent()
+		end
+		return false
+	end
+
+	local shell = assert(G.SkillUpForeverProfessionTabPage, "SkillUp registered its named tab page")
+	local skillupTab = assert(
+		find(pf, function(frame)
+			return frame.tooltipText == "SkillUp"
+		end),
+		"SkillUp's side tab is in the client's column"
+	)
+	local routePage = assert(
+		find(pf, function(frame)
+			return frame.Profession ~= nil and frame.RouteList ~= nil
+		end),
+		"the route page was built"
+	)
+	local gearPage = assert(
+		find(pf, function(frame)
+			return frame.Slots ~= nil
+		end),
+		"the gear page was built"
+	)
+	local buffsPage = assert(
+		find(pf, function(frame)
+			return frame.Rows ~= nil and frame.Inset ~= nil
+		end),
+		"the buffs page was built"
+	)
+	for _, page in ipairs({ routePage, gearPage, buffsPage }) do
+		assert(hasAncestor(page, shell), "a SkillUp page is inside the registered tab page")
+	end
+	for _, id in ipairs({ "route", "buffs" }) do
+		local button = assert(ns.Pages.BottomTab(id), id .. " bottom tab exists")
+		assert(hasAncestor(button, shell), id .. " bottom tab is inside the registered tab page")
+	end
+
+	-- The skin hides the window and the registered page ignores that, as ForeverCore does for the registered page.
+	-- The simulator's GetEffectiveAlpha does not know SetIgnoreParentAlpha, so alpha visibility is asserted in
+	-- tests/profession_tabs_spec.lua; here the skin must leave the pages and bottom tabs usable.
+	sim:runAs(
+		"Naowh-like",
+		[[
+		local G = ...
+		G.ProfessionsFrame:SetAlpha(0)
+		local page = G.SkillUpForeverProfessionTabPage
+		if page and page.SetIgnoreParentAlpha then
+			page:SetIgnoreParentAlpha(true)
+		end
+	]],
+		G
+	)
+	sim:advance(0.1)
+	assert(pf:GetAlpha() == 0, "the skin hid the window")
+
+	local function press(tab)
+		sim.widgets.dispatch(tab, "OnMouseUp", "LeftButton", true)
+		sim:advance(0.05)
+	end
+	press(skillupTab)
+	assert(core.Selected() == "skillup", "the SkillUp tab is selected under the skin")
+	assert(shell:IsShown(), "the registered tab page shows")
+	assert(routePage:IsShown(), "the route page shows")
+	assert(ns.Pages.BottomTab("route"):IsShown(), "the route bottom tab shows")
+	assert(ns.Pages.BottomTab("buffs"):IsShown(), "the buffs bottom tab shows")
+
+	ns.db.showGearTab = true
+	ns.Changed("settings")
+	sim:advance(0.1)
+	sim.widgets.dispatch(assert(ns.Pages.BottomTab("gear")), "OnClick")
+	sim:advance(0.1)
+	assert(gearPage:IsShown(), "the gear bottom tab switches to the gear page")
+	assert(not routePage:IsShown(), "and hides the route page")
+	sim.widgets.dispatch(assert(ns.Pages.BottomTab("buffs")), "OnClick")
+	sim:advance(0.1)
+	assert(buffsPage:IsShown(), "the buffs bottom tab switches to the buffs page")
+	assert(not gearPage:IsShown(), "and hides the gear page")
+
+	sim:closeProfessions()
+	sim:expectNoErrors(ADDON)
+	sim:expectNoGamepadTaint(ADDON)
+end)

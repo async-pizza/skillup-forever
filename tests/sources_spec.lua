@@ -200,6 +200,21 @@ equal(
 	"with Questie, a step with no trainer says nothing more"
 )
 
+--[[ A scroll's vendor asked for first ]]
+
+-- A route of only Buy Recipe and Craft steps asks for no trainer and needs no suggestions, so the vendor lookup is the
+-- first thing to want the profession's sources: it has to start reading them itself.
+local fresh = Load(true, true)
+equal(fresh.ns.NearestScrollVendor(SOLD), nil, "no vendor is named before the profession is read")
+fresh.Advance(0)
+equal(fresh.ns.NearestScrollVendor(SOLD), SELLER, "the lookup started the reading, so the vendor is named after it")
+
+-- A Buy Recipe step's NPC goes through the same producer, so asking it first reads the profession too.
+local second, secondTailoring = Load(true, true)
+equal(second.ns.RecipeNPC(secondTailoring, SOLD), nil, "no NPC is named before the profession is read")
+second.Advance(0)
+equal(second.ns.RecipeNPC(secondTailoring, SOLD), SELLER, "the step's NPC lookup started the reading as well")
+
 --[[ Far from every vendor the databases know, then at one they do not ]]
 
 -- An isle on its own continent: both of the thread's vendors are a continent away, so neither is the nearest.

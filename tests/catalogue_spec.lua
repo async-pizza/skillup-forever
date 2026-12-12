@@ -90,7 +90,7 @@ local function Load(questieDB, atlasLootDB, options)
 		end
 	end
 	local env = setmetatable({
-		LibQuestieDB = lib,
+		GetLibQuestieDB = lib and Client.GetLibQuestieDB(lib, questieDB.contract),
 		AtlasLoot = atlasLootDB and Client.AtlasLoot(atlasLootDB),
 		Questie = options.questie,
 		C_AddOns = {
@@ -110,6 +110,7 @@ local function Load(questieDB, atlasLootDB, options)
 			return clock
 		end,
 	}, { __index = _G })
+	env._G = env
 	for _, file in ipairs({
 		"Locales/enUS.lua",
 		"Integrations/Questie.lua",
@@ -185,6 +186,8 @@ equal(robe.drops[1][1], BOSS, "a drop is the bundled one")
 equal(robe.drops[1][2], 12.5, "at AtlasLoot's chance where it has one")
 equal(C.Recipe(CLOAK), nil, "a recipe no scroll teaches has no source")
 equal(C.Recipe(900), nil, "another profession has not been read")
+c.Settle()
+equal(C.EnsureProfession(165), true, "asking for a recipe started its profession's reading")
 equal(#C.Trainers(TAILORING, 150), 1, "a trainer who teaches that far")
 equal(#C.Trainers(TAILORING, 225), 0, "none teaches further")
 equal(#C.Trainers(TAILORING), 1, "no rank asks for every trainer")
@@ -291,7 +294,15 @@ equal(c.Frame(), false, "no timer runs")
 db = Database()
 db.contract = 3
 c = Load(db, Recipes())
-equal(c.ns.Catalogue.Status().questie, "unfit", "another contract is not read")
+equal(c.ns.Catalogue.Status().questie, "unfit", "a refused contract is not read, with no error")
+local refusals = 0
+local refuse = c.env.GetLibQuestieDB
+c.env.GetLibQuestieDB = function(...)
+	refusals = refusals + 1
+	return refuse(...)
+end
+c.watchers.ADDON_LOADED()
+equal(refusals, 0, "and not asked again")
 equal(c.ns.Catalogue.NPC(SELLER), nil, "so no NPC")
 equal(
 	c.ns.Catalogue.Hint(),
@@ -308,6 +319,11 @@ c = Load(db, nil)
 equal(c.ns.Catalogue.Status().questie, "ready", "a schema without quest givers is read")
 equal(c.ns.Catalogue.Quest(401).title, "A Fine Shirt", "its quests are named")
 equal(#c.ns.Catalogue.Quest(401).starters, 0, "with no giver")
+-- A QuestieDB from before GetLibQuestieDB offers only the global.
+c = Load(nil, Recipes())
+c.env.LibQuestieDB = Client.QuestieDB(Database())
+c.watchers.ADDON_LOADED()
+equal(c.ns.Catalogue.Status().questie, "ready", "the old global is read when there is no GetLibQuestieDB")
 equal(Load(Database(), nil, { flavour = "Vanilla" }).ns.Catalogue.Status().questie, "unfit", "nor another game's")
 
 --[[ Delayed readiness ]]
@@ -347,7 +363,7 @@ c.env.AtlasLoot = Client.AtlasLoot(Recipes())
 c.watchers.ADDON_LOADED()
 equal(c.ns.Catalogue.Status().atlasLoot, true, "AtlasLoot loading later is seen")
 equal(c.changes[#c.changes], "sources", "and redraws")
-c.env.LibQuestieDB = Client.QuestieDB(Database())
+c.env.GetLibQuestieDB = Client.GetLibQuestieDB(Client.QuestieDB(Database()))
 c.watchers.ADDON_LOADED()
 equal(c.ns.Catalogue.Status().questie, "ready", "so is QuestieDB")
 

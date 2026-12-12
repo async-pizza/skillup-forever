@@ -2,7 +2,7 @@
 -- Source: CMaNGOS classic-db 22b51464f1625f6ef6275771de1f5466c6f5d19e (GPL-3.0): item_template, creature_loot_template,
 -- reference_loot_template, npc_trainer, npc_vendor, gameobject(_loot)_template, skinning_loot_template,
 -- fishing_loot_template. Which item is a recipe scroll and which spell is a rank: wago.tools SpellEffect,
--- wow_classic_era 1.15.9.71313; gathering locks: wago.tools Lock, wow_classic_beta 1.60.1.71309.
+-- wow_classic_era 1.15.9.71313; gathering locks: wago.tools Lock, wow_classic_beta 1.60.1.71346.
 -- Nodes new in WoW: Forever: FOREVER_NODES in tools/gen_sources.py (Wowhead tooltips, Warcraft Wiki).
 -- Ranks a Forever trainer does not teach: FOREVER_TRAINER_CAPS_REMOVED in tools/gen_sources.py (#1148).
 -- Localized node names: CMaNGOS tbc-db 479882c899387322c007bd34aa2c3adfb713785c, locales_gameobject.

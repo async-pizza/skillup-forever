@@ -4,8 +4,8 @@ if GetLocale() ~= "ruRU" then
 	return
 end
 local L = ns.L
-L["Working Overtime estimates use the measured multiplier."] =
-	"Оценки Working Overtime используют измеренный множитель." -- mt
+L["The reagent search stays out of a linked profession window."] =
+	"Поиск реагентов больше не появляется в чужом окне профессии по ссылке." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Показывать деньги рядом с каждым рецептом. Если выключить, цены останутся в подсказке рецепта." -- mt
 L["Show prices on recipe rows"] = "Показывать цены в строках рецептов" -- mt
@@ -391,16 +391,18 @@ L["Gather"] = "Добыча"
 L["Need %d, have %d, missing %d  %s  %s each  %s"] =
 	"Нужно %d, есть %d, не хватает %d  %s  %s за штуку  %s"
 L["No tracked profession"] = "Нет отслеживаемых профессий"
+L["No vendor or trainer on the shopping list has a known location."] =
+	"Ни у одного торговца или учителя в списке покупок нет известного местоположения."
 L["Nothing is missing from the shopping list."] = "В списке покупок все есть."
 L["Nothing to buy"] = "Нечего покупать"
 L["Plan buy trip"] = "Спланировать покупки"
 L["Plan this route again from today's prices and recipes."] =
 	"Спланировать этот маршрут заново по сегодняшним ценам и рецептам."
 L["Shopping list"] = "Список покупок"
-L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first vendor."] =
-	"Shortest Path Forever не может спланировать весь путь; ставится точка маршрута к первому торговцу."
-L["Shortest Path Forever is needed to plan this trip."] =
-	"Для планирования этого пути нужен Shortest Path Forever."
+L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first stop."] =
+	"Shortest Path Forever не может спланировать весь путь; ставится точка маршрута к первой остановке."
+L["Shortest Path Forever is needed to plan the full trip; setting a waypoint to the first stop."] =
+	"Для планирования всего пути нужен Shortest Path Forever; ставится точка маршрута к первой остановке."
 L["SkillUp Forever shopping list"] = "Список покупок SkillUp Forever"
 L["The text is selected. Press Ctrl+C (Cmd+C on a Mac) to copy it."] =
 	"Текст выделен. Нажмите Ctrl+C (Cmd+C на Mac), чтобы скопировать его."

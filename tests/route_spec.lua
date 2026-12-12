@@ -452,6 +452,18 @@ pageEnv.CreateFrame = function()
 	eventFrame = eventFrame or frame
 	return frame
 end
+-- The route page is built under the frame core shows, as UI/Pages.lua parents every page; this spec shows the page
+-- directly and only needs a frame for it, with the levels the page reads.
+pageEnv.ProfessionsFrame.GetFrameLevel = function()
+	return 1
+end
+pageEnv.ProfessionsFrame.CraftingPage = Stub()
+pageEnv.ProfessionsFrame.CraftingPage.GetFrameLevel = function()
+	return 1
+end
+page.Pages.Parent = function()
+	return pageEnv.ProfessionsFrame
+end
 page.core = {
 	SafeCall = function(_, fn, ...)
 		return pcall(fn, ...)

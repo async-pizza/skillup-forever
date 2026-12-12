@@ -4,8 +4,8 @@ if GetLocale() ~= "deDE" then
 	return
 end
 local L = ns.L
-L["Working Overtime estimates use the measured multiplier."] =
-	"Schätzungen für Working Overtime verwenden den gemessenen Multiplikator." -- mt
+L["The reagent search stays out of a linked profession window."] =
+	"Die Reagenziensuche bleibt aus verlinkten Berufsfenstern heraus." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Zeigt Gold neben jedem Rezept. Ausgeschaltet bleiben die Preise im Rezept-Tooltip." -- mt
 L["Show prices on recipe rows"] = "Preise in Rezeptzeilen zeigen" -- mt
@@ -365,15 +365,18 @@ L["Copy shopping list"] = "Einkaufsliste kopieren"
 L["Gather"] = "Sammeln"
 L["Need %d, have %d, missing %d  %s  %s each  %s"] = "Braucht %d, habt %d, fehlen %d  %s  je %s  %s"
 L["No tracked profession"] = "Kein Beruf verfolgt"
+L["No vendor or trainer on the shopping list has a known location."] =
+	"Kein Händler oder Lehrer auf der Einkaufsliste hat einen bekannten Standort."
 L["Nothing is missing from the shopping list."] = "Auf der Einkaufsliste fehlt nichts."
 L["Nothing to buy"] = "Nichts zu kaufen"
 L["Plan buy trip"] = "Einkaufsreise planen"
 L["Plan this route again from today's prices and recipes."] =
 	"Diese Route mit den heutigen Preisen und Rezepten neu planen."
 L["Shopping list"] = "Einkaufsliste"
-L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first vendor."] =
-	"Shortest Path Forever kann die ganze Reise nicht planen; Wegpunkt zum ersten Händler wird gesetzt."
-L["Shortest Path Forever is needed to plan this trip."] = "Für diese Reise wird Shortest Path Forever benötigt."
+L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first stop."] =
+	"Shortest Path Forever kann die ganze Reise nicht planen; Wegpunkt zum ersten Halt wird gesetzt."
+L["Shortest Path Forever is needed to plan the full trip; setting a waypoint to the first stop."] =
+	"Für die Planung der ganzen Reise wird Shortest Path Forever benötigt; Wegpunkt zum ersten Halt wird gesetzt."
 L["SkillUp Forever shopping list"] = "SkillUp Forever Einkaufsliste"
 L["The text is selected. Press Ctrl+C (Cmd+C on a Mac) to copy it."] =
 	"Der Text ist markiert. Drückt Strg+C (Cmd+C auf dem Mac), um ihn zu kopieren."

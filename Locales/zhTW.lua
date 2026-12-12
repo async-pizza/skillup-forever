@@ -4,7 +4,8 @@ if GetLocale() ~= "zhTW" then
 	return
 end
 local L = ns.L
-L["Working Overtime estimates use the measured multiplier."] = "Working Overtime估算使用實測倍率。" -- mt
+L["The reagent search stays out of a linked profession window."] =
+	"材料搜尋不再出現在連結的專業技能視窗中。" -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"在每個配方旁顯示金錢。關閉後價格仍顯示在配方滑鼠提示中。" -- mt
 L["Show prices on recipe rows"] = "在配方行顯示價格" -- mt
@@ -364,14 +365,17 @@ L["Copy shopping list"] = "複製購物清單"
 L["Gather"] = "採集"
 L["Need %d, have %d, missing %d  %s  %s each  %s"] = "需要 %d，現有 %d，缺少 %d  %s  每個 %s  %s"
 L["No tracked profession"] = "沒有追蹤的專業"
+L["No vendor or trainer on the shopping list has a known location."] =
+	"購物清單上沒有已知位置的商人或訓練師。"
 L["Nothing is missing from the shopping list."] = "購物清單裡沒有缺少的東西。"
 L["Nothing to buy"] = "沒有要買的東西"
 L["Plan buy trip"] = "規劃購買"
 L["Plan this route again from today's prices and recipes."] = "依照今天的價格和配方重新規劃此路線。"
 L["Shopping list"] = "購物清單"
-L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first vendor."] =
-	"Shortest Path Forever 無法規劃整個行程；已設定前往第一個商人的導航點。"
-L["Shortest Path Forever is needed to plan this trip."] = "規劃此行程需要 Shortest Path Forever。"
+L["Shortest Path Forever cannot plan the full trip; setting a waypoint to the first stop."] =
+	"Shortest Path Forever 無法規劃整個行程；已設定前往第一個站點的導航點。"
+L["Shortest Path Forever is needed to plan the full trip; setting a waypoint to the first stop."] =
+	"規劃整個行程需要 Shortest Path Forever；已設定前往第一個站點的導航點。"
 L["SkillUp Forever shopping list"] = "SkillUp Forever 購物清單"
 L["The text is selected. Press Ctrl+C (Cmd+C on a Mac) to copy it."] =
 	"文字已選取。按Ctrl+C（Mac上為Cmd+C）複製。"

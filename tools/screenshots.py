@@ -934,6 +934,7 @@ env = setmetatable({
 	-- The optional databases the addon reads through their public tables: absent in this scene.
 	AtlasLoot = false,
 	LibQuestieDB = false,
+	GetLibQuestieDB = false,
 	Syndicator = false,
 	TSM_API = false,
 	AuctionDB = false,
@@ -1204,7 +1205,14 @@ ns.CreateList = function()
 	lists[#lists + 1] = list
 	return list
 end
-local first = #created + 1
+-- A page is the frame just built that carries its own fields: the registered tab page in between is not one.
+local function NewPage(first, matches)
+	for index = first, #created do
+		if matches(created[index]) then
+			return created[index]
+		end
+	end
+end
 -- The scenes choose the collect mode they show: gathering for the plain route and tracker, buying for the
 -- auction house route and the shopping list.
 ns.db.collectModes[ns.CharacterKey()] = STATE.buyReagents and "auction" or "gather"
@@ -1212,16 +1220,23 @@ ns.Changed("settings")
 if STATE.losePrices then
     ns.db.routeTargets[STATE.open.skillLine] = STATE.open.rank + 2
 end
+local routeFirst = #created + 1
 ns.AttachRoute()
 assert(not hooks.RefreshRightTabs and not hooks.RightTabSelected, "native profession methods stay untouched")
-local page = created[first]
+local page = assert(NewPage(routeFirst, function(frame)
+	return rawget(frame, "RouteList") ~= nil and rawget(frame, "Skill") ~= nil
+end), "the route page was built")
 local routeTab = ns.Pages.SideTab()
 local gearFirst = #created + 1
 ns.AttachGear()
-local gearPage = created[gearFirst]
+local gearPage = assert(NewPage(gearFirst, function(frame)
+	return rawget(frame, "Slots") ~= nil
+end), "the gear page was built")
 local buffsFirst = #created + 1
 ns.AttachBuffs()
-local buffsPage = created[buffsFirst]
+local buffsPage = assert(NewPage(buffsFirst, function(frame)
+	return rawget(frame, "Rows") ~= nil and rawget(frame, "Inset") ~= nil
+end), "the buffs page was built")
 ns.Pages.Select("route")
 -- Retain a real planned route with all materials held, then lose its market observations.
 if STATE.losePrices then

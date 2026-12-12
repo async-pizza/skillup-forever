@@ -420,7 +420,10 @@ local function Redraw()
 	end
 	local atAuction = AuctionHouseFrame and AuctionHouseFrame:IsShown()
 	local reagents = recipeID and ns.Reagents(recipeID)
-	local shown = ns.db.auctionSearch and atAuction and reagents ~= nil and #reagents > 0 or false
+	-- A linked or guild window cannot craft, and its bottom strip holds the linked view's own lines and other
+	-- addons' rows where this bar sits (#1189). Show it only in the player's own profession window.
+	local ownWindow = not (C_TradeSkillUI.IsTradeSkillLinked() or C_TradeSkillUI.IsTradeSkillGuild())
+	local shown = ns.db.auctionSearch and atAuction and ownWindow and reagents ~= nil and #reagents > 0 or false
 	if shown then
 		SeedCount()
 	elseif seeded then

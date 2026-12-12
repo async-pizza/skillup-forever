@@ -204,10 +204,24 @@ function ns.AuctionProvider()
 	end
 end
 
--- The chosen observation wins; every other installed provider fills gaps in a fixed order.
+---@class SkillUpObservedPrice
+---@field price SkillUpPrice
+---@field caller string
+---@field at number
+
+-- Live auction observations fed by companion addons through SkillUpForever.API.ObservePrices.
+-- Session-only: never written to SavedVariables.
+---@type table<integer, SkillUpObservedPrice>
+local observedPrices = {}
+
+-- Live companion observations win first; then the chosen provider, and every other installed provider fills gaps.
 ---@param itemID integer
 ---@return SkillUpPrice?
 local function ReadAuctionPrice(itemID)
+	local observed = observedPrices[itemID]
+	if observed then
+		return observed.price
+	end
 	local selected = ns.db.priceSource
 	local chosen = PROVIDERS[selected]
 	local price = chosen and chosen(itemID)
@@ -271,10 +285,68 @@ local routeQuotes = {}
 local routeQuoteSkillLine
 ---@type integer?
 local routePriceUpdateSkillLine
+local deferKeptAuctionLists = false
 
 ---@return integer?
 function ns.RoutePriceUpdateSkillLine()
 	return routePriceUpdateSkillLine
+end
+
+---@return boolean
+function ns.DeferKeptAuctionLists()
+	return deferKeptAuctionLists
+end
+
+---@param callerID string
+---@param prices table<integer, number>
+---@return boolean changed
+function ns.ObservePrices(callerID, prices)
+	local now = GetServerTime()
+	---@type table<integer, true>
+	local changed = {}
+	for itemID, copper in pairs(prices) do
+		local previous = observedPrices[itemID]
+		local cached = auctionQuotes.preferred[itemID]
+		local before = previous and previous.price or (cached or nil)
+		local entry = previous
+		if not entry or entry.price.copper ~= copper then
+			entry = {
+				price = { copper = copper, source = "auction", days = 0 },
+				caller = callerID,
+				at = now,
+			}
+			observedPrices[itemID] = entry
+		else
+			entry.caller = callerID
+			entry.at = now
+		end
+		if
+			not before
+			or before.copper ~= copper
+			or before.source ~= "auction"
+			or before.days ~= 0
+			or before.ageUnavailable
+		then
+			auctionQuotes.preferred[itemID] = entry.price
+			changed[itemID] = true
+		end
+	end
+	if next(changed) then
+		ns.Changed("prices", nil, changed)
+		return true
+	end
+	return false
+end
+
+---@param skillLine integer?
+function ns.ReplanSkillLine(skillLine)
+	if skillLine then
+		routePriceUpdateSkillLine = skillLine
+		ns.Changed("replan", nil, {})
+		routePriceUpdateSkillLine = nil
+	else
+		ns.Changed("replan")
+	end
 end
 
 ---@param items SkillUpShoppingItem[]
@@ -2047,8 +2119,10 @@ local function PublishAuctionPrices()
 	local skillLine, replan = ConsumeRouteQuotes()
 	if refresh or replan then
 		routePriceUpdateSkillLine = skillLine
+		deferKeptAuctionLists = skillLine ~= nil
 		ns.Changed("prices", replan and "replan" or nil, changed)
 		routePriceUpdateSkillLine = nil
+		deferKeptAuctionLists = false
 	end
 end
 

@@ -554,13 +554,10 @@ local function CreateDetail(inset)
 end
 
 local function CreatePage()
-	page = CreateFrame("Frame", nil, ProfessionsFrame) --[[@as SkillUpGearPage]]
+	local parent = ns.Pages.Parent()
+	page = CreateFrame("Frame", nil, parent) --[[@as SkillUpGearPage]]
 	page:SetAllPoints(ProfessionsFrame)
-	page:SetFrameLevel(ProfessionsFrame.CraftingPage:GetFrameLevel())
-	-- What's Training? paints its own page at the portrait container's level, over CraftingPage's, and never
-	-- hides it when another tab is chosen. HIGH sits above that page and below dialogs, so this one keeps the
-	-- clicks while both are open.
-	page:SetFrameStrata("HIGH")
+	page:SetFrameLevel(math.max(ProfessionsFrame.CraftingPage:GetFrameLevel(), parent:GetFrameLevel() + 1))
 	page:Hide()
 	-- The inset's own heading is the page title, so it sits under the window's title bar and portrait.
 	local inset = CreateFrame("Frame", nil, page, "InsetFrameTemplate") --[[@as Frame]]

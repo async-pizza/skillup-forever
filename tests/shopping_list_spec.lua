@@ -79,7 +79,7 @@ c.G.Syndicator = {
 	},
 }
 local api = c.G.SkillUpForever.API
-equal(api.minor, 18, "API minor version")
+equal(api.minor, 19, "API minor version")
 local lists = api.ShoppingList()
 equal(#lists, 2, "both tracked professions are present")
 equal(lists[1].profession, "Blacksmithing", "profession names sort deterministically")
@@ -151,11 +151,71 @@ c.G.UiMapPoint = {
 }
 equal(c.ns.ShoppingTrip(197), false, "without Shortest Path, only the waypoint fallback runs")
 equal(
-	table.concat(c.chat, " "):find("setting a waypoint to the first vendor", 1, true) ~= nil,
+	table.concat(c.chat, " "):find("setting a waypoint to the first stop", 1, true) ~= nil,
 	true,
 	"fallback explains the single waypoint"
 )
 equal(c.ns.ShoppingTrip(111), false, "a route with nothing missing is refused")
+
+-- #1184: with Shortest Path installed, a trip with no locatable stop says so instead of blaming the addon.
+c.G.ShortestPathForever = {
+	API = {
+		version = 2,
+		Estimate = function()
+			return 2
+		end,
+		NavigateRoute = function()
+			return true
+		end,
+		Navigate = function()
+			return true
+		end,
+	},
+}
+local silk = c.bags[4306]
+c.bags[4306] = 0
+local unlocated = #c.chat + 1
+equal(c.ns.ShoppingTrip(164), false, "a trip with no vendor or trainer stop is refused")
+local unlocatedChat = table.concat(c.chat, " ", unlocated)
+equal(
+	unlocatedChat:find("Shortest Path Forever is needed", 1, true),
+	nil,
+	"a missing location is not blamed on Shortest Path"
+)
+equal(
+	unlocatedChat:find("No vendor or trainer on the shopping list has a known location.", 1, true) ~= nil,
+	true,
+	"the trip says no stop has a known location"
+)
+c.bags[4306] = silk
+
+-- #1184: Shortest Path installed but refusing still sets a waypoint to the first stop.
+local plot
+c.G.ShortestPathForever = {
+	API = {
+		version = 2,
+		Estimate = function()
+			return 2
+		end,
+		NavigateRoute = function()
+			return false
+		end,
+		Navigate = function(_, map, x, y, name)
+			plot = { map = map, x = x, y = y, name = name }
+			return true
+		end,
+	},
+}
+local refused = #c.chat + 1
+equal(c.ns.ShoppingTrip(197), false, "a refused route still reports the trip was not planned")
+local refusedChat = table.concat(c.chat, " ", refused)
+equal(
+	refusedChat:find("cannot plan the full trip; setting a waypoint to the first stop", 1, true) ~= nil,
+	true,
+	"the refused route names the first stop"
+)
+equal(plot and plot.name, "Thread Vendor", "the fallback sets a waypoint to the first stop")
+c.G.ShortestPathForever = nil
 
 -- #553: a refresh redraws the same headings, row frames and empty state. Nothing from an earlier draw stays
 -- on the body, so text cannot pile up and each refresh leaks no frame.

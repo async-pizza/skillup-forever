@@ -133,7 +133,7 @@ return function(target, key, writer, createdFrame)
 				return "Simulator resolves the unnamed preview item template's child name via its named ancestor."
 			end
 			if
-				key == "ProfessionsFrameText"
+				(key == "ProfessionsFrameText" or key == "SkillUpForeverProfessionTabPageText")
 				and (source == "SkillUpForever/UI/Route.lua" or source == "SkillUpForever/UI/Gear.lua")
 			then
 				return "Simulator resolves the unnamed checkbox template's child name via its named ancestor."

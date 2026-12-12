@@ -75,11 +75,18 @@ guarded("the reagent tracker shares its show switch and opens the target profess
 	sim.run(open)
 	sim:advance(0.2)
 	local targeted
-	for _, child in ipairs({ G.ProfessionsFrame:GetChildren() }) do
-		if child.Profession and child:IsShown() and child.Profession:GetText() == "First Aid" then
-			targeted = true
+	local function Find(region)
+		for _, child in ipairs({ region:GetChildren() }) do
+			if child.Profession and child:IsShown() and child.Profession:GetText() == "First Aid" then
+				targeted = true
+				return true
+			end
+			if Find(child) then
+				return true
+			end
 		end
 	end
+	Find(G.ProfessionsFrame)
 	assert(targeted, "the block's Open action selects the target profession")
 	-- Exercise the actual header menu, including core's Tracker submenu.
 	sim:input(function()

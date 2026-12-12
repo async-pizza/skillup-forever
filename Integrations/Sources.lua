@@ -562,8 +562,9 @@ function ns.NearestVendor(itemID, byTravel)
 	return found and ns.NearestNPC(found.vendors, byTravel)
 end
 
--- The nearest vendor of a recipe's scroll, from the catalogue's record of who sells that recipe's scroll;
--- nil until the profession's sources are read, or for a recipe no vendor sells or this character cannot learn.
+-- The nearest vendor of a recipe's scroll, from the catalogue's record of who sells that recipe's scroll. The
+-- first ask starts the profession's reading; nil until it is read, and nil for a recipe no vendor sells or this
+-- character cannot learn.
 ---@param recipeID integer
 ---@param byTravel boolean?
 ---@return integer?

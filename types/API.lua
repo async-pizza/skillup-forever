@@ -87,6 +87,8 @@
 ---@field RecipeSources fun(recipeID: integer): SkillUpAPIRecipeSources?, SkillUpAPIReason? Named sources of the teaching item.
 ---@field Characters fun(): string[]?, SkillUpAPIReason? Character keys with saved learned-recipe records, or nil, "loading".
 ---@field Knows fun(characterKey: string, recipeID: integer): boolean?, SkillUpAPIReason? Saved learned state, or nil, "invalid".
+---@field ObservePrices fun(callerID: string, prices: table<integer, number>): boolean?, SkillUpAPIReason? Session-only live auction prices (age 0); returns true, nil, "loading", or nil, "invalid".
+---@field Replan fun(skillLineID?: integer): boolean?, SkillUpAPIReason? Re-plan one profession or all professions; returns true, nil, "loading", or nil, "invalid".
 
 ---@class SkillUpAPIRecipeDetails
 ---@field skillLineID integer

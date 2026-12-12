@@ -68,11 +68,18 @@ guarded("the route's profession picker leaves the gamepad focus to the game", {
 	end)
 	sim:advance(0.2)
 	local page
-	for _, child in ipairs({ G.ProfessionsFrame:GetChildren() }) do
-		if child.Profession and child.Profession.OpenMenu and child:IsShown() then
-			page = child
+	local function Find(region)
+		for _, child in ipairs({ region:GetChildren() }) do
+			if child.Profession and child.Profession.OpenMenu and child:IsShown() then
+				return child
+			end
+			local found = Find(child)
+			if found then
+				return found
+			end
 		end
 	end
+	page = Find(G.ProfessionsFrame)
 	assert(page and page:IsShown(), "the route page is open")
 	local dropdown = page.Profession
 	assert(dropdown, "the route's profession picker exists")

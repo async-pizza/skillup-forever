@@ -36,13 +36,20 @@ end
 local CheckBagUse = dofile("tests/sim/secure_flows.lua").bag
 
 local function RoutePage(frame)
-	for _, child in ipairs({ frame:GetChildren() }) do
-		if child.Profession ~= nil and child.RouteList ~= nil then
-			assert(child:IsShown(), "the route page covers the crafting page")
-			return child
+	local function Find(region)
+		for _, child in ipairs({ region:GetChildren() }) do
+			if child.Profession ~= nil and child.RouteList ~= nil then
+				return child
+			end
+			local found = Find(child)
+			if found then
+				return found
+			end
 		end
 	end
-	error("the route page exists")
+	local page = assert(Find(frame), "the route page exists")
+	assert(page:IsShown(), "the route page covers the crafting page")
+	return page
 end
 
 guarded("Leaving a route cost tooltip leaves native bag hover and right-click secure", {

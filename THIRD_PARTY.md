@@ -47,7 +47,11 @@ Credit for the reports and requests behind the addon.
 
 | Who | What | Notes |
 |---|---|---|
+| [adamhl8](https://github.com/adamhl8) | Replanning keeps the route target and raw materials already bought | GitHub; #1157 |
+| [MatthewSokol](https://github.com/MatthewSokol) | API for live auction prices and on-demand replans; alt counts exclude current character with surnames | GitHub; #1158, #1159 |
 | TheCyberKnight | Recipe names stay readable beside the skill-up chance | CurseForge; thread 100067037; #1126 |
+| leepeque | SkillUp pages stay visible under Naowh Forever's professions skin | CurseForge; thread 100079215; #1152 |
+| airplaner | The route opens in the skill bracket you are in | Discord; message 1580647291113439262; #1182 |
 | cursebandit | Replan keeps using the materials already bought | CurseForge; thread 100066777; #1127 |
 | makubob | A stray click in the sorted list no longer picks the wrong recipe | Discord; messages 1578438375462011061, 1578438659613524008; #1120 |
 | okaybumble | Expert Tailoring routes no longer name a trainer who does not teach the rank | Discord; message 1579199620419166259; #1148 |

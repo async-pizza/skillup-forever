@@ -350,6 +350,35 @@ house.shown = false
 c.Advance(0)
 equal(bar:IsShown(), false, "closing the auction house hides the Search button")
 
+-- #1189: a linked or guild profession window cannot craft, and its bottom strip holds the linked view's own
+-- lines and other addons' rows where the bar sits. The reagent search stays out of both, and comes back for
+-- the player's own window.
+do
+	local other = Load({})
+	other.ns.SetCollectMode("gather")
+	local searchBar = AttachBar(other)
+	other.Advance(0)
+	equal(searchBar:IsShown(), true, "the reagent search shows at the auction house in your own window")
+	other.G.C_TradeSkillUI.IsTradeSkillLinked = function()
+		return true
+	end
+	other.ns.Changed("window")
+	equal(searchBar:IsShown(), false, "and is hidden in someone else's linked profession window")
+	other.G.C_TradeSkillUI.IsTradeSkillLinked = function()
+		return false
+	end
+	other.G.C_TradeSkillUI.IsTradeSkillGuild = function()
+		return true
+	end
+	other.ns.Changed("window")
+	equal(searchBar:IsShown(), false, "and in a guild profession window")
+	other.G.C_TradeSkillUI.IsTradeSkillGuild = function()
+		return false
+	end
+	other.ns.Changed("window")
+	equal(searchBar:IsShown(), true, "showing again once the window is your own")
+end
+
 -- Price route refreshes stale purchases and discovers prices for recipes the planner had to leave out.
 c = Load({})
 ns = c.ns

@@ -175,6 +175,25 @@ equal(ranked.steps[2].band.name, "Journeyman", "the rank step opens Journeyman")
 equal(ranked.steps[3].band.name, "Journeyman", "and the crafts after it stay there")
 equal(ranked.bands[2].from, 75, "which starts at the Apprentice cap")
 equal(ns.RankText(ranked.ranks[1]), "Train Journeyman at 50", "the rank as a line")
+-- #1182: a held cap two brackets up starts the route in the bracket the skill is in, not the cap's.
+local held = Plan(FirstAid(40, 0, 150), 90)
+local heldNames = {}
+for index, band in ipairs(held.bands) do
+	heldNames[index] = band.name
+end
+equal(table.concat(heldNames, " "), "Apprentice Journeyman", "at 40 under Journeyman's cap the route spans both")
+equal(held.steps[1].band.name, "Apprentice", "and opens in Apprentice, where the skill is")
+for _, step in ipairs(held.steps) do
+	local at = step.craft and step.craft.from
+	if at then
+		equal(
+			step.band.name,
+			at >= 75 and "Journeyman" or "Apprentice",
+			"a craft from " .. at .. " sits in its bracket"
+		)
+	end
+end
+equal(Plan(FirstAid(80, 0, 150), 120).steps[1].band.name, "Journeyman", "past 75 the route opens in Journeyman")
 -- What a trainer was seen to charge for the rank replaces the bundled fee, in the step and the total.
 ns.db.trainerRanks[129] = { [150] = 450 }
 local charged = Plan(FirstAid(40), 90)
@@ -274,7 +293,7 @@ equal(artisan.reached, 250, "the route goes on past 225")
 c.level = 40
 equal(ns.RankText(quest), "Complete the Artisan quest at 225", "named by its rank without Questie")
 -- QuestieDB loads, and its title for Triage is read.
-G.LibQuestieDB = Client.QuestieDB({ quests = { [TRIAGE_A] = { name = "Triage" } } })
+G.GetLibQuestieDB = Client.GetLibQuestieDB(Client.QuestieDB({ quests = { [TRIAGE_A] = { name = "Triage" } } }))
 c.Fire("ADDON_LOADED", "QuestieDB")
 equal(ns.RankText(quest), "Complete Triage at 225", "then by QuestieDB's title")
 c.level = 20
