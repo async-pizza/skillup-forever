@@ -89,9 +89,17 @@
 ---@field InitPrices fun()
 ---@field AttachRecipeList fun()
 ---@field InitRecipeList fun()
+---@field PlanRecipeList fun(source: SkillUpTreeProvider, ctx?: SkillUpContext): SkillUpRecipeListPlan
+---@field HasLearnedRecipe fun(node: SkillUpTreeNode): boolean
+---@field MayReorderRecipeList fun(): boolean
+---@field ReportRecipeListFailure fun(err: unknown)
+---@field DecorateRecipeRow fun(row: SkillUpRecipeRow, elementData: SkillUpTreeNode)
+---@field AttachRecipeRows fun(page: SkillUpCraftingPage, list: SkillUpRecipeList): SkillUpRecipeRowsController
 ---@field ShowUnlearnedRecipePreview fun(page: SkillUpCraftingPage, recipeID: integer, name: string)
 ---@field AttachRecipePreview fun(page: SkillUpCraftingPage): fun(row: SkillUpRecipeRow, data?: SkillUpRecipeNodeData)
 ---@field IsRecipePreviewShown fun(): boolean
+---@field PreviewRecipeID fun(): integer?
+---@field SetRecipeRowInView fun(row: SkillUpRecipeRow, inView: boolean, topInset?: number, bottomInset?: number)
 ---@field CloseRecipePreview fun()
 ---@field RouteProfessions fun(): table<integer, SkillUpProfession>
 ---@field CraftedGear fun(level: number, classID: integer): SkillUpGearSlot[]
@@ -331,6 +339,7 @@
 ---@field auctionOnly boolean
 ---@field restockCost number Copper for one trip to buy more after a shortfall; 0 counts no trip.
 ---@field sortMode 'blizzard'|'skill'|'newest'|'chance'|'cost'|'profit'
+---@field sortGameRows boolean
 ---@field unlearnedSortMode 'skill'|'newest'
 ---@field showTrainer boolean
 ---@field showProfessionTabs boolean
@@ -600,8 +609,8 @@ SkillUpForeverDB = nil
 ---@field count number
 
 -- What a writer or a game event says changed, and the caches and views Core/Changes.lua keeps fresh.
----@alias SkillUpChange 'planReady'|'recipeFilter'|'preview'|'sourceEvidence'|'recipes'|'window'|'skill'|'talents'|'professions'|'prices'|'bags'|'items'|'trackerNames'|'names'|'level'|'zone'|'merchant'|'fees'|'sources'|'places'|'target'|'tracking'|'settings'|'windowScale'|'replan'
----@alias SkillUpStale 'craftCosts'|'sourceEvidence'|'schematics'|'prices'|'plans'|'replan'|'bags'|'trackedNeeds'|'tooltipRoute'|'tooltipRouteTools'|'api'|'route'|'recipeList'|'tracker'|'trainer'|'routeTab'|'pages'|'gear'|'buffs'|'tooltipCache'|'tooltip'|'auctionSearch'|'detailsBar'|'recipePreview'|'shoppingList'|'windowScale'
+---@alias SkillUpChange 'planReady'|'recipeFilter'|'preview'|'previewSelection'|'sourceEvidence'|'recipes'|'window'|'skill'|'talents'|'professions'|'prices'|'bags'|'items'|'trackerNames'|'names'|'level'|'zone'|'merchant'|'fees'|'sources'|'places'|'target'|'tracking'|'settings'|'windowScale'|'replan'
+---@alias SkillUpStale 'craftCosts'|'sourceEvidence'|'schematics'|'prices'|'plans'|'replan'|'bags'|'trackedNeeds'|'tooltipRoute'|'tooltipRouteTools'|'api'|'route'|'recipeList'|'tracker'|'trainer'|'routeTab'|'pages'|'gear'|'buffs'|'tooltipCache'|'tooltip'|'auctionSearch'|'detailsBar'|'recipePreview'|'previewSelection'|'shoppingList'|'windowScale'
 ---@alias SkillUpPriceSource 'vendor'|'auctionator'|'tsm'|'ahdb'|'naowh'|'foreverledger'|'gather'|'auction'
 ---@alias SkillUpCollectMode 'gather'|'auction'
 ---@alias SkillUpShoppingSource 'gather'|'vendor'|'auction'|'unknown'
@@ -1133,3 +1142,15 @@ SkillUpForeverDB = nil
 ---@field name string
 ---@field searches string[]
 ---@field signature? string
+
+---@class SkillUpRecipeListPlan
+---@field mode 'native'|'flat'|'categories'
+---@field learned SkillUpRecipeNodeData[]
+---@field unlearned SkillUpRecipeNodeData[]
+---@field nodeByData table<SkillUpRecipeNodeData, SkillUpTreeNode>
+---@field collapsedData table<SkillUpRecipeNodeData, true>
+
+---@class SkillUpRecipeRowsController
+---@field OnProviderChanged fun()
+---@field OnFrameChanged fun()
+---@field Invalidate fun(redecorate?: boolean)

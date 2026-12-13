@@ -44,6 +44,7 @@ local DEFAULTS = {
 	auctionOnly = false, -- a self-supplied reagent costs a market price, and is unpriced when none is known
 	restockCost = 0, -- copper for one trip to buy more after a route leg falls short; 0 never counts a trip
 	sortMode = "blizzard",
+	sortGameRows = false, -- sort by moving the client's own rows instead of replacing its provider (beta)
 	unlearnedSortMode = "skill",
 	showTrainer = true,
 	showRouteTab = true,

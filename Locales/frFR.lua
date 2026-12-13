@@ -597,3 +597,6 @@ L["Auctionator could not start the route search."] = "Auctionator n’a pas pu l
 L["Farm gathered materials in Gathering Guide"] = "Farmer les matériaux récoltés dans Gathering Guide" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"La liste garde l'ordre du jeu tant que l'interface manette est active." -- mt
+L["Sort the game's own rows (beta)"] = "Trier les lignes propres du jeu (bêta)" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"Déplace les propres lignes de recettes du jeu au lieu de remplacer la liste, afin de garder les objets des sacs utilisables quand la banque s'ouvre à côté des Métiers. Met le tri en pause tant qu'une catégorie contenant des recettes est repliée. Prend effet après /reload." -- mt

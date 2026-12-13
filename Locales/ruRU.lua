@@ -631,3 +631,6 @@ L["Farm gathered materials in Gathering Guide"] =
 	"Фармить собираемые материалы в Gathering Guide" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"Список сохраняет порядок игры, пока включён интерфейс геймпада." -- mt
+L["Sort the game's own rows (beta)"] = "Сортировать собственные строки игры (бета)" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"Перемещает собственные строки рецептов игры вместо замены списка, чтобы предметы в сумках оставались доступными при открытии банка рядом с окном профессий. Приостанавливает сортировку, пока свёрнута любая категория с рецептами. Вступает в силу после /reload." -- mt

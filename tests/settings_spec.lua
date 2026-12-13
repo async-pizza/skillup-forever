@@ -374,7 +374,7 @@ local groups = {
 	{
 		"Tooltips and sorting",
 		"dropdown:reagentTooltip checkbox:craftedItemTooltip checkbox:showTooltipRoute"
-			.. " checkbox:gatherTooltip dropdown:sortMode",
+			.. " checkbox:gatherTooltip dropdown:sortMode checkbox:sortGameRows",
 	},
 	{ "Addon", "checkbox:whatsNew" },
 }

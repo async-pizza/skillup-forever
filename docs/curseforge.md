@@ -12,7 +12,7 @@ Free, with nothing locked behind it. If it saves you time, you can [sponsor me o
 - Skill-up estimates include gear bonuses; whether the game counts them is unconfirmed.
 - Some Demonsage may show no required skill, as one of its two objects lists none.
 - With the gamepad interface on, the recipe list keeps the game's own order.
-- Sorting or filtering recipes, or showing unlearned ones, can block your free first bank tab and, after two bank visits, bag right-clicks; /reload clears it.
+- Sorting, filtering or showing unlearned recipes can block bag right-clicks when the bank opens beside Professions (close Professions first) and your free first bank tab (/reload clears it). The beta setting **Sort the game's own rows** aims to avoid this.
 - On non-English clients, herb and ore node tooltips may show no required skill, as the bundled node names are English.
 - Prices need an auction scan or a price addon; until then, steps show a price unknown.
 - Optional Working Overtime estimate adds 4% of the base chance per rank. Rank five fits 408 logged crafts; lower ranks are extrapolated.
@@ -40,13 +40,13 @@ The gear tab, turned on in settings: the newest craftable item for each slot.
 
 ![The Buffs tab: the Cooking buff timeline by skill, its rank divider and legend, and the selected buff's words and reagents](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/buffs.png)
 
-The buffs tab: what each profession can make for your level, in columns on a skill timeline.
+The buffs tab: what each profession can make for your level, on a skill timeline.
 
 These images are generated previews of the SkillUp UI.
 
 ## Features
 
-- **Recipe rows and tooltips.** Each recipe shows its skill-up chance, cost and colour thresholds, in the row and in its tooltip.
+- **Recipe rows and tooltips.** Each recipe shows its skill-up chance, cost and colour thresholds in its row and tooltip.
 - **A sortable recipe list.** See how many your bags can make after each name. Sort by difficulty range start, chance, cheapest skill-ups, highest craft profit or newest learned first.
 - **Unlearned recipes.** An optional setting lists them greyed under the learned ones, with their trainer or recipe item and required skill, by skill or newest first. Click one to preview its reagents and cost. Your route shows where to learn them.
 - **Levelling routes.** Crafts, trainer visits, skill books and rank quests to your target skill, in the order you craft them, with fees, tools and stations. Cheaper crafted reagents become their own steps, Craft next makes missing intermediates first, and right-clicking a recipe and choosing *Not this recipe* plans without it.
@@ -69,7 +69,7 @@ A craft's vendor sell value comes off its cost, or its auction value after the 5
 - `/skillup audit`, with a profession open, prints where the bundled thresholds differ from the colours the game shows.
 - `/skillup trainers` lists the trainer skill requirements SkillUp guessed and which ones a trainer has confirmed.
 
-Settings cover tooltips, recipe rows, prices, tabs, trainers and sorting. Crafted gear and reagent tooltips start off, each one setting away.
+Crafted gear and reagent tooltips start off.
 
 Enable **Show prices on crafted item tooltips** under **Tooltips and sorting** to compare the lowest known crafting cost per item with its Auctionator sale estimate, including on item links in chat.
 
@@ -104,7 +104,7 @@ With [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path
 
 <!-- forever-credits:start -->
 
-Thanks to kopuliak, bromidious, prokn4h, Mouchoir, xh43k, sundered1985, Chuujitsuna, st3nlee, zazomazzo, cursebandit, CorvidofShadows13, user_eq5vm5qd1sa8e2e7, hella_v, analavenger, jugg__, 0xTrk, fusionley, davef1n, trias6657, iPulse, cotijelucie, CtrlDKhayos, Mystic-W, adamhl8, MatthewSokol, TheCyberKnight, leepeque, airplaner, makubob, okaybumble, user_u14t41nfioo0lomr, ZMasterKing, sirbobbydanger, alexaroth, GoinBallistic, knetoen, user_oin05iu5ioauw23u, Bogdanov89, Amryu, Trejonv, Declan_Does, thetruekritze, Aperolll, b-morgan, sn0rlacks, woke3k, oriax06, treadpool, BeneG_, fantqt, blaauwe, user_euigz728rowxf4f7, high_knuth52, jovial_torvalds97, ratman_codes, irspeshal, snoochiedk, linhkawa, ratman-codes, jp7312, Joly0, Tinter, user_2z94vp7dvu2wcvai, user_2md58226ziq3j0em, cheeq, Mirades96, p1tu, Laddylucks, thirex, axejess, user_g496wu46adiwjuc5, noenken, ayacostv, user_46x8szwptrswqttc, AlteredIgor, Benjy_Boi, DemDragons, user_nd8yffdjkebopqym, vulpeep, messajahswe, user_bvgv4fnauhmhf9i7, puschie286, Belth, yavinn, rissole, codipherus, keerp, yusufdanis, Diamondclaw, mimmordino, soviman1, Yivry, luna, FreakinNerd, nookie909, vladdoubrov, _spada, SanyaBane, Rambomst, ItachiGrave, .phear, Brainc3ll, berserkerlxl, SilentGentlemanSG, BallaRa, kurila11478, Bolthorr, TechnoHunter, Viper2042, Syrberus, Setuaro, 3kinex, icouldonlygetthisname, jakeyjake07, Rekalicious, leenagil-coder, Weythx, lokitako, Rawveggie, hardliquor, CodexFD, rockhumper84, Kozoaku, turkeyfire69, Kirdan, rick1tz, time2w8, ThePNAG, derzwiebelritter, Ekallo, Sogu, achubbert, jackthereaper_, qwertzyxc, Da_Tronic, shenhyrosame, davefin, tindrith, VeryViscid, sincityforge2018, BlaugranaGames, roaringwaves, focused_khorana73, _zylo and everyone who reported a bug or asked for a feature.
+Thanks to kopuliak, bromidious, prokn4h, Mouchoir, xh43k, sundered1985, Chuujitsuna, st3nlee, zazomazzo, cursebandit, CorvidofShadows13, user_eq5vm5qd1sa8e2e7, hella_v, analavenger, jugg__, 0xTrk, fusionley, davef1n, trias6657, iPulse, cotijelucie, CtrlDKhayos, Mystic-W, adamhl8, viceaperez, MatthewSokol, TheCyberKnight, leepeque, airplaner, makubob, okaybumble, user_u14t41nfioo0lomr, ZMasterKing, sirbobbydanger, alexaroth, GoinBallistic, knetoen, user_oin05iu5ioauw23u, Bogdanov89, Amryu, Trejonv, Declan_Does, thetruekritze, Aperolll, b-morgan, sn0rlacks, woke3k, oriax06, treadpool, BeneG_, fantqt, blaauwe, user_euigz728rowxf4f7, high_knuth52, jovial_torvalds97, ratman_codes, irspeshal, snoochiedk, linhkawa, ratman-codes, jp7312, Joly0, Tinter, user_2z94vp7dvu2wcvai, user_2md58226ziq3j0em, cheeq, Mirades96, p1tu, Laddylucks, thirex, axejess, user_g496wu46adiwjuc5, noenken, ayacostv, user_46x8szwptrswqttc, AlteredIgor, Benjy_Boi, DemDragons, user_nd8yffdjkebopqym, vulpeep, messajahswe, user_bvgv4fnauhmhf9i7, puschie286, Belth, yavinn, rissole, codipherus, keerp, yusufdanis, Diamondclaw, mimmordino, soviman1, Yivry, luna, FreakinNerd, nookie909, vladdoubrov, _spada, SanyaBane, Rambomst, ItachiGrave, .phear, Brainc3ll, berserkerlxl, SilentGentlemanSG, BallaRa, kurila11478, Bolthorr, TechnoHunter, Viper2042, Syrberus, Setuaro, 3kinex, icouldonlygetthisname, jakeyjake07, Rekalicious, leenagil-coder, Weythx, lokitako, Rawveggie, hardliquor, CodexFD, rockhumper84, Kozoaku, turkeyfire69, Kirdan, rick1tz, time2w8, ThePNAG, derzwiebelritter, Ekallo, Sogu, achubbert, jackthereaper_, qwertzyxc, Da_Tronic, shenhyrosame, davefin, tindrith, VeryViscid, sincityforge2018, BlaugranaGames, roaringwaves, focused_khorana73, _zylo and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
 
