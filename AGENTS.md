@@ -90,7 +90,8 @@ WFA-38 exception: `UI/RecipeList.lua` replaces the data provider of Blizzard's o
 because only a click on the client's own row selects a recipe in one click without tainting the craft path (#350,
 #1129); every other selection route closes the window or taints Create. It leaves the client's list alone in a linked
 or guild window and with the gamepad interface on (Create was refused as tainted there, #313). Known limitation: the
-swap can block the free first bank tab purchase (#1083), so the README tells the player to /reload and open the bank.
+swap can block the free first bank tab purchase (#1083) and, from the second bank visit, using a bag item by
+right-click (#1201, `tests/sim/sorted_bank_bag_scenario.lua`), so the README tells the player to /reload.
 
 WFA-28 exceptions, each from CMaNGOS classic-db unless noted, because neither QuestieDB nor AtlasLoot holds it; what
 the client shows at a window wins over the bundled value:

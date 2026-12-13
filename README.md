@@ -20,7 +20,7 @@ SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in th
 - Skill-up estimates include gear bonuses; whether the game counts them is unconfirmed.
 - Some Demonsage may show no required skill, as one of its two objects lists none.
 - With the gamepad interface on, the recipe list keeps the game's own order.
-- Sorting the recipe list can block buying your free first bank tab. Run `/reload`, then open the bank again.
+- Sorting or filtering recipes, or showing unlearned ones, can block your free first bank tab and, after two bank visits, right-clicking bag items. Run `/reload`, then open the bank again.
 - On non-English clients, herb and ore node tooltips may show no required skill because bundled node names are English.
 - Prices need an auction scan or a price addon; until then, steps show a price unknown.
 - **Include Working Overtime estimate** is off by default. The estimate adds 4% of the base chance per rank. The 20% at rank five was fitted from 408 crafts. Lower ranks are extrapolated.

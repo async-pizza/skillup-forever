@@ -7,12 +7,12 @@ Free, with nothing locked behind it. If it saves you time, you can [sponsor me o
 **Known limitations**
 
 - Recipe colours come from the game, but a recipe you have not seen yet uses bundled thresholds that can be slightly off.
-- Trainer fees, requirements and drop chances come from Classic databases, as the game lists none until you visit.
+- Drop chances, and trainer fees and requirements until you visit, come from Classic databases.
 - Gathering nodes and corpses have no colour in the game, so theirs is an estimate.
 - Skill-up estimates include gear bonuses; whether the game counts them is unconfirmed.
-- Some Demonsage may show no required skill, as one of its two game objects lists none.
+- Some Demonsage may show no required skill, as one of its two objects lists none.
 - With the gamepad interface on, the recipe list keeps the game's own order.
-- Sorting the recipe list can block buying your free first bank tab; /reload, then open the bank again.
+- Sorting or filtering recipes, or showing unlearned ones, can block your free first bank tab and, after two bank visits, bag right-clicks; /reload clears it.
 - On non-English clients, herb and ore node tooltips may show no required skill, as the bundled node names are English.
 - Prices need an auction scan or a price addon; until then, steps show a price unknown.
 - Optional Working Overtime estimate adds 4% of the base chance per rank. Rank five fits 408 logged crafts; lower ranks are extrapolated.
