@@ -4,8 +4,8 @@ if GetLocale() ~= "deDE" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"Die Reagenziensuche bleibt aus verlinkten Berufsfenstern heraus." -- mt
+L["Herb tooltips now show Forever's skill-up colours."] =
+	"Kräuter-Tooltips zeigen jetzt die Fertigkeitsfarben von Forever." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Zeigt Gold neben jedem Rezept. Ausgeschaltet bleiben die Preise im Rezept-Tooltip." -- mt
 L["Show prices on recipe rows"] = "Preise in Rezeptzeilen zeigen" -- mt

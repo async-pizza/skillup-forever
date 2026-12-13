@@ -13,8 +13,7 @@ L["How recipes you have not learned are ordered. Learned recipes keep the select
 	"How recipes you have not learned are ordered. Learned recipes keep the selected recipe order."
 L["Only show gear from my professions"] = "Only show gear from my professions"
 L["Select %s in the recipe list first."] = "Select %s in the recipe list first."
-L["The reagent search stays out of a linked profession window."] =
-	"The reagent search stays out of a linked profession window."
+L["Herb tooltips now show Forever's skill-up colours."] = "Herb tooltips now show Forever's skill-up colours."
 ns.L = L
 L["This route is mostly %s: %d recipes are left out until their costs or sale values are known."] =
 	"This route is mostly %s: %d recipes are left out until their costs or sale values are known."

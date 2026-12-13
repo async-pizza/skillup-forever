@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.22.4] - 2026-12-13
+
+### Fixed
+
+- **Herb tooltips now show Forever's skill-up colours.** Herbs stay yellow 15 skill points longer, including starter herbs and Dreamfoil, thanks to zazomazzo for the report and the fix.
+
 ## [1.22.3] - 2026-12-11
 
 ### Fixed

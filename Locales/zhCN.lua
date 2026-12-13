@@ -4,8 +4,7 @@ if GetLocale() ~= "zhCN" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"材料搜索不再出现在链接的专业技能窗口中。" -- mt
+L["Herb tooltips now show Forever's skill-up colours."] = "草药提示现在显示 Forever 的技能提升颜色。" -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"在每个配方旁显示金钱。关闭后价格仍显示在配方鼠标提示中。" -- mt
 L["Show prices on recipe rows"] = "在配方行显示价格" -- mt
