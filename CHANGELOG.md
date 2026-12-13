@@ -10,6 +10,18 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.23.0] - 2026-12-13
+
+<!-- discord-image: docs/screenshots/window-sorted.png -->
+
+### Added
+
+- **A beta setting sorts recipes without blocking your bags.** Turn on **Sort the game's own rows (beta)** under **Tooltips and sorting**, then `/reload`: SkillUp moves the game's own recipe rows instead of replacing the list, so right-clicking bag items keeps working after the bank opens beside Professions. Sorting pauses while any category with recipes is collapsed. The setting is off by default; with it off, sorting, filtering or showing unlearned recipes can still block bag right-clicks if the bank opens while Professions is open, so close Professions first. The free first bank tab is untested with it on; if that is blocked, `/reload`. Thanks to viceaperez for the report (cjber/skillup-forever#1201).
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
 ## [1.22.4] - 2026-12-13
 
 ### Fixed

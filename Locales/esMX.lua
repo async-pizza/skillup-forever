@@ -4,8 +4,8 @@ if GetLocale() ~= "esMX" then
 	return
 end
 local L = ns.L
-L["Herb tooltips now show Forever's skill-up colours."] =
-	"Los tooltips de hierbas ya muestran los colores de habilidad de Forever." -- mt
+L["A beta setting sorts recipes without blocking your bags."] =
+	"Un ajuste beta ordena las recetas sin bloquear tus bolsas." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Muestra el dinero junto a cada receta. Si lo desactivas, los precios siguen en el tooltip de la receta." -- mt
 L["Show prices on recipe rows"] = "Mostrar precios en las filas de recetas" -- mt
