@@ -578,8 +578,8 @@ L["Show reagent search"] = "Reagenziensuche anzeigen"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"Klicke im Berufsfenster auf Suchen, um fehlende Reagenzien zu finden. Ohne Auctionator trägt jeder Klick das nächste Reagenz in das Suchfeld des Auktionshauses ein."
 L["Keep Auctionator shopping lists"] = "Auctionator-Einkaufslisten behalten"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"Speichert Listen für verfolgte Routen mit Reagenzienkauf und für Rezept-Suchen. Deaktiviere dies, um keine Listen mehr zu speichern und die Suche weiter zu nutzen."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"Speichert Listen für verfolgte Routen mit Reagenzienkauf und für Rezept-Suchen. Deaktiviere dies, um keine Listen mehr zu speichern und die Suche weiter zu nutzen. Kann deine Auctionator-Version Listen für SkillUp nicht löschen, bleiben die gespeicherten Listen bestehen: Lösche sie im Reiter „Einkaufen“ von Auctionator."
 
 L["Price route"] = "Routenpreise abrufen" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =

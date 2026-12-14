@@ -470,7 +470,7 @@ L["Nothing is tracked for %s."] = "Nada está sendo acompanhado para %s." -- mt
 L["+%d more to train"] = "+%d mais para aprender" -- mt
 L["Also train"] = "Também aprender" -- mt
 L["Auctionator list: %s. Open the auction house, Shopping tab, pick it and Search; buy each row with a click."] =
-	"Lista do Auctionator: %s. Abra a casa de leilões, a aba Compras, escolha a lista e Buscar; compre cada linha com um clique."
+	"Lista do Auctionator: %s. Abra a casa de leilões, a aba Comprar, escolha a lista e Buscar; compre cada linha com um clique."
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs nothing."] =
 	"Ativado (padrão): um reagente que você poderia coletar, pescar ou saquear de criaturas é comprado de um vendedor ou da casa de leilões. Desativado: obtê-lo você mesmo não custa nada."
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs what it would sell for."] =
@@ -578,8 +578,8 @@ L["Show reagent search"] = "Mostrar a busca de reagentes"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"Clique em Buscar na janela de profissões para encontrar os reagentes que faltam. Sem Auctionator, cada clique coloca o próximo reagente no campo de busca da casa de leilões."
 L["Keep Auctionator shopping lists"] = "Manter listas de compras do Auctionator"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"Salva listas para rotas acompanhadas com a opção Comprar reagentes e para buscas de receitas. Desative para parar de salvar listas e continuar usando a busca."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"Salva listas para rotas acompanhadas com a opção Comprar reagentes e para buscas de receitas. Desative para parar de salvar listas e continuar usando a busca. Se a sua versão do Auctionator não conseguir excluir listas para o SkillUp, as listas salvas permanecem: exclua-as na aba Comprar do Auctionator."
 
 L["Price route"] = "Consultar preços da rota" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =

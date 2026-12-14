@@ -47,6 +47,7 @@ Credit for the reports and requests behind the addon.
 
 | Who | What | Notes |
 |---|---|---|
+| [hgiacoman](https://github.com/hgiacoman) | Updating from an older version keeps one Auctionator list per route (code) | GitHub; #1211, PR #1212 |
 | [adamhl8](https://github.com/adamhl8) | Replanning keeps the route target and raw materials already bought | GitHub; #1157 |
 | [viceaperez](https://github.com/viceaperez) | Optional beta setting to sort the game's own recipe rows so bag right-clicks keep working | GitHub; #1201 |
 | [zazomazzo](https://github.com/zazomazzo) | Herb tooltips use Forever's later yellow-to-green point | GitHub; #1196 |

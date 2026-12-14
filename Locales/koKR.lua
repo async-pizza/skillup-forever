@@ -589,8 +589,8 @@ L["Show reagent search"] = "재료 검색 표시"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"전문 기술 창에서 검색을 눌러 부족한 재료를 찾습니다. Auctionator가 없으면 누를 때마다 경매장 검색창에 다음 재료가 입력됩니다."
 L["Keep Auctionator shopping lists"] = "Auctionator 쇼핑 목록 유지"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"재료 구매로 설정된 추적 경로와 재료 검색의 목록을 저장합니다. 끄면 목록 저장이 중단되며 검색은 계속 사용할 수 있습니다."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"재료 구매로 설정된 추적 경로와 재료 검색의 목록을 저장합니다. 끄면 목록 저장이 중단되며 검색은 계속 사용할 수 있습니다. 사용 중인 Auctionator 버전이 SkillUp의 목록을 삭제할 수 없으면 저장된 목록은 그대로 남습니다: Auctionator의 구매 탭에서 직접 삭제하세요."
 
 L["Price route"] = "경로 가격 확인" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =

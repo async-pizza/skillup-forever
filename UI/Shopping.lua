@@ -171,16 +171,19 @@ local function MissingFromAuction(items)
 	return missing
 end
 
--- The searches a list holds for what the route still needs, in the route's order.
----@param missing SkillUpShoppingItem[]
----@return string[]
-local function AuctionSearches(missing)
+-- The searches a list holds for these items, in order, or nil when an item's name is not available.
+---@param items SkillUpShoppingItem[]
+---@return string[]?
+local function AuctionSearches(items)
 	local api = Auctionator.API.v1
 	local searches = {}
-	for index, item in ipairs(missing) do
+	for index, item in ipairs(items) do
+		local name = C_Item.GetItemNameByID(item.itemID)
+		if not name then
+			return nil
+		end
 		searches[index] = api.ConvertToSearchString(CALLER, {
-			-- WithNames fires only after every item record is cached.
-			searchString = assert(C_Item.GetItemNameByID(item.itemID)),
+			searchString = name,
 			isExact = true,
 			quantity = item.count,
 		})
@@ -266,8 +269,9 @@ local function AuctionSignature(missing)
 	return table.concat(parts, ",")
 end
 
--- A record is written only after SkillUp creates a list. Older demand signatures could be
--- saved for somebody else's list and cannot establish ownership.
+-- A record is written only after SkillUp creates a list. Older demand signatures alone cannot
+-- establish ownership, as they could be saved for somebody else's list; a list that still holds
+-- exactly what that demand produces can.
 ---@param name string
 ---@return SkillUpOwnedAuctionList?
 local function OwnedAuctionList(name)
@@ -285,6 +289,64 @@ local function IsOwnedList(record, held)
 	return held ~= nil and SameSearches(held, record.searches)
 end
 
+-- Before #1067 a record was only the demand string SkillUp last wrote to that name, "itemIDxcount,...".
+---@param name string
+---@return string?
+local function LegacyRecord(name)
+	local saved = ns.db.auctionListSignatures
+	local record = type(saved) == "table" and saved[name]
+	return type(record) == "string" and record or nil
+end
+
+-- Parses an older demand string only when it is an exact demand whose items still exist.
+---@param name string
+---@return SkillUpShoppingItem[]?
+local function LegacyDemand(name)
+	local record = LegacyRecord(name)
+	if not record then
+		return nil
+	end
+	---@type SkillUpShoppingItem[]
+	local items = {}
+	for itemID, count in record:gmatch("(%d+)x(%d+)") do
+		items[#items + 1] = {
+			itemID = tonumber(itemID) --[[@as integer]],
+			count = tonumber(count) --[[@as integer]],
+		}
+	end
+	if AuctionSignature(items) ~= record then
+		return nil
+	end
+	for _, item in ipairs(items) do
+		if not C_Item.DoesItemExistByID(item.itemID) then
+			return nil
+		end
+	end
+	return items
+end
+
+-- A list under the route's own name that still holds exactly what an older SkillUp wrote there is SkillUp's own,
+-- so an update keeps writing it instead of leaving it behind and starting a "(2)" copy. A list the player
+-- changed holds something else and stays theirs. When an item name is not available, ownership is unknown.
+---@param base string
+---@param held string[]?
+---@return boolean owned
+---@return boolean known
+local function IsLegacyOwnedList(base, held)
+	if not held then
+		return false, true
+	end
+	local legacy = LegacyDemand(base)
+	if not legacy then
+		return false, true
+	end
+	local searches = AuctionSearches(legacy)
+	if not searches then
+		return false, false
+	end
+	return SameSearches(held, searches), true
+end
+
 ---@param base string
 ---@param searches string[]
 ---@param signature? string
@@ -299,11 +361,20 @@ function ns.WriteOwnedAuctionList(base, searches, signature)
 	if not known then
 		return
 	end
-	local owned = record and IsOwnedList(record, held)
+	local owned
+	if record then
+		owned = IsOwnedList(record, held)
+	else
+		owned, known = IsLegacyOwnedList(base, held)
+		if not known then
+			return
+		end
+	end
 	if #searches == 0 and not owned then
 		return
 	end
-	if not held and record and record.signature == signature and signature ~= nil then
+	local lastSignature = record and record.signature or LegacyRecord(base)
+	if not held and signature ~= nil and lastSignature == signature then
 		-- A list the player deleted stays deleted until the route's need changes (#714).
 		return
 	end
@@ -400,12 +471,20 @@ function ns.SyncAuctionShoppingLists()
 			if auctionLists[name] ~= signature then
 				local pending = auctionLists
 				pending[name] = signature
-				if #missing == 0 then
+				-- An older SkillUp's list is recognised by the names of what it held, so those load too.
+				local named = { unpack(missing) }
+				for _, item in ipairs(LegacyDemand(name) or {}) do
+					named[#named + 1] = item
+				end
+				if #named == 0 then
 					ns.WriteOwnedAuctionList(name, {}, signature)
 				else
-					WithNames(missing, function()
+					WithNames(named, function()
 						if pending == auctionLists and pending[name] == signature then
-							ns.WriteOwnedAuctionList(name, AuctionSearches(missing), signature)
+							local searches = AuctionSearches(missing)
+							if searches then
+								ns.WriteOwnedAuctionList(name, searches, signature)
+							end
 						end
 					end)
 				end

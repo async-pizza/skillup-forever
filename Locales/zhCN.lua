@@ -465,7 +465,7 @@ L["Nothing is tracked for %s."] = "没有正在追踪的 %s。" -- mt
 L["+%d more to train"] = "还有 %d 项要学习" -- mt
 L["Also train"] = "还要学习" -- mt
 L["Auctionator list: %s. Open the auction house, Shopping tab, pick it and Search; buy each row with a click."] =
-	"Auctionator 列表：%s。打开拍卖行，进入“购买”标签，选择该列表并搜索；每次点击购买一行。"
+	"Auctionator 列表：%s。打开拍卖行，进入“购物”标签，选择该列表并搜索；每次点击购买一行。"
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs nothing."] =
 	"开启（默认）：你可以采集、钓鱼或从生物身上剥取的试剂会从商人或拍卖行购买。关闭：自己获取不花费任何东西。"
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs what it would sell for."] =
@@ -573,8 +573,8 @@ L["Show reagent search"] = "显示材料搜索"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"点击专业窗口中的搜索来查找缺少的材料。如果未安装 Auctionator，每次点击会在拍卖行搜索框中填入下一种材料。"
 L["Keep Auctionator shopping lists"] = "保留 Auctionator 购物清单"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"为设为购买材料的追踪路线和配方搜索保存购物清单。关闭后不再保存购物清单，仍可使用搜索。"
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"为设为购买材料的追踪路线和配方搜索保存购物清单。关闭后不再保存购物清单，仍可使用搜索。如果 Auctionator 版本无法为 SkillUp 删除清单，已保存的购物清单仍会保留：请在 Auctionator 的“购物”标签中删除它们。"
 
 L["Price route"] = "查询路线价格" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =

@@ -574,8 +574,8 @@ L["Show reagent search"] = "顯示材料搜尋"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"點擊專業視窗中的搜尋來尋找缺少的材料。若未安裝 Auctionator，每次點擊會在拍賣場搜尋欄中填入下一種材料。"
 L["Keep Auctionator shopping lists"] = "保留 Auctionator 購物清單"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"為設為購買材料的追蹤路線與配方搜尋儲存購物清單。關閉後不再儲存購物清單，仍可使用搜尋。"
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"為設為購買材料的追蹤路線與配方搜尋儲存購物清單。關閉後不再儲存購物清單，仍可使用搜尋。如果 Auctionator 版本無法為 SkillUp 刪除清單，已儲存的購物清單仍會保留：請在 Auctionator 的「購買」分頁中刪除它們。"
 
 L["Price route"] = "查詢路線價格" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =

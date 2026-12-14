@@ -405,6 +405,151 @@ equal(collision.shoppingLists[ownedName], nil, "opting out removes the list Skil
 equal(collision.shoppingLists[collisionName], playerSearches, "opting out preserves the player's route-named list")
 equal(collision.shoppingLists[craftingName], playerSearches, "opting out preserves the player's crafting-named list")
 
+-- An update from before #1067: the old record is only the demand SkillUp last wrote. A list that still holds exactly
+-- those searches is SkillUp's own, so it is brought up to date in place rather than left behind next to a "(2)".
+local legacy = AuctionClient()
+local legacyName = legacy.ns.AuctionListName("First Aid")
+legacy.ns.db.auctionListSignatures = { [legacyName] = SILK .. "x5" }
+legacy.shoppingLists[legacyName] = { "Linen Clothx5" }
+legacy.EnterWorld()
+legacy.Advance(0)
+equal(legacy.shoppingLists[legacyName .. " (2)"], nil, "an older SkillUp's own list gets no second copy")
+equal(legacy.ns.KeptAuctionList(FIRST_AID, "First Aid"), legacyName, "the route keeps its list under its own name")
+equal(
+	legacy.shoppingLists[legacyName][1],
+	"Linen Clothx" .. legacy.ns.TrackedNeeds()[1].items[1].need,
+	"and that list now holds what the route still needs"
+)
+equal(type(legacy.ns.db.auctionListSignatures[legacyName]), "table", "the old record is replaced by an owned one")
+
+-- The same old record with a list the player has since changed: the list is theirs and stays as it is.
+local edited = AuctionClient()
+local editedName = edited.ns.AuctionListName("First Aid")
+edited.ns.db.auctionListSignatures = { [editedName] = SILK .. "x5" }
+edited.shoppingLists[editedName] = { "Linen Clothx5", "Personal supplies" }
+edited.EnterWorld()
+edited.Advance(0)
+equal(#edited.shoppingLists[editedName], 2, "a list changed since the old record is left alone")
+equal(edited.ns.KeptAuctionList(FIRST_AID, "First Aid"), editedName .. " (2)", "and the route writes its own")
+
+-- A legacy demand holding an item the route no longer needs waits for its name, then updates the list in place.
+local OLD_ITEM = 99
+local lateLegacy = AuctionClient()
+local lateLegacyName = lateLegacy.ns.AuctionListName("First Aid")
+lateLegacy.ns.db.auctionListSignatures = { [lateLegacyName] = OLD_ITEM .. "x5" }
+lateLegacy.shoppingLists[lateLegacyName] = { "Wool Clothx5" }
+lateLegacy.EnterWorld()
+lateLegacy.Advance(0)
+equal(lateLegacy.listWrites, 0, "the sync waits for a legacy item's name before touching the list")
+equal(lateLegacy.shoppingLists[lateLegacyName .. " (2)"], nil, "no second list is written while waiting")
+lateLegacy.items[OLD_ITEM] = { name = "Wool Cloth" }
+lateLegacy.LoadItemData(OLD_ITEM)
+equal(lateLegacy.shoppingLists[lateLegacyName .. " (2)"], nil, "a late legacy name still updates in place")
+equal(
+	lateLegacy.shoppingLists[lateLegacyName][1],
+	"Linen Clothx" .. lateLegacy.ns.TrackedNeeds()[1].items[1].need,
+	"with the route's current need"
+)
+equal(type(lateLegacy.ns.db.auctionListSignatures[lateLegacyName]), "table", "and upgrades the legacy record")
+
+-- When the route now needs nothing, an untouched legacy list is emptied in place and a player-edited one stays.
+local emptyLegacy = AuctionClient()
+local emptyLegacyName = emptyLegacy.ns.AuctionListName("First Aid")
+emptyLegacy.bags[SILK] = emptyLegacy.ns.TrackedNeeds()[1].items[1].need
+emptyLegacy.ns.db.auctionListSignatures = { [emptyLegacyName] = OLD_ITEM .. "x5" }
+emptyLegacy.shoppingLists[emptyLegacyName] = { "Wool Clothx5" }
+emptyLegacy.EnterWorld()
+emptyLegacy.Advance(0)
+equal(emptyLegacy.listWrites, 0, "emptying a legacy list also waits for its item name")
+emptyLegacy.items[OLD_ITEM] = { name = "Wool Cloth" }
+emptyLegacy.LoadItemData(OLD_ITEM)
+equal(emptyLegacy.listWrites, 1, "the untouched legacy list is emptied once")
+equal(#emptyLegacy.shoppingLists[emptyLegacyName], 0, "leaving no searches in place")
+equal(emptyLegacy.shoppingLists[emptyLegacyName .. " (2)"], nil, "and creating no second list")
+equal(type(emptyLegacy.ns.db.auctionListSignatures[emptyLegacyName]), "table", "with an owned record saved")
+
+local emptyEdited = AuctionClient()
+local emptyEditedName = emptyEdited.ns.AuctionListName("First Aid")
+emptyEdited.bags[SILK] = emptyEdited.ns.TrackedNeeds()[1].items[1].need
+emptyEdited.items[OLD_ITEM] = { name = "Wool Cloth" }
+emptyEdited.ns.db.auctionListSignatures = { [emptyEditedName] = OLD_ITEM .. "x5" }
+local keptEdited = { "Wool Clothx5", "Personal supplies" }
+emptyEdited.shoppingLists[emptyEditedName] = keptEdited
+emptyEdited.EnterWorld()
+emptyEdited.Advance(0)
+equal(emptyEdited.listWrites, 0, "a player-edited legacy list is not touched when the route needs nothing")
+equal(emptyEdited.shoppingLists[emptyEditedName], keptEdited, "leaving the player's searches as they are")
+equal(emptyEdited.shoppingLists[emptyEditedName .. " (2)"], nil, "and making no copy")
+
+-- An empty legacy string owns an empty list; a malformed record is rejected and leaves the list alone.
+local blankLegacy = AuctionClient()
+local blankName = blankLegacy.ns.AuctionListName("First Aid")
+blankLegacy.ns.db.auctionListSignatures = { [blankName] = "" }
+blankLegacy.shoppingLists[blankName] = {}
+blankLegacy.EnterWorld()
+blankLegacy.Advance(0)
+equal(blankLegacy.shoppingLists[blankName .. " (2)"], nil, "an empty legacy demand owns an empty list")
+equal(
+	blankLegacy.shoppingLists[blankName][1],
+	"Linen Clothx" .. blankLegacy.ns.TrackedNeeds()[1].items[1].need,
+	"and fills it in place once the route needs reagents"
+)
+
+local malformed = AuctionClient()
+local malformedName = malformed.ns.AuctionListName("First Aid")
+malformed.ns.db.auctionListSignatures = { [malformedName] = SILK .. "x5,extra" }
+local malformedList = { "Linen Clothx5" }
+malformed.shoppingLists[malformedName] = malformedList
+malformed.EnterWorld()
+malformed.Advance(0)
+equal(malformed.shoppingLists[malformedName], malformedList, "a malformed legacy record does not claim the list")
+equal(malformed.ns.KeptAuctionList(FIRST_AID, "First Aid"), malformedName .. " (2)", "and writes a separate copy")
+
+-- #714: a legacy list the player deleted stays deleted while the route's need matches the old record.
+local deletedLegacy = AuctionClient()
+local deletedLegacyName = deletedLegacy.ns.AuctionListName("First Aid")
+local legacyNeed = deletedLegacy.ns.TrackedNeeds()[1].items[1].need
+deletedLegacy.ns.db.auctionListSignatures = { [deletedLegacyName] = SILK .. "x" .. legacyNeed }
+deletedLegacy.EnterWorld()
+deletedLegacy.Advance(0)
+equal(deletedLegacy.listWrites, 0, "a deleted legacy list is not recreated while the need is unchanged")
+equal(deletedLegacy.shoppingLists[deletedLegacyName], nil, "so it stays deleted")
+equal(deletedLegacy.ns.db.auctionListSignatures[deletedLegacyName], SILK .. "x" .. legacyNeed, "keeping the old record")
+deletedLegacy.bags[SILK] = 1
+deletedLegacy.Fire("BAG_UPDATE_DELAYED")
+deletedLegacy.Advance(0)
+equal(deletedLegacy.listWrites, 1, "and is created once the route's need changes")
+equal(deletedLegacy.shoppingLists[deletedLegacyName][1], "Linen Clothx" .. (legacyNeed - 1), "with the updated need")
+
+-- A legacy demand naming an item that no longer exists raises no error and leaves the list at that name alone.
+local REMOVED_ITEM = 999999
+local nonexistent = AuctionClient()
+local nonexistentName = nonexistent.ns.AuctionListName("First Aid")
+nonexistent.missingItems[REMOVED_ITEM] = true
+nonexistent.ns.db.auctionListSignatures = { [nonexistentName] = REMOVED_ITEM .. "x5" }
+local oldList = { "Removed Reagentx5" }
+nonexistent.shoppingLists[nonexistentName] = oldList
+nonexistent.EnterWorld()
+nonexistent.Advance(0)
+equal(#nonexistent.errors, 0, "a nonexistent legacy item raises no error")
+equal(nonexistent.shoppingLists[nonexistentName], oldList, "and leaves the existing list alone")
+equal(nonexistent.ns.KeptAuctionList(FIRST_AID, "First Aid"), nonexistentName .. " (2)", "writing the route's own list")
+
+-- If a legacy item's name never loads (the container fires on a failed load too), ownership stays unknown:
+-- write nothing, create no "(2)" and keep the old record for a later sync.
+local failedLegacy = AuctionClient()
+local failedLegacyName = failedLegacy.ns.AuctionListName("First Aid")
+failedLegacy.ns.db.auctionListSignatures = { [failedLegacyName] = OLD_ITEM .. "x5" }
+local pendingList = { "Wool Clothx5" }
+failedLegacy.shoppingLists[failedLegacyName] = pendingList
+failedLegacy.EnterWorld()
+failedLegacy.Advance(0)
+failedLegacy.LoadItemData(OLD_ITEM)
+equal(failedLegacy.listWrites, 0, "a failed legacy item load writes no list")
+equal(failedLegacy.shoppingLists[failedLegacyName], pendingList, "leaving the existing list untouched")
+equal(failedLegacy.shoppingLists[failedLegacyName .. " (2)"], nil, "and creating no (2) copy")
+equal(failedLegacy.ns.db.auctionListSignatures[failedLegacyName], OLD_ITEM .. "x5", "keeping the old record")
+
 -- A host that lays out on invalidation can already see the first tracked route's list.
 local newlyTracked = AuctionClient({ routeTargets = { [FIRST_AID] = 80 } })
 newlyTracked.EnterWorld()

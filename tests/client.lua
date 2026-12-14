@@ -273,6 +273,8 @@ function Client.load(options)
 		traitConfigs = {}, -- [treeID] = configID: the Legacy talent tree's saved config
 		traitNodes = {}, -- [configID] = { [nodeID] = { activeRank, currentRank, maxRanks } }
 		items = {}, -- [itemID] = { name, sell }; a missing field is item data the client has not loaded
+		missingItems = {}, -- [itemID] = true: the item does not exist in the client's data
+		itemLoads = {}, -- [itemID] = the callbacks waiting for that item's data
 		bags = {}, -- [itemID] = count
 		bank = {}, -- [itemID] = count in the bank, counted only when the read includes it
 		unreadable = {}, -- [itemID] = true: the client hands over no count for it
@@ -1400,6 +1402,9 @@ function Client.load(options)
 	--[[ Items, bags and the merchant ]]
 
 	G.C_Item = {
+		DoesItemExistByID = function(id)
+			return type(id) == "number" and id > 0 and c.missingItems[id] ~= true
+		end,
 		GetItemInfo = function(id)
 			local item = c.items[id] or {}
 			return item.name, nil, nil, item.level, nil, nil, nil, nil, nil, nil, item.sell
@@ -1497,10 +1502,10 @@ function Client.load(options)
 
 	local scanned = {}
 	-- Item:CreateFromItemID and ContinuableContainer are what Auctionator's name lookups need; the
-	-- container calls back at once, as it does when every name is already known.
+	-- container calls back at once when every name is cached, or waits for c.LoadItemData on uncached items.
 	G.Item = {
-		CreateFromItemID = function(itemID)
-			return itemID
+		CreateFromItemID = function(_, itemID)
+			return { itemID = itemID }
 		end,
 	}
 	G.ContinuableContainer = {
@@ -1511,11 +1516,37 @@ function Client.load(options)
 					items[#items + 1] = item
 				end,
 				ContinueOnLoad = function(_, callback)
-					callback()
+					local remaining = 0
+					local function Done()
+						remaining = remaining - 1
+						if remaining == 0 then
+							callback()
+						end
+					end
+					for _, item in ipairs(items) do
+						local id = item.itemID
+						assert(G.C_Item.DoesItemExistByID(id), "invalid itemID")
+						if not (c.items[id] and c.items[id].name) then
+							remaining = remaining + 1
+							c.itemLoads[id] = c.itemLoads[id] or {}
+							table.insert(c.itemLoads[id], Done)
+						end
+					end
+					if remaining == 0 then
+						callback()
+					end
 				end,
 			}
 		end,
 	}
+	-- The client finished loading an item's data (with or without a name) and runs the callbacks waiting on it.
+	function c.LoadItemData(id)
+		local callbacks = c.itemLoads[id] or {}
+		c.itemLoads[id] = nil
+		for _, callback in ipairs(callbacks) do
+			callback()
+		end
+	end
 	if options.auctionator ~= false then
 		G.AUCTIONATOR_L_TEMPORARY_LOWER_CASE = "temporary"
 		G.AuctionatorFullScanFrame = { inProgress = false }

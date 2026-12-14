@@ -4,6 +4,7 @@ local _, ns = ...
 
 ns.Credits = {
 	players = {
+		{ name = "hgiacoman", what = "Updating from an older version keeps one Auctionator list per route (code)" },
 		{ name = "adamhl8", what = "Replanning keeps the route target and raw materials already bought" },
 		{
 			name = "viceaperez",
