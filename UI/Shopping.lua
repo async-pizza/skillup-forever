@@ -102,12 +102,21 @@ local function WithNames(items, callback)
 end
 ns.WithItemNames = WithNames
 
--- Auctionator replaces same-named lists account-wide, so each character owns its own namespace.
+-- Auctionator replaces same-named lists account-wide, so each character owns its own namespace. Saved records and
+-- ownership keep this old key, so a visible-name change needs no migration.
+---@param profession string
+---@return string?
+local function AuctionListKey(profession)
+	local character = ns.CharacterKey()
+	return character and ("SkillUp: " .. character .. ": " .. profession) or nil
+end
+
+-- What Auctionator shows, with the profession first because its list column cuts the rest of the name off (#1213).
 ---@param profession string
 ---@return string?
 function ns.AuctionListName(profession)
 	local character = ns.CharacterKey()
-	return character and ("SkillUp: " .. character .. ": " .. profession) or nil
+	return character and ("SkillUp: " .. profession .. " (" .. character .. ")") or nil
 end
 
 -- What the Shopping list says under Auction house, and the auction bar's Search tooltip says in one line (#554).
@@ -347,16 +356,72 @@ local function IsLegacyOwnedList(base, held)
 	return SameSearches(held, searches), true
 end
 
----@param base string
+-- The visible name or one of its "(2)" copies, which a later sync keeps instead of renaming again.
+---@param name string
+---@param preferred string
+---@return boolean
+local function IsNewListName(name, preferred)
+	if name == preferred then
+		return true
+	end
+	local prefix = preferred .. " ("
+	if name:sub(1, #prefix) ~= prefix or name:sub(-1) ~= ")" then
+		return false
+	end
+	return name:sub(#prefix + 1, -2):match("^%d+$") ~= nil
+end
+
+-- The first visible name no list holds; nil when a read leaves a candidate unknown.
+---@param preferred string
+---@return string?
+local function FirstFreeListName(preferred)
+	local name, suffix = preferred, 2
+	local held, known = ReadAuctionList(name)
+	while known and held do
+		name = preferred .. " (" .. suffix .. ")"
+		suffix = suffix + 1
+		held, known = ReadAuctionList(name)
+	end
+	return known and name or nil
+end
+
+-- Auctionator 359 has no public rename: its own edit button renames through the list manager, then sorts. Whether it
+-- worked is decided by reading the target, not by the call; nil when that read leaves it unknown.
+---@param old string
+---@param new string
+---@param held string[]
+---@return string?
+local function RenameOwnedAuctionList(old, new, held)
+	pcall(function()
+		local lists = Auctionator.Shopping and Auctionator.Shopping.ListManager
+		local list = lists and lists:GetByName(old)
+		if lists and list then
+			list:Rename(new)
+			lists:Sort()
+		end
+	end)
+	local moved, known = ReadAuctionList(new)
+	if not known then
+		return nil
+	end
+	return moved and SameSearches(moved, held) and new or old
+end
+
+---@param profession string
 ---@param searches string[]
 ---@param signature? string
-function ns.WriteOwnedAuctionList(base, searches, signature)
+function ns.WriteOwnedAuctionList(profession, searches, signature)
 	local api = Auctionator.API.v1
 	if not api.GetShoppingListItems then
 		return
 	end
-	local record = OwnedAuctionList(base)
-	local name = record and record.name or base
+	local key = AuctionListKey(profession)
+	local preferred = ns.AuctionListName(profession)
+	if not (key and preferred) then
+		return
+	end
+	local record = OwnedAuctionList(key)
+	local name = record and record.name or key
 	local held, known = ReadAuctionList(name)
 	if not known then
 		return
@@ -365,7 +430,7 @@ function ns.WriteOwnedAuctionList(base, searches, signature)
 	if record then
 		owned = IsOwnedList(record, held)
 	else
-		owned, known = IsLegacyOwnedList(base, held)
+		owned, known = IsLegacyOwnedList(key, held)
 		if not known then
 			return
 		end
@@ -373,21 +438,28 @@ function ns.WriteOwnedAuctionList(base, searches, signature)
 	if #searches == 0 and not owned then
 		return
 	end
-	local lastSignature = record and record.signature or LegacyRecord(base)
+	local lastSignature = record and record.signature or LegacyRecord(key)
 	if not held and signature ~= nil and lastSignature == signature then
 		-- A list the player deleted stays deleted until the route's need changes (#714).
 		return
 	end
-	if held and not owned then
-		local suffix = 2
-		repeat
-			name = base .. " (" .. suffix .. ")"
-			held, known = ReadAuctionList(name)
-			suffix = suffix + 1
-		until not held
-		if not known then
+	if not owned then
+		local free = FirstFreeListName(preferred)
+		if not free then
 			return
 		end
+		name, held = free, nil
+	elseif not IsNewListName(name, preferred) then
+		local target = FirstFreeListName(preferred)
+		if not target then
+			return
+		end
+		---@cast held string[]
+		local kept = RenameOwnedAuctionList(name, target, held)
+		if not kept then
+			return
+		end
+		name = kept
 	end
 	if not held or not SameSearches(held, searches) then
 		api.CreateShoppingList(CALLER, name, searches)
@@ -395,11 +467,11 @@ function ns.WriteOwnedAuctionList(base, searches, signature)
 	if type(ns.db.auctionListSignatures) ~= "table" then
 		ns.db.auctionListSignatures = {}
 	end
-	ns.db.auctionListSignatures[base] = { name = name, searches = searches, signature = signature }
+	ns.db.auctionListSignatures[key] = { name = name, searches = searches, signature = signature }
 end
 
 local function RemoveAuctionLists()
-	local prefix = ns.AuctionListName("")
+	local prefix = AuctionListKey("")
 	local api = Auctionator and Auctionator.API and Auctionator.API.v1
 	local saved = ns.db.auctionListSignatures
 	if not (prefix and type(saved) == "table" and api and api.GetShoppingListItems and api.DeleteShoppingList) then
@@ -432,7 +504,7 @@ function ns.OwnedAuctionListName(profession)
 	then
 		return nil
 	end
-	local base = ns.AuctionListName(profession)
+	local base = AuctionListKey(profession)
 	local record = base and OwnedAuctionList(base)
 	if record and IsOwnedList(record, (ReadAuctionList(record.name))) then
 		return record.name
@@ -463,27 +535,28 @@ function ns.SyncAuctionShoppingLists()
 	end
 	local active = {}
 	for _, entry in ipairs(tracked) do
-		local name = ns.AuctionListName(entry.plan.profession.name)
-		if name then
-			active[name] = true
+		local profession = entry.plan.profession.name
+		local key = AuctionListKey(profession)
+		if key then
+			active[key] = true
 			local missing = MissingFromAuction(entry.items)
 			local signature = AuctionSignature(missing)
-			if auctionLists[name] ~= signature then
+			if auctionLists[key] ~= signature then
 				local pending = auctionLists
-				pending[name] = signature
+				pending[key] = signature
 				-- An older SkillUp's list is recognised by the names of what it held, so those load too.
 				local named = { unpack(missing) }
-				for _, item in ipairs(LegacyDemand(name) or {}) do
+				for _, item in ipairs(LegacyDemand(key) or {}) do
 					named[#named + 1] = item
 				end
 				if #named == 0 then
-					ns.WriteOwnedAuctionList(name, {}, signature)
+					ns.WriteOwnedAuctionList(profession, {}, signature)
 				else
 					WithNames(named, function()
-						if pending == auctionLists and pending[name] == signature then
+						if pending == auctionLists and pending[key] == signature then
 							local searches = AuctionSearches(missing)
 							if searches then
-								ns.WriteOwnedAuctionList(name, searches, signature)
+								ns.WriteOwnedAuctionList(profession, searches, signature)
 							end
 						end
 					end)
@@ -491,9 +564,9 @@ function ns.SyncAuctionShoppingLists()
 			end
 		end
 	end
-	for name in pairs(auctionLists) do
-		if not active[name] then
-			auctionLists[name] = nil
+	for key in pairs(auctionLists) do
+		if not active[key] then
+			auctionLists[key] = nil
 		end
 	end
 end

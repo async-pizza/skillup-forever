@@ -123,16 +123,16 @@ end
 
 ---@param api SkillUpAuctionatorAPI
 ---@param short SkillUpShoppingItem[]
----@param listName string?
+---@param profession string?
 ---@param routePrices boolean?
 ---@return boolean
-local function SubmitSearch(api, short, listName, routePrices)
+local function SubmitSearch(api, short, profession, routePrices)
 	local searches, names, advanced, exact = {}, {}, {}, {}
 	for index, item in ipairs(short) do
 		local name = assert(C_Item.GetItemNameByID(item.itemID))
 		local request = { searchString = name, isExact = true, quantity = item.count }
 		names[index], advanced[index] = name, request
-		if listName or api.MultiSearchAdvanced then
+		if profession or api.MultiSearchAdvanced then
 			searches[index] = api.ConvertToSearchString(CALLER, request)
 		end
 		if not api.MultiSearchAdvanced then
@@ -141,8 +141,8 @@ local function SubmitSearch(api, short, listName, routePrices)
 		end
 	end
 	return ns.SearchAuctionator(api.MultiSearchAdvanced and searches or exact, function(caller)
-		if listName then
-			ns.WriteOwnedAuctionList(listName, searches)
+		if profession then
+			ns.WriteOwnedAuctionList(profession, searches)
 		end
 		if api.MultiSearchAdvanced then
 			api.MultiSearchAdvanced(caller, advanced)
@@ -181,8 +181,8 @@ function ns.SearchReagents(recipeID, count)
 			return
 		end
 		local ok, submitted = ns.core.SafeCall("auction house reagent search", function()
-			local listName = ns.db.auctionShoppingLists ~= false and ns.AuctionListName("crafting") or nil
-			return SubmitSearch(api, short, listName)
+			local profession = ns.db.auctionShoppingLists ~= false and "crafting" or nil
+			return SubmitSearch(api, short, profession)
 		end)
 		if ok and submitted then
 			how = "auctionator"

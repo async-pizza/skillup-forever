@@ -1622,6 +1622,30 @@ function Client.load(options)
 				end,
 			},
 		}
+		-- Auctionator's shopping window renames a list through its list manager; older versions may lack it.
+		if options.auctionatorListManager ~= false then
+			G.Auctionator.Shopping = {
+				ListManager = {
+					GetByName = function(_, name)
+						local searches = c.shoppingLists[name]
+						if not searches then
+							return nil
+						end
+						return {
+							Rename = function(_, newName)
+								if options.auctionatorRenameFails then
+									error("Auctionator could not rename " .. name)
+								end
+								assert(c.shoppingLists[newName] == nil, "Auctionator list name is in use: " .. newName)
+								c.shoppingLists[newName] = searches
+								c.shoppingLists[name] = nil
+							end,
+						}
+					end,
+					Sort = function() end,
+				},
+			}
+		end
 	end
 	c.ahdb, c.naowh, c.foreverLedger = options.ahdb, options.naowh, options.foreverLedger
 	c.ahdbListeners = {}

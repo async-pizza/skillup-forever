@@ -490,15 +490,15 @@ equal(untrackedText:find(scoped.ns.L["No tracked profession"], 1, true) ~= nil, 
 -- The Shopping list's Auction house section says how the Auctionator list works (#554): its name, where it
 -- lives, and that each row is a click. With Buy reagents off it says turning it on writes the list, and
 -- without Auctionator it says the bar searches the game's own box.
-local offNote = c.ns.AuctionListNote({ "SkillUp: Tester-Realm: Tailoring" })
+local offNote = c.ns.AuctionListNote({ "SkillUp: Tailoring (Tester-Realm)" })
 equal(
 	offNote:find("Turning Buy reagents on writes an Auctionator list", 1, true) ~= nil,
 	true,
 	"with Buy reagents off the section says how to get the list"
 )
 c.ns.SetCollectMode("auction")
-local onNote = c.ns.AuctionListNote({ "SkillUp: Tester-Realm: Tailoring", "SkillUp: Tester-Realm: Blacksmithing" })
-equal(onNote:find("Auctionator list: SkillUp: Tester-Realm: Tailoring", 1, true) ~= nil, true, "it names the list")
+local onNote = c.ns.AuctionListNote({ "SkillUp: Tailoring (Tester-Realm)", "SkillUp: Blacksmithing (Tester-Realm)" })
+equal(onNote:find("Auctionator list: SkillUp: Tailoring (Tester-Realm)", 1, true) ~= nil, true, "it names the list")
 equal(onNote:find("Open the auction house, Shopping tab, pick it and Search", 1, true) ~= nil, true, "where it is")
 equal(onNote:find("buy each row with a click", 1, true) ~= nil, true, "and that buying stays one click a row")
 equal(c.ns.AuctionListNote({}), nil, "with no list kept there is no list to point at (#860)")

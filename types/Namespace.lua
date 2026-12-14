@@ -204,7 +204,7 @@
 ---@field ReplanSkillLine fun(skillLine?: integer)
 ---@field ExpectRoutePrices fun(items: SkillUpShoppingItem[], skillLine: integer?)
 ---@field SearchAuctionator fun(searches: string[], search: fun(caller: string), routePrices: boolean?): boolean
----@field WriteOwnedAuctionList fun(base: string, searches: string[], signature?: string)
+---@field WriteOwnedAuctionList fun(profession: string, searches: string[], signature?: string)
 ---@field OwnedAuctionListName fun(profession: string): string?
 ---@field AuctionListName fun(profession: string): string?
 ---@field AuctionListNote fun(names: string[]?): string? what the Shopping list and the Search tooltip say about the list
