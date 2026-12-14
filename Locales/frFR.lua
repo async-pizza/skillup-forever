@@ -5,8 +5,8 @@ if GetLocale() ~= "frFR" then
 	return
 end
 local L = ns.L
-L["A beta setting sorts recipes without blocking your bags."] =
-	"Un réglage bêta trie les recettes sans bloquer vos sacs." -- mt
+L["Auctionator list names now start with the profession."] =
+	"Les noms des listes Auctionator commencent maintenant par le métier." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Affiche l'argent à côté de chaque recette. Désactivé, les prix restent dans l'infobulle de la recette." -- mt
 L["Show prices on recipe rows"] = "Afficher les prix sur les lignes de recettes" -- mt

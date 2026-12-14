@@ -4,8 +4,7 @@ if GetLocale() ~= "zhCN" then
 	return
 end
 local L = ns.L
-L["A beta setting sorts recipes without blocking your bags."] =
-	"一项测试版设置可排序配方，且不会影响背包使用。" -- mt
+L["Auctionator list names now start with the profession."] = "Auctionator 列表名称现在以专业开头。" -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"在每个配方旁显示金钱。关闭后价格仍显示在配方鼠标提示中。" -- mt
 L["Show prices on recipe rows"] = "在配方行显示价格" -- mt

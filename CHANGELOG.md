@@ -10,6 +10,17 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.23.1] - 2026-12-14
+
+<!-- discord-image: docs/screenshots/shopping-list.png -->
+
+### Fixed
+
+- **Auctionator list names now start with the profession.** Lists read `SkillUp: <profession> (<character>)`, so the profession stays visible before Auctionator cuts the name off. Lists SkillUp wrote under the old name are renamed in place, and lists you edited keep their name and contents. Thanks to hgiacoman for the report (cjber/skillup-forever#1213).
+- **Updating from an older SkillUp no longer leaves a second "(2)" Auctionator list for each route.** A route's list written by version 1.10.1 to 1.15.6 was no longer recognised as SkillUp's own, so the update left it as it was and wrote a new copy with "(2)" after the name. A list that still holds exactly what SkillUp last wrote there is now updated in place; a list you changed since stays yours. Thanks to hgiacoman for the report and the fix (cjber/skillup-forever#1211).
+- **The shopping list setting says when saved lists stay.** Turning off *Keep Auctionator shopping lists* only removes the saved lists if your Auctionator version can delete them; the setting's tooltip now says so. Thanks to hgiacoman for the report (cjber/skillup-forever#1211).
+- **The Auctionator list hint names the right tab.** In Brazilian Portuguese, Russian and Simplified Chinese it now uses Auctionator's own name for its Shopping tab.
+
 ## [1.23.0] - 2026-12-13
 
 <!-- discord-image: docs/screenshots/window-sorted.png -->
