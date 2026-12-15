@@ -73,8 +73,12 @@ authorization. A preparation-only request ends before tags or uploads.
 10. Inspect `.github/workflows/release.yml`, `.pkgmeta` and `SkillUpForever.toc`.
     Confirm `X-Curse-Project-ID`, interface and dependencies are right.
     Check secret names with `gh secret list`: `CF_API_KEY`
-    must be present; never print their values. Create a new signed `vX.Y.Z`
-    tag at the verified main commit and push that exact tag. Preserve existing tags.
+    must be present; never print their values. An entry under `<!-- forever-core-sync -->` is released by
+    forever-core's Release consumers workflow, which dispatches this repo's `release.yml` itself: watch that run
+    instead of tagging. Otherwise, first confirm no `release.yml` run for this version is queued, running or done
+    (`gh api 'repos/cjber/skillup-forever/actions/workflows/release.yml/runs?per_page=5' </dev/null`); a second run
+    fails "already published". Then create a new signed `vX.Y.Z` tag at the verified main commit and push that
+    exact tag, once, without also dispatching. Preserve existing tags.
 11. Watch the tag's release workflow through completion. Inspect its log for the
     CurseForge ID with `[token set]` and a successful upload to each provider. A green
     workflow can silently skip a provider with a missing token. Download and
