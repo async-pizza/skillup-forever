@@ -14,6 +14,7 @@ optional `### For addon authors` subsection after a version's player bullets.
 
 <!-- forever-core-sync -->
 
+- Game data now matches Forever build 1.60.1.71427. The game asks fewer reagents for Runecloth Bag and the Forever tailoring circlets, gowns, leggings, cuffs and shoulders (such as Pristine Circlet and Nethergeld Cuffs), and changed the reagents for Stealthman 52 and Unsanctified Grenade, so their costs and routes follow, and six new recipes at skill 300 (among them Blessed Moonwell Water and Drums of Glory) get their skill-up colours.
 - Ships with the same shared code as your other Forever addons, so they keep working together.
 
 ## [1.23.1] - 2026-12-14
