@@ -111,8 +111,8 @@ def reagents_by_spell(ids, rows):
             item, quantity = int(row[f"Reagent_{slot}"]), int(row[f"ReagentCount_{slot}"])
             if item < 0:
                 unresolved = True  # Non-item/sentinel reagent: never treat it as free.
-            elif item == quantity == 0:
-                continue
+            elif quantity == 0:
+                continue  # Empty slot, or a reagent the client dropped by zeroing its count (#1221).
             elif item <= 0 or quantity <= 0:
                 raise ValueError(f"Recipe {spell}: contradictory reagent {item} x {quantity}")
             else:

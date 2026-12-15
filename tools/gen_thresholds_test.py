@@ -195,12 +195,21 @@ class RetiredRecipeTest(unittest.TestCase):
         item_effects = [{"ID": "1", "SpellID": "1226206"}, {"ID": "2", "SpellID": "1229402"}]
         links = [{"ItemID": "238782", "ItemEffectID": "1"}, {"ItemID": "240018", "ItemEffectID": "2"}]
         reagents = [
-            {"SpellID": "1226206", "Reagent_0": "10558", **{f"Reagent_{i}": "0" for i in range(1, 8)}},
+            {
+                "SpellID": "1226206",
+                "Reagent_0": "10558",
+                "ReagentCount_0": "1",
+                **{f"Reagent_{i}": "0" for i in range(1, 8)},
+                **{f"ReagentCount_{i}": "0" for i in range(1, 8)},
+            },
             {
                 "SpellID": "1226210",
                 "Reagent_0": "238737",
                 "Reagent_1": "15994",
+                "ReagentCount_0": "1",
+                "ReagentCount_1": "1",
                 **{f"Reagent_{i}": "0" for i in range(2, 8)},
+                **{f"ReagentCount_{i}": "0" for i in range(2, 8)},
             },
         ]
         spells = {1226206, 1226210}
@@ -218,6 +227,34 @@ class RetiredRecipeTest(unittest.TestCase):
     def test_a_stale_entry_fails_the_run(self):
         with self.assertRaises(ValueError):
             gen_thresholds.check_retired(self.RETIRED, {1226206}, [], set(), [], [], [])
+
+    def test_a_zero_count_reagent_slot_does_not_make_a_retired_recipe_craftable(self):
+        # Build 1.60.1.71427 leaves an item id in SpellReagents with count 0; it asks for no reagent.
+        effects = [
+            self.effect(1226206, gen_thresholds.CREATE_ITEM, item=238737),
+            self.effect(1229402, gen_thresholds.LEARN_SPELL, trigger=1226210),
+        ]
+        item_effects = [{"ID": "1", "SpellID": "1226206"}, {"ID": "2", "SpellID": "1229402"}]
+        links = [{"ItemID": "238782", "ItemEffectID": "1"}, {"ItemID": "240018", "ItemEffectID": "2"}]
+        reagents = [
+            {
+                "SpellID": "1226206",
+                "Reagent_0": "10558",
+                "ReagentCount_0": "1",
+                **{f"Reagent_{i}": "0" for i in range(1, 8)},
+                **{f"ReagentCount_{i}": "0" for i in range(1, 8)},
+            },
+            {
+                "SpellID": "1226210",
+                "Reagent_0": "15994",
+                "ReagentCount_0": "0",
+                **{f"Reagent_{i}": "0" for i in range(1, 8)},
+                **{f"ReagentCount_{i}": "0" for i in range(1, 8)},
+            },
+        ]
+        gen_thresholds.check_retired(
+            self.RETIRED, {1226206, 1226210}, effects, {10558, 15994}, item_effects, links, reagents
+        )
 
     def test_a_retired_recipe_is_not_emitted(self):
         rows = [ThresholdSourceTest.row(spell, 1, 260, 280) for spell in (1226206, 3001)]

@@ -2,7 +2,7 @@
 
 import unittest
 
-from gen_recipes import XP_BONUS, buff_effects, buff_items, rank_books, scroll_abilities
+from gen_recipes import XP_BONUS, buff_effects, buff_items, rank_books, reagents_by_spell, scroll_abilities
 
 
 def effect(spell, kind, trigger=0, points=0, misc=0):
@@ -170,6 +170,26 @@ class BuffEffectTests(unittest.TestCase):
     def test_the_xp_bonus_is_never_the_row(self):
         self.assertEqual(buff_effects({XP_BONUS}, self.effects), {})
         self.assertEqual(buff_effects({200}, self.effects), {})
+
+
+def reagent_row(spell, *slots):
+    row = {"SpellID": str(spell)}
+    for slot in range(8):
+        item, count = slots[slot] if slot < len(slots) else (0, 0)
+        row[f"Reagent_{slot}"], row[f"ReagentCount_{slot}"] = str(item), str(count)
+    return row
+
+
+class ReagentTests(unittest.TestCase):
+    def test_a_zero_count_slot_is_no_reagent(self):
+        # Build 1.60.1.71427 leaves item 11082 in its SpellReagents slot with count 0.
+        row = reagent_row(1257400, (4305, 10), (11082, 0))
+        self.assertEqual(reagents_by_spell({1257400}, [row]), {1257400: ((4305, 10),)})
+
+    def test_item_zero_with_a_positive_count_fails(self):
+        row = reagent_row(1, (0, 1))
+        with self.assertRaisesRegex(ValueError, "Recipe 1: contradictory reagent 0 x 1"):
+            reagents_by_spell({1}, [row])
 
 
 if __name__ == "__main__":
