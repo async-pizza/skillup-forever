@@ -21,7 +21,7 @@ SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in th
 - Some Demonsage may show no required skill, as one of its two objects lists none.
 - With the gamepad interface on, the recipe list keeps the game's own order.
 - Sorting, filtering or showing unlearned recipes can block bag right-clicks if the bank opens while Professions is open; close Professions first. It can also block your free first bank tab, for which run `/reload`. The category order alone does not trigger this. An optional beta setting, **Sort the game's own rows (beta)** under **Tooltips and sorting** (takes effect after `/reload`), moves the game's own rows instead and pauses sorting while any category with recipes is collapsed.
-- On non-English clients, herb and ore node tooltips may show no required skill because bundled node names are English.
+- Herb and ore tooltips need object IDs to show skill requirements in Brazilian Portuguese. Demonsage and Heavy Thorium Vein need IDs outside English.
 - Prices need an auction scan or a price addon; until then, steps show a price unknown.
 - **Include Working Overtime estimate** is off by default. The estimate adds 4% of the base chance per rank. The 20% at rank five was fitted from 408 crafts. Lower ranks are extrapolated.
 - Two tracked professions that share reagents can count the same bag items twice.

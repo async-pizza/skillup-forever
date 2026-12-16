@@ -13,7 +13,7 @@ Free, with nothing locked behind it. If it saves you time, you can [sponsor me o
 - Some Demonsage may show no required skill, as one of its two objects lists none.
 - With the gamepad interface on, the recipe list keeps the game's own order.
 - Sorting, filtering or showing unlearned recipes can block bag right-clicks when the bank opens beside Professions (close Professions first) and your free first bank tab (/reload clears it). The beta setting **Sort the game's own rows** aims to avoid this.
-- On non-English clients, herb and ore node tooltips may show no required skill, as the bundled node names are English.
+- Herb and ore tooltips need object IDs to show skill requirements in Brazilian Portuguese. Demonsage and Heavy Thorium Vein need IDs outside English.
 - Prices need an auction scan or a price addon; until then, steps show a price unknown.
 - Optional Working Overtime estimate adds 4% of the base chance per rank. Rank five fits 408 logged crafts; lower ranks are extrapolated.
 - Two tracked professions that share reagents can count the same bag items twice in the shopping list.
