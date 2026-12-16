@@ -44,6 +44,10 @@ TRAINER_REQUIREMENTS = {
     3759: 50,  # Embossed Leather Pants, confirmed by a Forever trainer window (#1022)
     12072: 200,  # Black Mageweave Headband, skill 200 supplied by the maintainer for this audit
 }
+# Recipes whose trainer requirement stays at classic-db's: a player on Forever was refused at the value the range
+# rule gives. Their only trainers ask classic-db's requirement or more, so it is the safe side of the true value.
+# Nightscape Headband: refused by Hahrana Ironhide at Leatherworking 180, level 34, rule value 180 (#722).
+UNMOVED = {10507}
 # Recipes classic-db has a trainer row for that Forever players report only a dropped recipe item teaches.
 # Troll's Blood Elixir: Yelmak's row is the lone trainer, and the player who followed it found none (#1021).
 ITEM_ONLY = {3451}
@@ -469,6 +473,7 @@ def main():
             )
         ),
     )
+    moved = {recipe: by for recipe, by in moved.items() if recipe not in UNMOVED}
     if stale := ITEM_ONLY - ids:
         raise SystemExit(f"ITEM_ONLY lists recipes the client no longer has: {sorted(stale)}; delete them")
     trained = ids - ITEM_ONLY
