@@ -4,8 +4,8 @@ if GetLocale() ~= "esMX" then
 	return
 end
 local L = ns.L
-L["Auctionator list names now start with the profession."] =
-	"Los nombres de las listas de Auctionator ahora empiezan con la profesión." -- mt
+L["Nightscape Headband is no longer planned before its trainer will teach it."] =
+	"La Cinta de paisaje nocturno ya no se planifica antes de que su instructor la enseñe." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Muestra el dinero junto a cada receta. Si lo desactivas, los precios siguen en el tooltip de la receta." -- mt
 L["Show prices on recipe rows"] = "Mostrar precios en las filas de recetas" -- mt

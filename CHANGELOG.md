@@ -10,6 +10,12 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.23.4] - 2026-12-16
+
+### Fixed
+
+- **Nightscape Headband is no longer planned before its trainer will teach it.** The route sent Leatherworkers at 180 to Hahrana Ironhide or Drakk Stonehand, who showed nothing yet. The recipe now waits for skill 205 (cjber/skillup-forever#722).
+
 ## [1.23.3] - 2026-12-16
 
 <!-- forever-core-sync -->

@@ -4,8 +4,8 @@ if GetLocale() ~= "ruRU" then
 	return
 end
 local L = ns.L
-L["Auctionator list names now start with the profession."] =
-	"Названия списков Auctionator теперь начинаются с профессии." -- mt
+L["Nightscape Headband is no longer planned before its trainer will teach it."] =
+	"Ночная повязка больше не планируется раньше, чем её начнёт обучать наставник." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Показывать деньги рядом с каждым рецептом. Если выключить, цены останутся в подсказке рецепта." -- mt
 L["Show prices on recipe rows"] = "Показывать цены в строках рецептов" -- mt
