@@ -51,7 +51,7 @@ jobs:
       # so set the committed Data aside before the pins move; a plain copy is the snapshot, since check_generated
       # keeps the checkout's files at the pins'.
       - name: Snapshot the generated data
-        run: cp -r Data "$RUNNER_TEMP/data-prev"
+        run: cp -R Data "$RUNNER_TEMP/data-prev"
       - name: Pin the newest upstreams, forever-db included
         id: pins
         env:

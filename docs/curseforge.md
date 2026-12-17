@@ -1,9 +1,5 @@
 SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in the Professions window. Its side panel has levelling routes, shopping lists, crafted gear and the buffs each profession makes.
 
-Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
-
-[![Join me on Discord](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
-
 **Known limitations**
 
 - Recipe colours come from the game, but a recipe you have not seen yet uses bundled thresholds that can be slightly off.
@@ -107,6 +103,10 @@ With [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path
 Thanks to kopuliak, bromidious, prokn4h, Mouchoir, xh43k, sundered1985, Chuujitsuna, st3nlee, zazomazzo, cursebandit, CorvidofShadows13, user_eq5vm5qd1sa8e2e7, hella_v, analavenger, jugg__, 0xTrk, fusionley, davef1n, trias6657, iPulse, cotijelucie, CtrlDKhayos, Mystic-W, hgiacoman, adamhl8, viceaperez, MatthewSokol, TheCyberKnight, leepeque, airplaner, makubob, okaybumble, user_u14t41nfioo0lomr, ZMasterKing, sirbobbydanger, alexaroth, GoinBallistic, knetoen, user_oin05iu5ioauw23u, Bogdanov89, Amryu, Trejonv, Declan_Does, thetruekritze, Aperolll, b-morgan, sn0rlacks, woke3k, oriax06, treadpool, BeneG_, fantqt, blaauwe, user_euigz728rowxf4f7, high_knuth52, jovial_torvalds97, ratman_codes, irspeshal, snoochiedk, linhkawa, ratman-codes, jp7312, Joly0, Tinter, user_2z94vp7dvu2wcvai, user_2md58226ziq3j0em, cheeq, Mirades96, p1tu, Laddylucks, thirex, axejess, user_g496wu46adiwjuc5, noenken, ayacostv, user_46x8szwptrswqttc, AlteredIgor, Benjy_Boi, DemDragons, user_nd8yffdjkebopqym, vulpeep, messajahswe, user_bvgv4fnauhmhf9i7, puschie286, Belth, yavinn, rissole, codipherus, keerp, yusufdanis, Diamondclaw, mimmordino, soviman1, Yivry, luna, FreakinNerd, nookie909, vladdoubrov, _spada, SanyaBane, Rambomst, ItachiGrave, .phear, Brainc3ll, berserkerlxl, SilentGentlemanSG, BallaRa, kurila11478, Bolthorr, TechnoHunter, Viper2042, Syrberus, Setuaro, 3kinex, icouldonlygetthisname, jakeyjake07, Rekalicious, leenagil-coder, Weythx, lokitako, Rawveggie, hardliquor, CodexFD, rockhumper84, Kozoaku, turkeyfire69, Kirdan, rick1tz, time2w8, ThePNAG, derzwiebelritter, Ekallo, Sogu, achubbert, jackthereaper_, qwertzyxc, Da_Tronic, shenhyrosame, davefin, tindrith, VeryViscid, sincityforge2018, BlaugranaGames, roaringwaves, focused_khorana73, _zylo and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
 
 Source code and issues: [github.com/cjber/skillup-forever](https://github.com/cjber/skillup-forever). Licence: GPL-3.0-or-later.
 
