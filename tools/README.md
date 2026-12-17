@@ -249,8 +249,7 @@ no shopping rows, so only use priced route segments for a complete list.
 
 ## Screenshots
 
-`docs/screenshots/*.png` and `demo.gif` are mocks rendered from the
-client's own UI art, not in-game captures. Regenerate them from the repository
+`docs/screenshots/*.png` are mocks rendered from the client's own UI art, not in-game captures. Regenerate them from the repository
 root with:
 
 ```sh

@@ -12,13 +12,9 @@ Classic profession-levelling numbers inside WoW: Forever's Professions window.<b
 
 SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in the Professions window, with levelling routes, shopping lists, crafted gear and buffs in its side panel.
 
-<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/demo.gif" width="640" alt="Leatherworking levelling from 48 to 60 in the Professions window"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/window.png" width="640" alt="The Leatherworking window at 48 of 75, with a skill-up chance and cost on each recipe row and a tooltip showing one recipe's colour thresholds and reagent prices"></p>
 
-Chances and costs update as your skill rises from 48 to 60.
-
-<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/window.png" width="640" alt="The Leatherworking window with SkillUp chances and costs alongside the recipe names, and a bracers tooltip with reagent prices and cost per skill-up"></p>
-
-Recipe chances beside the names, and how the bracers' reagents are priced.
+Every recipe row shows its skill-up chance and what each skill-up costs. Hover one for its colour thresholds and reagent prices, here with the tooltip set to open next to the recipe.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/tooltip.png" width="640" alt="A recipe tooltip with the orange, yellow, green and grey thresholds on a bar, your skill marked, and each reagent's price and cost per skill-up"></p>
 

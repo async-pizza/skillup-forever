@@ -5,14 +5,13 @@
 Needs Pillow and the wowmock library (env FOREVER_CORE, default sibling forever-core checkout). Assets
 are fetched from wago.tools once and cached under ~/.cache/wowmock/<build>/.
 
-The window, tooltip and demo use the addon's bundled data and Python ports of its model, prices and text
+The window and tooltip use the addon's bundled data and Python ports of its model, prices and text
 formatting. The recipe list uses Blizzard's category and recipe order, or UI/RecipeList.lua's flat sorted list,
 with SkillUp's text fitted to each row.
 The route, tracker, trainer and reagent scenes run the addon's own Lua under luajit (lua_scene).
 """
 
 import argparse
-import io
 import json
 import math
 import os
@@ -1674,7 +1673,6 @@ from wowmock import (  # ty: ignore[import-not-found]  # found through FOREVER_C
     TrackerBlock,
     TrackerModule,
     Ui,
-    backdrop,
     coin_texture_string,
     context_menu,
     crop_coords,
@@ -1730,6 +1728,9 @@ SKILL_UP_ICONS = {
 
 SELECTED = 1229432  # Camp Tent
 HOVERED = 9059  # Handstitched Leather Bracers
+# Handstitched Leather Belt: low enough that its tooltip sits over the empty lower half of the recipe pane, so the
+# tooltip art's translucent centre shows no text through it.
+HOVERED_BY_ROW = 3753
 GEAR_SELECTED = 8  # Waist: the gear page's detail pane shows the Handstitched Leather Belt
 
 
@@ -1899,7 +1900,7 @@ def recipe_tooltip(ui, recipe_id):
     return canvas
 
 
-def recipe_row(canvas, x, y, w, recipe_id, bags, unlearned=None):
+def recipe_row(canvas, x, y, w, recipe_id, bags, unlearned=None, hovered=False):
     """ProfessionsRecipeListRecipeTemplate with SkillUp's text on its right. An unlearned row (the Lua scene's
     entry) has Blizzard's grey name and no skill-up icon or count, and SkillUp's text says where it is learned."""
     ui = canvas.ui
@@ -1914,7 +1915,7 @@ def recipe_row(canvas, x, y, w, recipe_id, bags, unlearned=None):
     if unlearned:
         color = DISABLED_FONT_COLOR
     else:
-        color = WHITE if recipe_id == HOVERED else PROFESSION_RECIPE_COLOR
+        color = WHITE if hovered else PROFESSION_RECIPE_COLOR
     count = 0 if unlearned else craftable_count(recipe_id, bags)
     count_text = f" ({count}) " if count > 0 else ""
     # FitLabel in UI/RecipeList.lua: the name and count take their width first, from the label's left edge to
@@ -1939,7 +1940,7 @@ def recipe_row(canvas, x, y, w, recipe_id, bags, unlearned=None):
     if recipe_id == SELECTED:
         overlay = ui.atlas("Professions_Recipe_Active")
         canvas.draw(overlay, x + (w - overlay.width) / 2, y + (ROW_H - overlay.height) / 2 + 1)
-    if recipe_id == HOVERED:
+    if hovered:
         overlay = ui.atlas("Professions_Recipe_Hover")
         canvas.draw(overlay, x + (w - overlay.width) / 2, y + (ROW_H - overlay.height) / 2 + 1, color=(1, 1, 1, 0.5))
 
@@ -1999,8 +2000,9 @@ def sorted_rows(sort_mode, unlearned=()):
     return rows
 
 
-def recipe_list(canvas, x, y, bags, rows):
-    """CraftingPage.RecipeList at (x, y), scrolled to the top, drawing `rows` (default_rows or sorted_rows)."""
+def recipe_list(canvas, x, y, bags, rows, hovered):
+    """CraftingPage.RecipeList at (x, y), scrolled to the top, drawing `rows` (default_rows or sorted_rows).
+    Returns the TOPRIGHT of the `hovered` row."""
     ui = canvas.ui
     canvas.draw(ui.atlas("Professions-background-summarylist"), x, y, LIST_W, LIST_H)
     filter_x, _, _, _ = filter_dropdown(canvas, x + LIST_W - 8, y + 9)
@@ -2011,6 +2013,7 @@ def recipe_list(canvas, x, y, bags, rows):
     row_w = box_w - ROW_PAD
     top = ROW_PAD
     indent = 0
+    corner = None
     for row in rows:
         kind = row[0]
         if kind == "category":
@@ -2027,10 +2030,13 @@ def recipe_list(canvas, x, y, bags, rows):
             top += row[1] + ROW_GAP
         else:
             if top < box_h:
-                recipe_row(rows_canvas, indent, top, row_w - indent, row[1], bags, row[2])
+                recipe_row(rows_canvas, indent, top, row_w - indent, row[1], bags, row[2], row[1] == hovered)
+            if row[1] == hovered:
+                corner = box_x + row_w, box_y + top
             top += ROW_H + ROW_GAP
     canvas.paste(rows_canvas, box_x, box_y)
     minimal_scrollbar(canvas, box_x + box_w, box_y, box_h, visible=box_h / (top + ROW_PAD - ROW_GAP))
+    return corner
 
 
 def rank_bar(canvas, x, y, name, skill, max_skill):
@@ -2202,19 +2208,20 @@ def frame_art(canvas, fx, fy):
     extend_art(canvas, "Profession-Background-Template2", fx + 3, fy + 21, FRAME_W - 8, 570, TEMPLATE_ART)
 
 
-def professions_frame(ui, bags=BAGS, rows=None):
-    """The Leatherworking window at SKILL with SELECTED selected and HOVERED under the cursor."""
+def professions_frame(ui, bags=BAGS, rows=None, hovered=HOVERED):
+    """The Leatherworking window at SKILL with SELECTED selected and `hovered` under the cursor, and the TOPRIGHT of
+    that row."""
     m = FRAME_MARGIN
     canvas = ui.canvas(FRAME_W + m + TABS_MARGIN, FRAME_H + 2 * m)
     fx, fy = m, m
     frame_art(canvas, fx, fy)
-    recipe_list(canvas, fx + LIST_X, fy + LIST_Y, bags, default_rows() if rows is None else rows)
+    corner = recipe_list(canvas, fx + LIST_X, fy + LIST_Y, bags, default_rows() if rows is None else rows, hovered)
     schematic(canvas, fx + LIST_X + LIST_W + SCHEMATIC_GAP, fy + LIST_Y, SELECTED, bags)
     create_controls(canvas, fx, fy, craftable_count(SELECTED, bags))
     profession_tabs(canvas, fx, fy, "Leatherworking")
     portrait_frame_art(canvas, fx, fy, FRAME_W, FRAME_H, 136247, "Leatherworking")
     rank_bar(canvas, fx + 110, fy + 40, "Leatherworking", SKILL, MAX_SKILL)
-    return canvas
+    return canvas, corner
 
 
 def beside_window(ui):
@@ -2223,7 +2230,18 @@ def beside_window(ui):
 
 
 def window_layers(ui, bags=BAGS, rows=None):
-    return [(professions_frame(ui, bags, rows), 0, 0), (recipe_tooltip(ui, HOVERED), *beside_window(ui))]
+    return [(professions_frame(ui, bags, rows)[0], 0, 0), (recipe_tooltip(ui, HOVERED), *beside_window(ui))]
+
+
+def window_by_row(ui):
+    """The whole window with HOVERED_BY_ROW's tooltip where the "Next to the recipe" setting puts it
+    (UI/Tooltip.lua, ANCHOR_RIGHT): its BOTTOMLEFT at the row's TOPRIGHT."""
+    frame, (x, y) = professions_frame(ui, hovered=HOVERED_BY_ROW)
+    tip = recipe_tooltip(ui, HOVERED_BY_ROW)
+    canvas = ui.canvas(max(frame.width, x + tip.width), frame.height)
+    canvas.paste(frame, 0, 0)
+    canvas.paste(tip, x, y - tip.height)
+    return canvas
 
 
 # Core/Core.lua ns.SORT_OPTIONS and UI/RecipeList.lua AddFilterMenu's section, at its defaults.
@@ -2262,7 +2280,7 @@ def list_options_layers(ui):
     filter_x = m + LIST_X + LIST_W - 8 - filter_w
     filter_bottom = m + LIST_Y + 9 + 18
     margin = 12  # context_menu's canvas margin around the menu
-    return [(professions_frame(ui), 0, 0), (menu, filter_x + 6 - margin, filter_bottom - 2 - margin)]
+    return [(professions_frame(ui)[0], 0, 0), (menu, filter_x + 6 - margin, filter_bottom - 2 - margin)]
 
 
 def full_bags():
@@ -3256,63 +3274,11 @@ def reagent_tooltip(ui, scene_data):
     return scene(ui, [(tooltip(ui, lines), 0, 0)])
 
 
-# The demo levels Leatherworking with the cursor on HOVERED. The rows' colours and chances change,
-# and the tooltip's marker walks across the bar as yellow turns green at 55.
-DEMO_SKILLS = [48, 50, 52, 54, 55, 57, 60]
-DEMO_HOLD = 12  # each skill's frame lasts 12 x 100 ms, so the whole loop runs 8.4 s
-DEMO_MAX_BYTES = 2_000_000  # the stores' gallery limit
-
-
-def render_demo():
-    global SKILL
-    ui = Ui(build=UI_ART_BUILD, scale=1)  # at the GIF's final size, so one-pixel lines stay crisp
-    states = []
-    for skill in DEMO_SKILLS:
-        SKILL = skill
-        states.append(window_layers(ui))
-    SKILL = DEMO_SKILLS[0]
-    # One frame for every skill: the union of what any state draws, so nothing jumps between states.
-    boxes = []
-    for layers in states:
-        for canvas, x, y in layers:
-            left, top, right, bottom = canvas.image.getbbox()
-            boxes.append((x + left, y + top, x + right, y + bottom))
-    margin = 24
-    left, top = min(b[0] for b in boxes) - margin, min(b[1] for b in boxes) - margin
-    width, height = max(b[2] for b in boxes) + margin - left, max(b[3] for b in boxes) + margin - top
-    frames = []
-    for layers in states:
-        result = backdrop(ui, width, height)
-        for canvas, x, y in layers:
-            result.paste(canvas, x - left, y - top)
-        frames.append(result.image.convert("RGB"))
-    # One shared palette from every state, no dither: text colours hold and repeated encodes are identical.
-    sheet = Image.new("RGB", (frames[0].width, frames[0].height * len(frames)))
-    for index, frame in enumerate(frames):
-        sheet.paste(frame, (0, frame.height * index))
-    palette = sheet.quantize(colors=255, method=Image.Quantize.MEDIANCUT)
-    indexed = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
-    buffer = io.BytesIO()
-    indexed[0].save(
-        buffer,
-        format="GIF",
-        save_all=True,
-        append_images=indexed[1:],
-        duration=[100 * DEMO_HOLD] * len(indexed),
-        loop=0,
-        optimize=True,
-        disposal=1,
-    )
-    content = buffer.getvalue()
-    assert len(content) <= DEMO_MAX_BYTES, f"demo.gif is {len(content):,} bytes, over {DEMO_MAX_BYTES:,}"
-    return content
-
-
 def main():
     scale = float(os.environ.get("SCALE", "2"))
     ui = Ui(build=UI_ART_BUILD, scale=scale)
     OUT.mkdir(parents=True, exist_ok=True)
-    scene(ui, window_layers(ui)).save(OUT / "window.png")
+    scene(ui, [(window_by_row(ui), 0, 0)], margin=8).save(OUT / "window.png")
     scene(ui, window_layers(ui, full_bags())).save(OUT / "window-wide.png")
     scene(ui, [(recipe_tooltip(ui, HOVERED), 0, 0)]).save(OUT / "tooltip.png")
     scene(ui, list_options_layers(ui)).save(OUT / "list-options.png")
@@ -3330,9 +3296,6 @@ def main():
     tracker_scene(ui, data).save(OUT / "tracker.png")
     trainer_scene(ui, data).save(OUT / "trainer.png")
     reagent_tooltip(ui, data).save(OUT / "reagent.png")
-    demo = render_demo()
-    assert demo == render_demo(), "demo.gif renders differently twice"
-    (OUT / "demo.gif").write_bytes(demo)
 
 
 if __name__ == "__main__":

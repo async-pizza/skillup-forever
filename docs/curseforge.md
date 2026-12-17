@@ -14,9 +14,9 @@ SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in th
 - **Include Working Overtime estimate** is off by default and adds the Legacy talent's 4% of the base chance per rank; rank five fits 408 crafts, lower ranks are estimated.
 - Two tracked professions that share reagents can count the same bag items twice in the shopping list.
 
-![Leatherworking levelling from 48 to 60](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/demo.gif)
+![The Leatherworking window at 48 of 75, with a chance and cost on each recipe row and one recipe's tooltip open](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/window.png)
 
-As Leatherworking rises from 48 to 60, the chances and costs update in place. Handstitched Leather Bracers turn green at 55.
+Every recipe row shows its skill-up chance and cost. Here the tooltip is set to open next to the recipe.
 
 ![Recipe tooltip with thresholds, reagent prices and cost per skill-up](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/tooltip.png)
 
