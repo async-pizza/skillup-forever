@@ -28,10 +28,14 @@ SPONSOR = (
     f" For help and each day's release notes, [join me on Discord]({DISCORD})."
 )
 AI_LINE = "Built with AI assistance."
-# The line under the gallery says what the images are: generated previews, or real client captures.
+# The line under the gallery says what the images are: generated previews, real client captures, or a captured lead
+# followed by previews, which it names one by one.
 CAPTION_LINE = re.compile(
-    r"These images are generated previews of the .+ UI\.|These images are captures from the game client\."
+    r"These images are generated previews of the .+ UI\."
+    r"|These images are captures from the game client\."
+    r"|The first image is an in-game capture\. The (?P<previews>.+) images are generated previews of the .+ UI\."
 )
+CAPTURED = "Captured in game: "  # opens the lead's caption on a page that mixes the two
 FAMILY = re.compile(r"<!-- forever-family:start -->.*?<!-- forever-family:end -->", re.DOTALL)
 FAMILY_TOKEN = "<!-- forever-family -->"
 CREDITS = re.compile(rf"{re.escape(CREDITS_START)}.*?{re.escape(CREDITS_END)}", re.DOTALL)
@@ -140,7 +144,7 @@ def check(root: Path) -> list[str]:
     where(lambda b: b == SPONSOR, "the sponsor sentence")
     features = where(lambda b: b == "## Features", "`## Features`")
     usage = where(lambda b: b == "## Usage", "`## Usage`")
-    images_line = where(CAPTION_LINE.fullmatch, "the images line (generated previews or game-client captures)")
+    images_line = where(CAPTION_LINE.fullmatch, "the images line (generated previews, client captures or a mix)")
     family = where(lambda b: b == FAMILY_TOKEN, "the forever-family block")
 
     image = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
@@ -157,8 +161,16 @@ def check(root: Path) -> list[str]:
         if not alt.strip():
             problems.append(f"{FILE}: {url} has no alt text, which titles it in the gallery")
         after = blocks[i + 1] if i + 1 < len(blocks) else ""
-        if not after or after.startswith(("#", "!", "[!", "<!--", "These images")):
+        if not after or after.startswith(("#", "!", "[!", "<!--")) or CAPTION_LINE.fullmatch(after):
             problems.append(f"{FILE}: {url} has no caption below it (WFA-25)")
+    line = CAPTION_LINE.fullmatch(blocks[images_line]) if images_line is not None else None
+    previews = line["previews"] if line else None
+    if previews and shots:
+        if not blocks[shots[0][0] + 1].startswith(CAPTURED):
+            problems.append(f"{FILE}: the images line calls the lead a capture; open its caption with {CAPTURED!r}")
+        named = len(re.split(r", | and ", previews))
+        if named != len(shots) - 1:
+            problems.append(f"{FILE}: the images line names {named} generated previews; the page has {len(shots) - 1}")
     if shots and features is not None and shots[-1][0] > features:
         problems.append(f"{FILE}: every screenshot goes above `## Features`")
 
