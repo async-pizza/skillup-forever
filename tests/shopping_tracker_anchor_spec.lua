@@ -91,7 +91,12 @@ local slots = {}
 local menu = {}
 for _, kind in ipairs({ "Title", "Action", "Open", "End", "Submenu" }) do
 	menu[kind] = function(_, text, fn)
-		slots[#slots + 1] = { kind = kind, text = text, fn = fn }
+		local slot = { kind = kind, text = text, fn = fn }
+		function slot:SetTooltip(callback)
+			self.tooltip = callback
+		end
+		slots[#slots + 1] = slot
+		return slot
 	end
 end
 equal(type(module.trackerMenu), "function", "the section declares a menu contract")
@@ -115,6 +120,24 @@ module.trackerMenu({
 equal(slots[1].text, "First Aid", "block menu names its profession")
 equal(slots[#slots - 1].kind, "Open", "block menu includes Open")
 equal(slots[#slots].kind, "End", "block menu ends with Stop tracking")
+local stop = slots[#slots]
+equal(type(stop.tooltip), "function", "Stop tracking has a tooltip")
+local tip = { lines = {} }
+stop.tooltip({
+	SetText = function(_, text)
+		tip.lines[#tip.lines + 1] = text
+	end,
+	AddLine = function(_, text)
+		tip.lines[#tip.lines + 1] = text
+	end,
+})
+equal(tip.lines[1], "Stop tracking", "the tooltip title is the action")
+equal(
+	tip.lines[2],
+	"Track it again with the Track box on SkillUp's route page.",
+	"and one line names where to track again"
+)
+equal(#tip.lines, 2, "with no extra lines")
 
 -- Core's default CanUpdate holds the layout in combat, where moving a protected frame is refused.
 equal(module.CanUpdate(), true, "the section lays itself out out of combat")

@@ -2,7 +2,9 @@
 -- luacheck: ignore 631
 -- Source: wago.tools DB2, wow_classic_beta 1.60.1.71427, 2026-12-15.
 -- DB2: https://wago.tools/db2/SpellReagents/csv?build=1.60.1.71427
--- SkillLineAbility, SkillLine, SpellEffect, Item, ItemSparse, SpellName: same source and build.
+-- SkillLineAbility, SkillLine, SpellEffect, Item, ItemSparse, SpellName, SpellCooldowns:
+-- same source and build. cooldown is the longer of SpellCooldowns RecoveryTime and CategoryRecoveryTime,
+-- in whole seconds, on the base-difficulty row.
 -- Threshold recipe spell IDs only; skillLine is the parent profession ID.
 -- Output quantity is mean yield; false is verified non-item output. Missing recipes are unknown.
 -- Trainer names use the source locale (enUS); false means ambiguous within the profession.
@@ -11,7 +13,7 @@
 local _, ns = ...
 -- stylua: ignore
 ns.RecipeData = {
-	[818] = { skillLine = 185, reagents = { { itemID = 4470, quantity = 1 } }, output = false },
+	[818] = { skillLine = 185, reagents = { { itemID = 4470, quantity = 1 } }, output = false, cooldown = 300 },
 	[2149] = { skillLine = 165, reagents = { { itemID = 2318, quantity = 2 }, { itemID = 2320, quantity = 1 } }, output = { itemID = 2302, quantity = 1 } },
 	[2152] = { skillLine = 165, reagents = { { itemID = 2318, quantity = 1 } }, output = { itemID = 2304, quantity = 1 } },
 	[2153] = { skillLine = 165, reagents = { { itemID = 2318, quantity = 4 }, { itemID = 2320, quantity = 1 } }, output = { itemID = 2303, quantity = 1 } },
@@ -591,8 +593,8 @@ ns.RecipeData = {
 	[11476] = { skillLine = 171, reagents = { { itemID = 8845, quantity = 3 }, { itemID = 8925, quantity = 1 } }, output = { itemID = 9264, quantity = 1 } },
 	[11477] = { skillLine = 171, reagents = { { itemID = 8845, quantity = 1 }, { itemID = 8846, quantity = 1 }, { itemID = 8925, quantity = 1 } }, output = { itemID = 9224, quantity = 1 } },
 	[11478] = { skillLine = 171, reagents = { { itemID = 8846, quantity = 2 }, { itemID = 8925, quantity = 1 } }, output = { itemID = 9233, quantity = 1 } },
-	[11479] = { skillLine = 171, reagents = { { itemID = 3575, quantity = 1 } }, output = { itemID = 3577, quantity = 1 } },
-	[11480] = { skillLine = 171, reagents = { { itemID = 3860, quantity = 1 } }, output = { itemID = 6037, quantity = 1 } },
+	[11479] = { skillLine = 171, reagents = { { itemID = 3575, quantity = 1 } }, output = { itemID = 3577, quantity = 1 }, cooldown = 3600 },
+	[11480] = { skillLine = 171, reagents = { { itemID = 3860, quantity = 1 } }, output = { itemID = 6037, quantity = 1 }, cooldown = 3600 },
 	[11643] = { skillLine = 164, reagents = { { itemID = 3486, quantity = 4 }, { itemID = 3577, quantity = 4 }, { itemID = 3859, quantity = 10 }, { itemID = 3864, quantity = 1 } }, output = { itemID = 9366, quantity = 1 } },
 	[12044] = { skillLine = 197, reagents = { { itemID = 2320, quantity = 1 }, { itemID = 2996, quantity = 1 } }, output = { itemID = 10045, quantity = 1 } },
 	[12045] = { skillLine = 197, reagents = { { itemID = 2318, quantity = 1 }, { itemID = 2320, quantity = 1 }, { itemID = 2996, quantity = 2 } }, output = { itemID = 10046, quantity = 1 } },
@@ -859,21 +861,21 @@ ns.RecipeData = {
 	[16995] = { skillLine = 164, reagents = { { itemID = 7910, quantity = 6 }, { itemID = 12360, quantity = 10 }, { itemID = 12644, quantity = 4 }, { itemID = 12655, quantity = 10 }, { itemID = 12799, quantity = 6 }, { itemID = 12800, quantity = 6 }, { itemID = 12810, quantity = 2 } }, output = { itemID = 12783, quantity = 1 } },
 	[17180] = { skillLine = 333, reagents = { { itemID = 11176, quantity = 3 }, { itemID = 12359, quantity = 1 } }, output = { itemID = 12655, quantity = 1 } },
 	[17181] = { skillLine = 333, reagents = { { itemID = 8170, quantity = 1 }, { itemID = 16202, quantity = 1 } }, output = { itemID = 12810, quantity = 1 } },
-	[17187] = { skillLine = 171, reagents = { { itemID = 12359, quantity = 1 }, { itemID = 12363, quantity = 1 } }, output = { itemID = 12360, quantity = 1 } },
+	[17187] = { skillLine = 171, reagents = { { itemID = 12359, quantity = 1 }, { itemID = 12363, quantity = 1 } }, output = { itemID = 12360, quantity = 1 }, cooldown = 169200 },
 	[17551] = { skillLine = 171, reagents = { { itemID = 3372, quantity = 1 }, { itemID = 13422, quantity = 1 } }, output = { itemID = 13423, quantity = 2 } },
 	[17552] = { skillLine = 171, reagents = { { itemID = 8846, quantity = 3 }, { itemID = 8925, quantity = 1 } }, output = { itemID = 13442, quantity = 1 } },
 	[17553] = { skillLine = 171, reagents = { { itemID = 8838, quantity = 2 }, { itemID = 8839, quantity = 2 }, { itemID = 8925, quantity = 1 } }, output = { itemID = 13443, quantity = 1 } },
 	[17554] = { skillLine = 171, reagents = { { itemID = 8838, quantity = 1 }, { itemID = 8925, quantity = 1 }, { itemID = 13423, quantity = 2 } }, output = { itemID = 13445, quantity = 1 } },
 	[17555] = { skillLine = 171, reagents = { { itemID = 8925, quantity = 1 }, { itemID = 13463, quantity = 1 }, { itemID = 13466, quantity = 2 } }, output = { itemID = 13447, quantity = 1 } },
 	[17557] = { skillLine = 171, reagents = { { itemID = 8846, quantity = 2 }, { itemID = 8925, quantity = 1 }, { itemID = 13466, quantity = 2 } }, output = { itemID = 13453, quantity = 1 } },
-	[17559] = { skillLine = 171, reagents = { { itemID = 7082, quantity = 1 } }, output = { itemID = 7078, quantity = 1 } },
-	[17560] = { skillLine = 171, reagents = { { itemID = 7078, quantity = 1 } }, output = { itemID = 7076, quantity = 1 } },
-	[17561] = { skillLine = 171, reagents = { { itemID = 7076, quantity = 1 } }, output = { itemID = 7080, quantity = 1 } },
-	[17562] = { skillLine = 171, reagents = { { itemID = 7080, quantity = 1 } }, output = { itemID = 7082, quantity = 1 } },
-	[17563] = { skillLine = 171, reagents = { { itemID = 12808, quantity = 1 } }, output = { itemID = 7080, quantity = 1 } },
-	[17564] = { skillLine = 171, reagents = { { itemID = 7080, quantity = 1 } }, output = { itemID = 12808, quantity = 1 } },
-	[17565] = { skillLine = 171, reagents = { { itemID = 12803, quantity = 1 } }, output = { itemID = 7076, quantity = 1 } },
-	[17566] = { skillLine = 171, reagents = { { itemID = 7076, quantity = 1 } }, output = { itemID = 12803, quantity = 1 } },
+	[17559] = { skillLine = 171, reagents = { { itemID = 7082, quantity = 1 } }, output = { itemID = 7078, quantity = 1 }, cooldown = 82800 },
+	[17560] = { skillLine = 171, reagents = { { itemID = 7078, quantity = 1 } }, output = { itemID = 7076, quantity = 1 }, cooldown = 82800 },
+	[17561] = { skillLine = 171, reagents = { { itemID = 7076, quantity = 1 } }, output = { itemID = 7080, quantity = 1 }, cooldown = 82800 },
+	[17562] = { skillLine = 171, reagents = { { itemID = 7080, quantity = 1 } }, output = { itemID = 7082, quantity = 1 }, cooldown = 82800 },
+	[17563] = { skillLine = 171, reagents = { { itemID = 12808, quantity = 1 } }, output = { itemID = 7080, quantity = 1 }, cooldown = 82800 },
+	[17564] = { skillLine = 171, reagents = { { itemID = 7080, quantity = 1 } }, output = { itemID = 12808, quantity = 1 }, cooldown = 82800 },
+	[17565] = { skillLine = 171, reagents = { { itemID = 12803, quantity = 1 } }, output = { itemID = 7076, quantity = 1 }, cooldown = 82800 },
+	[17566] = { skillLine = 171, reagents = { { itemID = 7076, quantity = 1 } }, output = { itemID = 12803, quantity = 1 }, cooldown = 82800 },
 	[17570] = { skillLine = 171, reagents = { { itemID = 8925, quantity = 1 }, { itemID = 10620, quantity = 1 }, { itemID = 13423, quantity = 3 } }, output = { itemID = 13455, quantity = 1 } },
 	[17571] = { skillLine = 171, reagents = { { itemID = 8925, quantity = 1 }, { itemID = 13465, quantity = 2 }, { itemID = 13466, quantity = 2 } }, output = { itemID = 13452, quantity = 1 } },
 	[17572] = { skillLine = 171, reagents = { { itemID = 8925, quantity = 1 }, { itemID = 13466, quantity = 2 }, { itemID = 13467, quantity = 2 } }, output = { itemID = 13462, quantity = 1 } },
@@ -948,7 +950,7 @@ ns.RecipeData = {
 	[18456] = { skillLine = 197, reagents = { { itemID = 9210, quantity = 8 }, { itemID = 12811, quantity = 2 }, { itemID = 13926, quantity = 2 }, { itemID = 14048, quantity = 12 }, { itemID = 14341, quantity = 2 }, { itemID = 14342, quantity = 8 }, { itemID = 249431, quantity = 10 } }, output = { itemID = 14154, quantity = 1 } },
 	[18457] = { skillLine = 197, reagents = { { itemID = 7076, quantity = 8 }, { itemID = 7078, quantity = 8 }, { itemID = 7080, quantity = 8 }, { itemID = 7082, quantity = 8 }, { itemID = 14048, quantity = 12 }, { itemID = 14341, quantity = 2 }, { itemID = 249431, quantity = 10 } }, output = { itemID = 14152, quantity = 1 } },
 	[18458] = { skillLine = 197, reagents = { { itemID = 7078, quantity = 8 }, { itemID = 12662, quantity = 20 }, { itemID = 12808, quantity = 8 }, { itemID = 14048, quantity = 12 }, { itemID = 14256, quantity = 40 }, { itemID = 14341, quantity = 2 }, { itemID = 249431, quantity = 10 } }, output = { itemID = 14153, quantity = 1 } },
-	[18560] = { skillLine = 197, reagents = { { itemID = 14256, quantity = 2 } }, output = { itemID = 14342, quantity = 1 } },
+	[18560] = { skillLine = 197, reagents = { { itemID = 14256, quantity = 2 } }, output = { itemID = 14342, quantity = 1 }, cooldown = 342000 },
 	[18629] = { skillLine = 129, reagents = { { itemID = 14047, quantity = 1 } }, output = { itemID = 14529, quantity = 1 } },
 	[18630] = { skillLine = 129, reagents = { { itemID = 14047, quantity = 2 } }, output = { itemID = 14530, quantity = 1 } },
 	[19047] = { skillLine = 165, reagents = { { itemID = 8171, quantity = 1 }, { itemID = 15409, quantity = 1 } }, output = { itemID = 15407, quantity = 2 } },
@@ -1082,7 +1084,7 @@ ns.RecipeData = {
 	[21943] = { skillLine = 165, reagents = { { itemID = 4234, quantity = 8 }, { itemID = 4291, quantity = 1 }, { itemID = 7067, quantity = 4 } }, output = { itemID = 17721, quantity = 1 } },
 	[21945] = { skillLine = 197, reagents = { { itemID = 2605, quantity = 4 }, { itemID = 4291, quantity = 1 }, { itemID = 4305, quantity = 5 } }, output = { itemID = 17723, quantity = 1 } },
 	[22331] = { skillLine = 165, reagents = { { itemID = 4304, quantity = 6 } }, output = { itemID = 8170, quantity = 1 } },
-	[22430] = { skillLine = 171, reagents = { { itemID = 15410, quantity = 1 } }, output = { itemID = 17967, quantity = 1 } },
+	[22430] = { skillLine = 171, reagents = { { itemID = 15410, quantity = 1 } }, output = { itemID = 17967, quantity = 1 }, cooldown = 7200 },
 	[22480] = { skillLine = 185, reagents = { { itemID = 3713, quantity = 1 }, { itemID = 12208, quantity = 1 } }, output = { itemID = 18045, quantity = 1 } },
 	[22704] = { skillLine = 202, reagents = { { itemID = 7067, quantity = 2 }, { itemID = 7068, quantity = 1 }, { itemID = 7191, quantity = 1 }, { itemID = 8170, quantity = 4 }, { itemID = 12359, quantity = 12 } }, output = { itemID = 18232, quantity = 1 } },
 	[22711] = { skillLine = 165, reagents = { { itemID = 1210, quantity = 4 }, { itemID = 4236, quantity = 2 }, { itemID = 4304, quantity = 6 }, { itemID = 7428, quantity = 8 }, { itemID = 7971, quantity = 2 }, { itemID = 8343, quantity = 1 } }, output = { itemID = 18238, quantity = 1 } },
@@ -1221,7 +1223,7 @@ ns.RecipeData = {
 	[25128] = { skillLine = 333, reagents = { { itemID = 4625, quantity = 2 }, { itemID = 8925, quantity = 1 }, { itemID = 16204, quantity = 3 } }, output = { itemID = 20750, quantity = 1 } },
 	[25129] = { skillLine = 333, reagents = { { itemID = 4625, quantity = 3 }, { itemID = 14344, quantity = 2 }, { itemID = 18256, quantity = 1 } }, output = { itemID = 20749, quantity = 1 } },
 	[25130] = { skillLine = 333, reagents = { { itemID = 8831, quantity = 3 }, { itemID = 14344, quantity = 2 }, { itemID = 18256, quantity = 1 } }, output = { itemID = 20748, quantity = 1 } },
-	[25146] = { skillLine = 171, reagents = { { itemID = 7077, quantity = 1 } }, output = { itemID = 7068, quantity = 3 } },
+	[25146] = { skillLine = 171, reagents = { { itemID = 7077, quantity = 1 } }, output = { itemID = 7068, quantity = 3 }, cooldown = 600 },
 	[25347] = { skillLine = 40, reagents = { { itemID = 5173, quantity = 7 }, { itemID = 8925, quantity = 1 } }, output = { itemID = 20844, quantity = 1 } },
 	[25659] = { skillLine = 185, reagents = { { itemID = 2692, quantity = 1 }, { itemID = 8150, quantity = 1 }, { itemID = 9061, quantity = 1 }, { itemID = 21024, quantity = 1 } }, output = { itemID = 21023, quantity = 5 } },
 	[25704] = { skillLine = 185, reagents = { { itemID = 2678, quantity = 1 }, { itemID = 21071, quantity = 1 } }, output = { itemID = 21072, quantity = 1 } },
@@ -2504,7 +2506,7 @@ ns.RecipeData = {
 	[1308185] = { skillLine = 202, reagents = { { itemID = 4234, quantity = 8 }, { itemID = 4389, quantity = 1 }, { itemID = 5507, quantity = 1 } }, output = { itemID = 280312, quantity = 1 } },
 	[1308186] = { skillLine = 202, reagents = { { itemID = 3860, quantity = 2 }, { itemID = 4389, quantity = 1 }, { itemID = 5507, quantity = 1 } }, output = { itemID = 280313, quantity = 1 } },
 	[1317270] = { skillLine = 202, reagents = { { itemID = 12359, quantity = 1 }, { itemID = 14047, quantity = 2 }, { itemID = 15992, quantity = 3 }, { itemID = 18631, quantity = 1 } }, output = { itemID = 284869, quantity = 3 } },
-	[1317279] = { skillLine = 171, reagents = { { itemID = 248819, quantity = 1 }, { itemID = 251291, quantity = 1 } }, output = { itemID = 251290, quantity = 1 } },
+	[1317279] = { skillLine = 171, reagents = { { itemID = 248819, quantity = 1 }, { itemID = 251291, quantity = 1 } }, output = { itemID = 251290, quantity = 1 }, cooldown = 169200 },
 	[1317958] = { skillLine = 202, reagents = { { itemID = 2318, quantity = 6 }, { itemID = 4359, quantity = 4 }, { itemID = 4360, quantity = 20 } }, output = { itemID = 285275, quantity = 1 } },
 	[1317959] = { skillLine = 202, reagents = { { itemID = 2319, quantity = 6 }, { itemID = 4375, quantity = 1 }, { itemID = 4380, quantity = 20 } }, output = { itemID = 285276, quantity = 1 } },
 	[1317960] = { skillLine = 202, reagents = { { itemID = 4304, quantity = 6 }, { itemID = 4389, quantity = 1 }, { itemID = 4394, quantity = 20 } }, output = { itemID = 285277, quantity = 1 } },

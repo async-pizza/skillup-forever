@@ -122,6 +122,24 @@ def reagents_by_spell(ids, rows):
     return result
 
 
+def cooldowns_by_spell(ids, rows):
+    """[recipe spell] = cooldown in whole seconds: the longer recovery on its base-difficulty row."""
+    result = {}
+    for row in rows:
+        if int(row["DifficultyID"]) != 0:
+            continue
+        spell = int(row["SpellID"])
+        if spell not in ids:
+            continue
+        milliseconds = max(int(row["RecoveryTime"]), int(row["CategoryRecoveryTime"]))
+        if milliseconds <= 0:
+            continue
+        seconds = milliseconds // 1000
+        if seconds > 0:
+            put_unique(result, spell, seconds, "cooldown")
+    return result
+
+
 def output_of(spell, rows):
     if not rows:
         raise ValueError(f"Recipe {spell}: no effects to resolve output")
@@ -337,11 +355,13 @@ def generate(
     item_effect_rows,
     effect_link_rows,
     interrupt_rows,
+    cooldown_rows,
 ):
     member = memberships(ids, ability_rows, skill_rows)
     parents = {int(row["ID"]): int(row["ParentSkillLineID"]) for row in skill_rows}
     lines = {spell: next(iter(sids)) for spell, sids in member.items() if len(sids) == 1}
     reagents = reagents_by_spell(ids, reagent_rows)
+    cooldowns = cooldowns_by_spell(ids, cooldown_rows)
     effects = defaultdict(dict)
     for row in effect_rows:
         spell = int(row["SpellID"])
@@ -350,11 +370,16 @@ def generate(
     recipes = {}
     for spell in sorted(ids):
         if spell in lines and reagents.get(spell) is not None:
-            recipes[spell] = (lines[spell], reagents[spell], output_of(spell, list(effects[spell].values())))
+            recipes[spell] = (
+                lines[spell],
+                reagents[spell],
+                output_of(spell, list(effects[spell].values())),
+                cooldowns.get(spell),
+            )
     if not recipes:
         raise ValueError("No resolved recipes; leaving existing output untouched")
 
-    output_ids = {output[0] for _, _, output in recipes.values() if output is not False}
+    output_ids = {output[0] for _, _, output, _ in recipes.values() if output is not False}
     sell, sparse = {}, {}
     for row in item_rows:
         item = int(row["ID"])
@@ -435,10 +460,10 @@ def generate(
         "recipes": len(recipes),
         "omitted_reagents": len(ids) - len(recipes),
         "multi_profession": len(ids) - len(lines),
-        "reagent_entries": sum(len(r) for _, r, _ in recipes.values()),
-        "distinct_reagents": len({item for _, r, _ in recipes.values() for item, _ in r}),
-        "item_outputs": sum(o is not False for _, _, o in recipes.values()),
-        "non_item_outputs": sum(o is False for _, _, o in recipes.values()),
+        "reagent_entries": sum(len(r) for _, r, _, _ in recipes.values()),
+        "distinct_reagents": len({item for _, r, _, _ in recipes.values() for item, _ in r}),
+        "item_outputs": sum(o is not False for _, _, o, _ in recipes.values()),
+        "non_item_outputs": sum(o is False for _, _, o, _ in recipes.values()),
         "sell_prices": len(sell),
         "missing_output_items": len(missing_items),
         "gear_items": len(gear),
@@ -467,7 +492,9 @@ def render(recipes, sell, gear, scrolls, names, professions, books, buffs, buff_
         "-- luacheck: ignore 631",  # Deliberately compact generated rows.
         f"-- Source: wago.tools DB2, wow_classic_beta {BUILD}, {SOURCE_DATE}.",
         f"-- DB2: https://wago.tools/db2/SpellReagents/csv?build={BUILD}",
-        "-- SkillLineAbility, SkillLine, SpellEffect, Item, ItemSparse, SpellName: same source and build.",
+        "-- SkillLineAbility, SkillLine, SpellEffect, Item, ItemSparse, SpellName, SpellCooldowns:",
+        "-- same source and build. cooldown is the longer of SpellCooldowns RecoveryTime and CategoryRecoveryTime,",
+        "-- in whole seconds, on the base-difficulty row.",
         "-- Threshold recipe spell IDs only; skillLine is the parent profession ID.",
         "-- Output quantity is mean yield; false is verified non-item output. Missing recipes are unknown.",
         "-- Trainer names use the source locale (enUS); false means ambiguous within the profession.",
@@ -477,10 +504,13 @@ def render(recipes, sell, gear, scrolls, names, professions, books, buffs, buff_
         "-- stylua: ignore",
         "ns.RecipeData = {",
     ]
-    for spell, (skill, reagents, output) in sorted(recipes.items()):
+    for spell, (skill, reagents, output, cooldown) in sorted(recipes.items()):
         reagent_text = ", ".join(f"{{ itemID = {item}, quantity = {quantity} }}" for item, quantity in reagents)
         out = "false" if output is False else f"{{ itemID = {output[0]}, quantity = {output[1]:g} }}"
-        lines.append(f"\t[{spell}] = {{ skillLine = {skill}, reagents = {{ {reagent_text} }}, output = {out} }},")
+        cooldown_text = f", cooldown = {cooldown}" if cooldown else ""
+        lines.append(
+            f"\t[{spell}] = {{ skillLine = {skill}, reagents = {{ {reagent_text} }}, output = {out}{cooldown_text} }},"
+        )
     lines.extend(
         [
             "}",
@@ -639,6 +669,11 @@ def main():
         db2("ItemEffect", ("ID", "TriggerType", "Charges", "SpellID"), **options),
         db2("ItemXItemEffect", ("ID", "ItemID", "ItemEffectID"), **options),
         db2("SpellInterrupts", ("SpellID", "DifficultyID", "AuraInterruptFlags_0"), **options),
+        db2(
+            "SpellCooldowns",
+            ("SpellID", "DifficultyID", "RecoveryTime", "CategoryRecoveryTime"),
+            **options,
+        ),
     )
     content = render(recipes, sell, gear, scrolls, names, professions, books, buffs, buff_row_effects, stats, abilities)
     OUTPUT.write_text(content, encoding="utf-8")

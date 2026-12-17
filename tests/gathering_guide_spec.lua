@@ -55,6 +55,9 @@ local function MenuButtons()
 		local button = { text = text, action = action, buttons = {} }
 		function button.CreateButton() end
 		function button.SetScrollMode() end
+		function button:SetTooltip(callback)
+			self.tooltip = callback
+		end
 		root.buttons[#root.buttons + 1] = button
 		return button
 	end

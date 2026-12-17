@@ -74,6 +74,18 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
   `diagnostics.globals`. A scalar `select(...)` in last position is parenthesized or carries `-- multi-value: reason`.
 - Before cleanup, dead-code or refactoring work, read the live roots and settled shapes in `.sloppatrol/instructions.md`.
 
+## Client flavours
+
+SkillUp ships for WoW: Forever only (`## Interface: 16001`); no other flavour gets a TOC. Three things tie it to Forever,
+and dropping any of them would be a fork or a feature cut:
+
+- It needs ForeverCore, which itself ships only a Forever TOC.
+- Every number it shows comes from `Data/*.lua`, generated from the Forever client's DB2 tables (one build pin) and
+  Forever's own trainer, node and recipe changes; other flavours have different recipe sets and thresholds.
+- Its pages draw inside Forever's Professions window (`ProfessionsFrame` and its schematic form, in `UI/`). Classic
+  Era and the other classic clients use the older `TradeSkillFrame`, and retail's Professions window lists retail's
+  recipes, for which no data is bundled.
+
 ## Core flows
 
 The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to

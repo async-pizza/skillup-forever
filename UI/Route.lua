@@ -199,6 +199,14 @@ local function CraftTooltip(tooltip, profession, craft)
 	end
 	AddBands(tooltip, profession, recipeID)
 	AddToolLines(tooltip, recipeID)
+	if craft.cooldown then
+		AddLine(tooltip, L["Cooldown"], SecondsToTime(craft.cooldown))
+		local remaining = ns.Readable(C_TradeSkillUI.GetRecipeCooldown(recipeID))
+		if type(remaining) == "number" and remaining > 0 then
+			AddLine(tooltip, L["Cooldown remaining"], SecondsToTime(remaining))
+		end
+		GameTooltip_AddNormalLine(tooltip, L["One craft per cooldown."])
+	end
 	GameTooltip_AddBlankLineToTooltip(tooltip)
 	AddReagentLines(tooltip, recipeID, craft.crafts)
 	AddLine(tooltip, L["Cost"], Money(ns.StepCost(recipeID, craft.crafts, craft)))

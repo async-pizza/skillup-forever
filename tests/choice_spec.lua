@@ -190,6 +190,9 @@ equal(#ns.SkippedRecipes(171), 0, "and another profession none")
 local function MenuDescription()
 	local description = { buttons = {} }
 	function description.CreateTitle() end
+	function description:SetTooltip(callback)
+		self.tooltip = callback
+	end
 	function description.SetScrollMode(_, extent)
 		description.scrollExtent = extent
 	end

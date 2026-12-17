@@ -842,6 +842,14 @@ function ns.RecipeOutput(recipeID)
 	return recipe and recipe.output or nil
 end
 
+-- A recipe's cooldown in seconds from the bundled data; nil when it has none.
+---@param recipeID integer
+---@return number?
+function ns.RecipeCooldown(recipeID)
+	local recipe = ns.RecipeData and ns.RecipeData[recipeID]
+	return recipe and recipe.cooldown
+end
+
 local function ReagentIndex()
 	if not reagentIndex and ns.RecipeData then
 		local built = ns.Model.BuildReagentIndex(ns.RecipeData)

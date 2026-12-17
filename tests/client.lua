@@ -285,6 +285,7 @@ function Client.load(options)
 		recipeItemLevelMin = 0,
 		recipeItemLevelMax = 0,
 		craftable = 999, -- what C_TradeSkillUI.GetCraftableCount answers
+		cooldowns = {}, -- [recipeID] = seconds left on its cooldown, nil when ready
 		auction = {}, -- [itemID] = copper, as Auctionator last saw it
 		auctionAge = 0, -- whole days
 		auctionAutoscan = nil, -- Auctionator's "scan when the auction house opens" option
@@ -1393,6 +1394,9 @@ function Client.load(options)
 		GetCraftableCount = function()
 			return c.craftable
 		end,
+		GetRecipeCooldown = function(recipeID)
+			return c.cooldowns[recipeID]
+		end,
 		-- The client's own name for a profession's skill line, nil for one it does not know.
 		GetTradeSkillDisplayName = function(skillLine)
 			return c.tradeSkillNames[skillLine]
@@ -1974,6 +1978,33 @@ function Client.load(options)
 	c.locale = "enUS"
 	G.GetLocale = function()
 		return c.locale
+	end
+	-- Blizzard_SharedXML/TimeUtil.lua's SecondsToTime default path, with the client's English unit abbreviations.
+	G.SecondsToTime = function(seconds)
+		seconds = math.floor(seconds)
+		local parts = {}
+		local function Add(value, unit)
+			if #parts >= 2 or value <= 0 then
+				return
+			end
+			parts[#parts + 1] = value .. " " .. unit
+		end
+		if seconds >= 86400 then
+			Add(math.floor(seconds / 86400), "day")
+			seconds = seconds % 86400
+		end
+		if #parts < 2 and seconds >= 3600 then
+			Add(math.floor(seconds / 3600), "hr")
+			seconds = seconds % 3600
+		end
+		if #parts < 2 and seconds >= 60 then
+			Add(math.floor(seconds / 60), "min")
+			seconds = seconds % 60
+		end
+		if #parts < 2 and seconds > 0 then
+			Add(seconds, "sec")
+		end
+		return table.concat(parts, " ")
 	end
 	G.UNIT_SKINNABLE_LEATHER = "Skinnable"
 	G.UNIT_SKINNABLE_HERB, G.UNIT_SKINNABLE_ROCK = "Requires Herbalism", "Requires Mining"

@@ -217,7 +217,9 @@ for the two Forever-only nodes. A lock asking no skill (quest plants) is left ou
 by nodes asking different skills within one locale.
 
 The recipe generator joins `SkillLineAbility` to `SpellReagents` and base-difficulty
-`SpellEffect` rows. Reagents are sorted by item ID and repeated slots combined.
+`SpellEffect` rows. A recipe's optional `cooldown` comes from the longer of `SpellCooldowns`
+`RecoveryTime` and `CategoryRecoveryTime` on its base-difficulty row, in whole seconds when above zero.
+Reagents are sorted by item ID and repeated slots combined.
 Missing or unresolved reagent rows are omitted, never converted into free recipes.
 Conflicting memberships, reagent rows, outputs or names fail before replacing the
 generated file. Output quantities are mean yields from `EffectBasePointsF`; zero

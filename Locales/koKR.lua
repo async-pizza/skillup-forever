@@ -605,3 +605,8 @@ L["The list keeps the game's own order while the gamepad interface is on."] =
 L["Sort the game's own rows (beta)"] = "게임 기본 행 정렬 (베타)" -- mt
 L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
 	"목록을 교체하는 대신 게임의 제조법 행을 직접 이동하여 전문 기술 창 옆에서 은행이 열려도 가방 아이템을 계속 사용할 수 있도록 합니다. 제조법이 있는 분류가 접혀 있는 동안에는 정렬을 일시 중지합니다. /reload 후 적용됩니다." -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	'SkillUp의 경로 페이지에서 "추적" 상자를 선택해 다시 추적하세요.' -- mt
+L["Cooldown"] = "재사용 대기시간" -- mt
+L["Cooldown remaining"] = "남은 재사용 대기시간" -- mt
+L["One craft per cooldown."] = "재사용 대기시간마다 한 번 제작합니다." -- mt

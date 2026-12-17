@@ -475,6 +475,7 @@ local function Snapshot(profession, target, known)
 				value = value and value.copper or nil,
 				preference = ns.PinPreference(recipeID),
 				skillUps = ns.RecipeSkillUps and ns.RecipeSkillUps(recipeID) or 1,
+				cooldown = ns.RecipeCooldown and ns.RecipeCooldown(recipeID),
 			}
 			if UsesHeldSubcraft(snapshot, reagents, netCost, subcraftCache) then
 				ns.Model.MarkSubcraftHeld(recipe)
@@ -627,6 +628,7 @@ local function Trainable(profession, snapshot)
 					preference = ns.PinPreference(recipeID),
 					fee = training[1],
 					skillUps = ns.RecipeSkillUps and ns.RecipeSkillUps(recipeID) or 1,
+					cooldown = ns.RecipeCooldown and ns.RecipeCooldown(recipeID),
 				}
 				if UsesHeldSubcraft(snapshot, reagents, netCost, subcraftCache) then
 					ns.Model.MarkSubcraftHeld(service)
@@ -1446,6 +1448,7 @@ local function Finish(profession, target, route)
 			points = segment.toSkill - segment.fromSkill,
 			skillUps = segment.skillUps or 1,
 			color = ns.Model.Color(ns.Model.Get(segment.recipeID), segment.fromSkill),
+			cooldown = ns.RecipeCooldown and ns.RecipeCooldown(segment.recipeID),
 			station = ns.RecipeStation and ns.RecipeStation(segment.recipeID) or nil,
 			subcrafts = part.subcrafts,
 			raw = part.raw,
@@ -2226,6 +2229,7 @@ function ns.BestTraining(profession, known, offers)
 				preference = ns.PinPreference(offer.recipeID),
 				skillUps = ns.RecipeSkillUps and ns.RecipeSkillUps(offer.recipeID) or 1,
 				fee = offer.fee,
+				cooldown = ns.RecipeCooldown and ns.RecipeCooldown(offer.recipeID),
 			}
 			if UsesHeldSubcraft(snapshot, reagents, netCost, subcraftCache) then
 				ns.Model.MarkSubcraftHeld(service)

@@ -1201,8 +1201,12 @@ local function TrackerMenu(target, menu)
 	menu:Open(L["Open"], function()
 		return ns.OpenRoute(block.id)
 	end)
-	menu:End(L["Stop tracking"], function()
+	local stop = menu:End(L["Stop tracking"], function()
 		ns.SetTrackedByPlayer(block.id, false)
+	end)
+	stop:SetTooltip(function(tooltip)
+		tooltip:SetText(L["Stop tracking"], 1, 1, 1)
+		tooltip:AddLine(L["Track it again with the Track box on SkillUp's route page."], nil, nil, nil, true)
 	end)
 end
 

@@ -36,6 +36,9 @@ guarded("the reagent tracker shares its show switch and opens the target profess
 			if kind == "Open" then
 				open = action
 			end
+			return {
+				SetTooltip = function() end,
+			}
 		end
 	end
 	sim.run(function()

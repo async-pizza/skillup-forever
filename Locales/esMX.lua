@@ -598,3 +598,8 @@ L["The list keeps the game's own order while the gamepad interface is on."] =
 L["Sort the game's own rows (beta)"] = "Ordenar las filas propias del juego (beta)" -- mt
 L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
 	"Mueve las filas de recetas propias del juego en lugar de reemplazar la lista, pensado para que los objetos de las bolsas sigan pudiendo usarse cuando el banco se abre junto a Profesiones. Pausa el ordenamiento mientras alguna categoría con recetas esté contraída. Surte efecto tras /reload." -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	'Vuélvelo a seguir con la casilla "Seguir" en la página "Ruta" de SkillUp.' -- mt
+L["Cooldown"] = "Reutilización" -- mt
+L["Cooldown remaining"] = "Reutilización restante" -- mt
+L["One craft per cooldown."] = "Una creación por reutilización." -- mt

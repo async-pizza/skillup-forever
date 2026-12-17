@@ -590,6 +590,14 @@ function C_TradeSkillUI.GetOnlyShowSkillUpRecipes() end
 ---@return number? maximum
 function C_TradeSkillUI.GetRecipeItemLevelFilter() end
 
+-- The recipe's remaining cooldown in seconds, then whether it is a day cooldown, its charges and their maximum.
+---@param recipeID integer
+---@return number? cooldown
+---@return boolean? isDayCooldown
+---@return number? charges
+---@return number? maxCharges
+function C_TradeSkillUI.GetRecipeCooldown(recipeID) end
+
 -- Native recipe-row favorite menu labels, also used by Blizzard_ProfessionsRecipeList.lua.
 ---@type string
 BATTLE_PET_FAVORITE = nil

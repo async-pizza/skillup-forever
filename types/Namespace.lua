@@ -81,6 +81,7 @@
 ---@field LiveSchematicsArrived fun(recipeIDs: integer[]): boolean
 ---@field Reagents fun(recipeID: integer): SkillUpReagent[]?
 ---@field RecipeOutput fun(recipeID: integer): SkillUpRecipeOutput?
+---@field RecipeCooldown fun(recipeID: integer): number?
 ---@field UsedIn fun(itemID: integer): integer[]
 ---@field CraftCost fun(recipeID: integer): number?, SkillUpValue?, number?
 ---@field CraftSaleValues fun(recipeID: integer): SkillUpSaleValues
@@ -417,6 +418,7 @@ SkillUpForeverDB = nil
 
 ---@class SkillUpRecipe : SkillUpSchematic
 ---@field skillLine integer
+---@field cooldown? number Seconds between crafts for a recipe with a cooldown.
 
 ---@class SkillUpSchematic
 ---@field reagents SkillUpReagent[]
@@ -458,6 +460,7 @@ SkillUpForeverDB = nil
 ---@field reagents? SkillUpPricedReagent[] Its reagents, priced to buy and to use from the bags.
 ---@field value? number What one craft's output sells for, as CraftCost reports it.
 ---@field preference? integer Most recently pinned recipe wins.
+---@field cooldown? number Seconds between crafts for a recipe with a cooldown.
 ---@field skillUps? integer Skill points one craft grants, from the client.
 
 -- A reagent a learned recipe makes for less than it costs to buy, as its own craft step.
@@ -517,6 +520,7 @@ SkillUpForeverDB = nil
 ---@field from number
 ---@field to number
 ---@field crafts number
+---@field cooldown? number Seconds between crafts for a recipe with a cooldown.
 ---@field points number Skill points the step reaches.
 ---@field skillUps integer Skill points one craft grants.
 ---@field color string The recipe's colour where the craft starts.
