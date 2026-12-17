@@ -1,10 +1,10 @@
 {
-  "input_digest": "81185be726c9d239dadfff20cbcd1333b179f41a2579ef9bee19602f63253174",
-  "runtime_sha256": "81185be726c9d239dadfff20cbcd1333b179f41a2579ef9bee19602f63253174",
-  "candidate": "bb379675b971e35f12c1fd3c56037ca474313d60b755ee6e34f7cdebff09ff3c",
-  "client_build": "1.60.1.70959 (Interface 16001)",
+  "input_digest": "8d4e7c722c7f0caf175b67a493a89215d4b4443f9e31b89b7dd735b4323ae967",
+  "runtime_sha256": "8d4e7c722c7f0caf175b67a493a89215d4b4443f9e31b89b7dd735b4323ae967",
+  "candidate": "5d2c7170d36d502a9225be5016be38c438f80cde6bdb6b40504d63014a799fb9",
+  "client_build": "1.60.1.71427 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "5199529ead52260efc1dbab96c16383ac3f097a5",
+  "source_commit": "4aba248ce4f5fbdf8ce1f4121de8844d9dae48df",
   "flows": [
     {
       "name": "settings",
@@ -18,21 +18,25 @@
       "steps": [
         "/cast Cooking"
       ],
-      "click": [
-        748,
-        505
+      "inputs": [
+        {
+          "click": [
+            748,
+            505
+          ]
+        }
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/a2f742c48cd87d874025745aafa21b0c/raw/725122ecaaa44416e47b10d3fe38dbd949412c6c/1-settings.png",
-      "sha256": "e41936f7f4444e081aae86d5f2692f3c38bc037b6591fa361098ae7c98548c23"
+      "url": "https://gist.githubusercontent.com/cjber/16fe89b3b039667bb428366f859b2c4b/raw/c88c7b93c5eeb5ece5992c0b5fcf4f3126009818/1-settings.png",
+      "sha256": "7fa73aceccbe7e82ece0b738f02c962243b83c7c0619faa6ca544f55dd786167"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/a2f742c48cd87d874025745aafa21b0c/raw/725122ecaaa44416e47b10d3fe38dbd949412c6c/2-route.png",
-      "sha256": "e1d85c4cf1f292ca69c6831d69501c0c0348e697eb316918ef21041b6d06bf36"
+      "url": "https://gist.githubusercontent.com/cjber/16fe89b3b039667bb428366f859b2c4b/raw/c88c7b93c5eeb5ece5992c0b5fcf4f3126009818/2-route.png",
+      "sha256": "ad7046dcf0244ac42c3444d021488f7cd285b12e72c10bbc5243c5a67d67ecc5"
     }
   ]
 }
