@@ -2,16 +2,16 @@ SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in th
 
 **Known limitations**
 
-- Recipe colours come from the game, but a recipe you have not seen yet uses bundled thresholds that can be slightly off.
+- Recipe colours come from the game, but a recipe you have not seen yet uses built-in colour ranges that can be slightly off.
 - Drop chances, and trainer fees and requirements until you visit, come from Classic databases.
 - Gathering nodes and corpses have no colour in the game, so theirs is an estimate.
 - Skill-up estimates include gear bonuses; whether the game counts them is unconfirmed.
-- Some Demonsage may show no required skill, as one of its two objects lists none.
 - With the gamepad interface on, the recipe list keeps the game's own order.
-- Sorting, filtering or showing unlearned recipes can block bag right-clicks when the bank opens beside Professions (close Professions first) and your free first bank tab (/reload clears it). The beta setting **Sort the game's own rows** aims to avoid this.
-- Herb and ore tooltips need object IDs to show skill requirements in Brazilian Portuguese. Demonsage and Heavy Thorium Vein need IDs outside English.
+- Sorting, filtering or showing unlearned recipes can block right-clicking bag items if the bank opens beside Professions, so close Professions first. It can block your free first bank tab; type /reload. The beta setting **Sort the game's own rows** aims to avoid this.
+- Some Demonsage may show no required skill.
+- Herb and ore tooltips show no skill requirements in Brazilian Portuguese; Demonsage and Heavy Thorium Vein show none outside English.
 - Prices need an auction scan or a price addon; until then, steps show a price unknown.
-- Optional Working Overtime estimate adds 4% of the base chance per rank. Rank five fits 408 logged crafts; lower ranks are extrapolated.
+- **Include Working Overtime estimate** is off by default and adds the Legacy talent's 4% of the base chance per rank; rank five fits 408 crafts, lower ranks are estimated.
 - Two tracked professions that share reagents can count the same bag items twice in the shopping list.
 
 ![Leatherworking levelling from 48 to 60](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/demo.gif)

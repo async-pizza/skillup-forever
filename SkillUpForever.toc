@@ -1,16 +1,16 @@
 ## Interface: 16001
 ## X-Forever-Core: v1.18.13
 ## Title: SkillUp Forever
-## Notes: Required skill, colour thresholds and skill-up chance for every recipe in the Professions window.
-## Notes-deDE: Benötigte Fertigkeit, Farbschwellen und Chance auf Fertigkeitspunkt für jedes Rezept im Berufsfenster.
-## Notes-esES: Habilidad requerida, umbrales de color y probabilidad de subida para cada receta en la ventana de profesiones.
-## Notes-esMX: Habilidad requerida, umbrales de color y probabilidad de subida para cada receta en la ventana de profesiones.
-## Notes-frFR: Compétence requise, seuils de couleur et chance de gain pour chaque recette dans la fenêtre des métiers.
-## Notes-koKR: 전문 기술 창의 모든 제조법에 요구 숙련도, 색상 구간, 숙련도 상승 확률을 표시합니다.
-## Notes-ptBR: Perícia necessária, limiares de cor e chance de ponto de perícia para cada receita na janela de profissões.
-## Notes-ruRU: Требуемый навык, цветовые пороги и шанс повышения навыка для каждого рецепта в окне профессий.
-## Notes-zhCN: 在专业窗口中为每个配方显示所需技能、颜色分界点和技能提升几率。
-## Notes-zhTW: 在專業技能視窗中為每個配方顯示所需技能、顏色分界點和技能提升機率。
+## Notes: Shows skill-up chances, costs and colour thresholds in the Professions window, with levelling routes and shopping lists.
+## Notes-deDE: Zeigt Chancen auf Fertigkeitspunkte, Kosten und Farbschwellen im Berufsfenster, mit Levelrouten und Einkaufslisten.
+## Notes-esES: Muestra probabilidades de subida, costes y umbrales de color en la ventana de profesiones, con rutas de nivelación y listas de compra.
+## Notes-esMX: Muestra probabilidades de subida, costos y umbrales de color en la ventana de profesiones, con rutas de nivelación y listas de compras.
+## Notes-frFR: Affiche les chances de gain, les coûts et les seuils de couleur dans la fenêtre des métiers, avec des itinéraires de progression et des listes d'achats.
+## Notes-koKR: 전문 기술 창에 숙련도 상승 확률, 비용, 색상 구간을 표시하고 숙련도 육성 경로와 쇼핑 목록을 제공합니다.
+## Notes-ptBR: Mostra chances de ponto de perícia, custos e limiares de cor na janela de profissões, com rotas de evolução e listas de compras.
+## Notes-ruRU: Показывает шанс повышения навыка, стоимость и цветовые пороги в окне профессий, а также маршруты прокачки и списки покупок.
+## Notes-zhCN: 在专业窗口中显示技能提升几率、成本和颜色分界点，并提供升级路线和购物清单。
+## Notes-zhTW: 在專業技能視窗中顯示技能提升機率、成本和顏色分界點，並提供升級路線和購物清單。
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Professions
