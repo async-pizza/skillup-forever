@@ -29,16 +29,19 @@ SPONSOR = (
 )
 AI_LINE = "Built with AI assistance."
 # The line under the gallery says what the images are: generated previews, real client captures, a captured lead
-# followed by previews, which it names one by one, or a generated lead followed by captures.
+# followed by previews, which it names one by one, a generated lead followed by captures, or any other mix, where
+# each caption opens with what its image is.
 CAPTION_LINE = re.compile(
     r"These images are generated previews of the .+ UI\."
     r"|These images are captures from the game client\."
     r"|The first image is an in-game capture\. The (?P<previews>.+) images are generated previews of the .+ UI\."
     r"|The first image is a (?P<preview_lead>generated preview) of the .+ UI\."
     r" The others are captures from the game client\."
+    r"|Each caption says whether its image is a (?P<per_caption>capture from the game client or a generated preview)"
+    r" of the .+ UI\."
 )
 CAPTURED = "Captured in game: "  # opens the lead's caption on a page that mixes the two
-PREVIEW = "Generated preview: "  # opens a generated lead's caption on a page whose other images are captures
+PREVIEW = "Generated preview: "  # opens a generated image's caption on a page that mixes the two
 FAMILY = re.compile(r"<!-- forever-family:start -->.*?<!-- forever-family:end -->", re.DOTALL)
 FAMILY_TOKEN = "<!-- forever-family -->"
 CREDITS = re.compile(rf"{re.escape(CREDITS_START)}.*?{re.escape(CREDITS_END)}", re.DOTALL)
@@ -177,6 +180,11 @@ def check(root: Path) -> list[str]:
             problems.append(f"{FILE}: the images line names {named} generated previews; the page has {len(shots) - 1}")
     if line and line["preview_lead"] and shots and not lead_caption.startswith(PREVIEW):
         problems.append(f"{FILE}: the images line calls the lead a preview; open its caption with {PREVIEW!r}")
+    if line and line["per_caption"]:
+        for i, match in shots:
+            caption = blocks[i + 1] if i + 1 < len(blocks) else ""
+            if not caption.startswith((CAPTURED, PREVIEW)):
+                problems.append(f"{FILE}: open {match[2]}'s caption with {CAPTURED!r} or {PREVIEW!r}")
     if shots and features is not None and shots[-1][0] > features:
         problems.append(f"{FILE}: every screenshot goes above `## Features`")
 
