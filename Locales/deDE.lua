@@ -4,8 +4,8 @@ if GetLocale() ~= "deDE" then
 	return
 end
 local L = ns.L
-L["Nightscape Headband is no longer planned before its trainer will teach it."] =
-	"Das Nachtlandschaftsstirnband wird nicht mehr eingeplant, bevor sein Lehrer es beibringt." -- mt
+L["Levelling routes no longer plan dozens of crafts of a recipe with a cooldown, such as a transmute."] =
+	"Routen planen nicht mehr dutzende Herstellungen eines Rezepts mit Abklingzeit, etwa einer Transmutation." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Zeigt Gold neben jedem Rezept. Ausgeschaltet bleiben die Preise im Rezept-Tooltip." -- mt
 L["Show prices on recipe rows"] = "Preise in Rezeptzeilen zeigen" -- mt
