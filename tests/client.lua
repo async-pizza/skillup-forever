@@ -212,6 +212,9 @@ local OPTIONAL_GLOBALS = {
 	AuctionatorFullScanFrame = true,
 	AuctionatorIncrementalScanFrame = true,
 	AuctionatorShoppingFrame = true,
+	-- Addon Gazette: its receiver, present only when Addon Gazette is installed. The generated GazetteProvider.lua, built
+	-- into the package, reads it at load.
+	AddonGazette = true,
 	-- TradeSkillMaster: its public API table, present only when TSM is installed and enabled.
 	TSM_API = true,
 	AuctionDB = true,
