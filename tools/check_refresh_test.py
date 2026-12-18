@@ -97,6 +97,15 @@ class CompareTest(unittest.TestCase):
         )
         self.assertEqual(reports, [])
 
+    def test_a_swapped_reagent_is_reported_not_a_regression(self):
+        old = [{"kind": "craft", "id": 7, "skill": 171, "reagents": [{"i": 18256, "q": 1}, {"i": 13463, "q": 4}]}]
+        new = [{"kind": "craft", "id": 7, "skill": 171, "reagents": [{"i": 8925, "q": 1}, {"i": 13463, "q": 3}]}]
+        regressions, reports, _ = compare(old, new)
+        self.assertEqual(regressions, [])
+        self.assertEqual(
+            reports, ["craft 7: reagents [18256] replaced by [8925]", "craft 7: reagent 13463 quantity 4 -> 3"]
+        )
+
     def test_lost_trainers_ranks_and_quests_are_regressions(self):
         old = [
             {"kind": "trainer_set", "id": 1, "trainers": [223, 1466]},

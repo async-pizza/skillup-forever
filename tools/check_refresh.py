@@ -220,10 +220,18 @@ def compare(old, new):
         elif kind == "craft":
             had_items = {row["i"]: row["q"] for row in was.get("reagents") or ()}
             has_items = {row["i"]: row["q"] for row in now.get("reagents") or ()}
-            for item in sorted(set(had_items) - set(has_items)):
-                regression(kind, key, f"lost reagent {item}")
-            for item in sorted(set(has_items) - set(had_items)):
-                report(f"{text}: gained reagent {item}")
+            lost, gained = sorted(set(had_items) - set(has_items)), sorted(set(has_items) - set(had_items))
+            if len(has_items) < len(had_items):
+                for item in lost:
+                    regression(kind, key, f"lost reagent {item}")
+                for item in gained:
+                    report(f"{text}: gained reagent {item}")
+            elif lost:
+                # The client swapped reagents (Imbued Vial for Crystal Vial): the craft still names as many.
+                report(f"{text}: reagents {lost} replaced by {gained}")
+            else:
+                for item in gained:
+                    report(f"{text}: gained reagent {item}")
             for item in sorted(set(had_items) & set(has_items)):
                 if had_items[item] != has_items[item]:
                     report(f"{text}: reagent {item} quantity {had_items[item]} -> {has_items[item]}")
