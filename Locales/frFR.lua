@@ -5,8 +5,8 @@ if GetLocale() ~= "frFR" then
 	return
 end
 local L = ns.L
-L["Levelling routes no longer plan dozens of crafts of a recipe with a cooldown, such as a transmute."] =
-	"Les itinéraires ne planifient plus des dizaines de fabrications d'une recette avec un temps de recharge, comme une transmutation." -- mt
+L["Mining tooltips now show Forever's skill-up colours."] =
+	"Les infobulles de Minage affichent désormais les couleurs de progression de Forever." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Affiche l'argent à côté de chaque recette. Désactivé, les prix restent dans l'infobulle de la recette." -- mt
 L["Show prices on recipe rows"] = "Afficher les prix sur les lignes de recettes" -- mt

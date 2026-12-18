@@ -4,8 +4,8 @@ if GetLocale() ~= "deDE" then
 	return
 end
 local L = ns.L
-L["Levelling routes no longer plan dozens of crafts of a recipe with a cooldown, such as a transmute."] =
-	"Routen planen nicht mehr dutzende Herstellungen eines Rezepts mit Abklingzeit, etwa einer Transmutation." -- mt
+L["Mining tooltips now show Forever's skill-up colours."] =
+	"Mining-Tooltips zeigen jetzt die Fertigkeitsfarben von Forever." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Zeigt Gold neben jedem Rezept. Ausgeschaltet bleiben die Preise im Rezept-Tooltip." -- mt
 L["Show prices on recipe rows"] = "Preise in Rezeptzeilen zeigen" -- mt

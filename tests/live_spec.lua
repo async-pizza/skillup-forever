@@ -101,6 +101,21 @@ c.live[BANDAGE].requirements[1].met = true
 equal(ns.MissingTool(BANDAGE), nil, "a carried tool is not missing")
 equal(#ns.MissingToolItems(plan), 0, "and does not join the shopping list")
 
+--[[ A recipe the character has not learned reports no tools: the bundled list names them. ]]
+
+local ENCHANT_BRACER, COPPER_ROD, SILVER_ROD = 7418, 6218, 6339
+local unlearnedPlan = { crafts = { { recipeID = ENCHANT_BRACER } } }
+equal(ns.RecipeTools[ENCHANT_BRACER][1][1], COPPER_ROD, "the bundle lists the cheapest rod first")
+local rods = ns.MissingToolItems(unlearnedPlan)
+equal(#rods, 1, "an unlearned recipe's tool joins the shopping list once")
+equal(rods[1], COPPER_ROD, "as the cheapest rod that serves")
+c.bags[SILVER_ROD] = 1
+equal(#ns.MissingToolItems(unlearnedPlan), 0, "a better rod in the bags serves too")
+c.bags[SILVER_ROD] = nil
+c.bags[COPPER_ROD] = 1
+equal(#ns.MissingToolItems(unlearnedPlan), 0, "a held rod is not shopped for")
+c.bags[COPPER_ROD] = nil
+
 --[[ Multi-point crafts. ]]
 
 local c2 = Client.load()

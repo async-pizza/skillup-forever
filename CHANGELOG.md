@@ -10,6 +10,17 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.23.6] - 2026-12-18
+
+### Added
+
+- **The shopping list now includes the tool a planned recipe needs, such as an enchanting rod, even before you learn the recipe.**
+- **The Filter menu sets what crafts count for.** "Count what crafts sell for" is now a submenu of the Professions Filter menu, so the price source changes without opening the settings page.
+
+### Fixed
+
+- **Mining tooltips now show Forever's skill-up colours.** Ore nodes stay yellow 15 skill points longer, as they do in game, including Copper Vein, thanks to zazomazzo for the report and the fix.
+
 ## [1.23.5] - 2026-12-17
 
 ### Fixed

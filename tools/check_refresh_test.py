@@ -184,6 +184,8 @@ class CompareTest(unittest.TestCase):
             {"kind": "scroll", "id": 9, "world": True},
             {"kind": "gather", "id": 2, "skill": 182},
             {"kind": "vendor_price", "id": 2, "price": 40},
+            {"kind": "tool", "id": 3, "tools": [[6218, 6339]]},
+            {"kind": "tool", "id": 4, "tools": [[5956], [7005]]},
             {"kind": "vendor_stock", "id": 2, "stock": [{"npc": 5, "count": 3}]},
             {"kind": "node", "name": "Copper Vein", "skill": 186, "req": 1},
         ]
@@ -194,12 +196,18 @@ class CompareTest(unittest.TestCase):
             {"kind": "scroll", "id": 9, "drops": [{"npc": 12, "chance": 1}]},
             {"kind": "gather", "id": 2, "skill": 186},
             {"kind": "vendor_price", "id": 2, "price": 50},
+            {"kind": "tool", "id": 3, "tools": [[6218, 6339, 11130]]},
+            {"kind": "tool", "id": 4, "tools": [[5956]]},
             {"kind": "vendor_stock", "id": 2, "stock": [{"npc": 5, "count": 2}, {"npc": 6, "count": 1}]},
             {"kind": "node", "name": "Copper Vein", "skill": 186, "req": 65},
         ]
         regressions, reports, reported = compare(old, new)
-        # scroll 9's lost world-drop marking is the one regression; everything else is reported.
-        self.assertEqual([line[2] for line in regressions], ["scroll 9: lost its world-drop marking"])
+        # A tool list that is gone and a lost world-drop marking are the regressions; everything else is reported.
+        self.assertEqual(
+            [line[2] for line in regressions],
+            ["scroll 9: lost its world-drop marking", "tool 4: no longer needs tool 7005"],
+        )
+        self.assertIn("tool 3: tool 6218 stand-ins [6339] -> [6339, 11130]", reports)
         self.assertIn("recipe 1: yellow threshold moved 25 -> 30", reports)
         self.assertIn("trainer_fee 1: required skill 25 -> 30", reports)
         self.assertIn("scroll 7: gained a named drop 10", reports)
@@ -262,6 +270,7 @@ class DumpTest(unittest.TestCase):
             (data / "Vendor.lua").write_bytes(
                 b"local _, ns = ...\nns.VendorPrices = { [765] = 50 }\nns.VendorPatternSides = { [2700] = 'A' }\n"
             )
+            (data / "Tools.lua").write_bytes(b"local _, ns = ...\nns.RecipeTools = { [818] = { { 4471, 99 } } }\n")
             dumped = check_refresh.dump(data)
         self.assertEqual(
             dumped[("recipe", 818)], {"kind": "recipe", "id": 818, "orange": 1, "yellow": 25, "green": 50, "grey": 75}
@@ -270,6 +279,7 @@ class DumpTest(unittest.TestCase):
             dumped[("craft", 818)],
             {"kind": "craft", "id": 818, "skill": 185, "reagents": [{"i": 4470, "q": 1}], "output": "none"},
         )
+        self.assertEqual(dumped[("tool", 818)], {"kind": "tool", "id": 818, "tools": [[4471, 99]]})
         self.assertEqual(dumped[("trainer_set", 818)], {"kind": "trainer_set", "id": 818, "trainers": [223]})
         self.assertEqual(
             dumped[("trainer_rank", 185)], {"kind": "trainer_rank", "id": 185, "ranks": [[150, 500, 50, 0]]}

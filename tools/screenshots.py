@@ -2273,6 +2273,7 @@ def list_options_layers(ui):
             MenuCheckbox("Only buffs for your level", checked=False),
             MenuTitle("Sort recipes"),
             *(MenuRadio(label, selected=label == "Default") for label in SORT_LABELS),
+            MenuButton("Count what crafts sell for", submenu=True),
             MenuButton("Unlearned recipe order", submenu=True),
         ],
     )

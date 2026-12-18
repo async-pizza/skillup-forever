@@ -69,6 +69,7 @@ jobs:
           python3 tools/gen_recipes.py
           python3 tools/gen_trainer.py
           python3 tools/gen_sources.py
+          python3 tools/gen_tools.py
           python3 tools/check_generated.py --offline
       # Every tool version below lives in this checkout's tools/toolchain.json, which the action reads (its manifest
       # input defaults to that file, resolved against the workspace) and installs and verifies each pin from.
@@ -114,9 +115,9 @@ jobs:
           title: "data: profession data for ${{ steps.pins.outputs.moved }}"
           commit-message: "data: profession data for ${{ steps.pins.outputs.moved }}"
           body: |
-            A generator pin moved to its newest upstream: ${{ steps.pins.outputs.moved }}. All five `Data` files are regenerated; `tools/README.md` names each file's sources.
+            A generator pin moved to its newest upstream: ${{ steps.pins.outputs.moved }}. All six `Data` files are regenerated; `tools/README.md` names each file's sources.
 
-            - `Data/Thresholds.lua`, `Data/Recipes.lua` and `Data/Vendor.lua` come from the Forever build's own DB2 tables on wago.tools (skill ranges, reagents, outputs, prices and spell names), with LibPeriodicTable's list of vendor-sold reagents.
+            - `Data/Thresholds.lua`, `Data/Recipes.lua`, `Data/Tools.lua` and `Data/Vendor.lua` come from the Forever build's own DB2 tables on wago.tools (skill ranges, reagents, outputs, prices and spell names), with LibPeriodicTable's list of vendor-sold reagents.
             - `Data/Trainer.lua` and `Data/Sources.lua` hold what QuestieDB and AtlasLoot do not: trainer fees and ranks, which trainer teaches a profession, a scroll's drop chances and which reagents a gathering skill yields. These come from the pinned CMaNGOS classic-db dump, which this workflow never moves, joined to Classic Era's teaching spells and limited to the recipes the Forever build has. Vendors, quests and where NPCs stand are read in game from the player's QuestieDB and AtlasLoot and are not regenerated.
 
             ${{ steps.report.outputs.markdown }}

@@ -40,6 +40,7 @@ CACHE = TOOLS / ".cache"
 KINDS = (
     "recipe",
     "craft",
+    "tool",
     "trainer_fee",
     "trainer_set",
     "trainer_rank",
@@ -70,6 +71,7 @@ GONE = {
     "recipe": "lost its thresholds",
     "recipe_scroll": "lost its teaching scroll",
     "scroll": "lost its drop data",
+    "tool": "lost its required tools",
     "trainer_fee": "lost its trainer row",
     "trainer_rank": "lost its rank trainings",
     "trainer_set": "lost its trainers",
@@ -235,6 +237,16 @@ def compare(old, new):
                     report(f"{text}: output quantity {had_out['q']} -> {has_out['q']}")
             if was.get("skill") != now.get("skill"):
                 report(f"{text}: profession line {was.get('skill')} -> {now.get('skill')}")
+        elif kind == "tool":
+            had_tools = {tuple(tool)[0]: tool for tool in was.get("tools") or ()}
+            has_tools = {tuple(tool)[0]: tool for tool in now.get("tools") or ()}
+            for cheapest in sorted(set(had_tools) - set(has_tools)):
+                regression(kind, key, f"no longer needs tool {cheapest}")
+            for cheapest in sorted(set(has_tools) - set(had_tools)):
+                report(f"{text}: now needs tool {cheapest}")
+            for cheapest in sorted(set(had_tools) & set(has_tools)):
+                if had_tools[cheapest] != has_tools[cheapest]:
+                    report(f"{text}: tool {cheapest} stand-ins {had_tools[cheapest][1:]} -> {has_tools[cheapest][1:]}")
         elif kind == "trainer_fee":
             had_fee, has_fee = was.get("fee") or 0, now.get("fee") or 0
             if had_fee > 0 and has_fee == 0:

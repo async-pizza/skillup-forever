@@ -4,8 +4,8 @@ if GetLocale() ~= "koKR" then
 	return
 end
 local L = ns.L
-L["Levelling routes no longer plan dozens of crafts of a recipe with a cooldown, such as a transmute."] =
-	"경로가 변환처럼 재사용 대기시간이 있는 제조법을 수십 번 제작하도록 계획하지 않습니다." -- mt
+L["Mining tooltips now show Forever's skill-up colours."] =
+	"채광 툴팁이 이제 Forever의 숙련도 색상을 표시합니다." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"각 제조법 옆에 금액을 표시합니다. 끄면 가격은 제조법 툴팁에만 표시됩니다." -- mt
 L["Show prices on recipe rows"] = "제조법 줄에 가격 표시" -- mt

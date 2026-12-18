@@ -643,6 +643,15 @@ local function AddFilterMenu(owner, rootDescription)
 			return MenuResponse.Refresh
 		end, option[1])
 	end
+	local craftValue = rootDescription:CreateButton(L["Count what crafts sell for"])
+	for _, option in ipairs(ns.CRAFT_VALUE_OPTIONS) do -- menu-scroll-ok: four fixed price sources
+		craftValue:CreateRadio(option[2], function(mode)
+			return ns.db.craftValue == mode
+		end, function(mode)
+			ns.SetOption("craftValue", mode)
+			return MenuResponse.Refresh
+		end, option[1])
+	end
 	local unlearned = rootDescription:CreateButton(L["Unlearned recipe order"])
 	for _, option in ipairs(ns.UNLEARNED_SORT_OPTIONS) do -- menu-scroll-ok: two fixed orders
 		unlearned:CreateRadio(option[2], function(mode)

@@ -289,6 +289,7 @@
 ---@field db SkillUpDB
 ---@field DEFAULTS SkillUpDefaults
 ---@field Thresholds table<integer, number[]>
+---@field RecipeTools table<integer, integer[][]> Per recipe spell, one list of item IDs per carried tool it needs, the cheapest first.
 ---@field VendorPrices table<integer, number>
 ---@field RecipeData table<integer, SkillUpRecipe>
 ---@field ScrollAbilities table<integer, integer> Required spell by recipe item.

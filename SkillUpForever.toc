@@ -38,6 +38,7 @@ Locales\ruRU.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
 Data\Thresholds.lua
+Data\Tools.lua
 Data\Vendor.lua
 Data\Recipes.lua
 Data\Trainer.lua
