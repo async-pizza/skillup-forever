@@ -47,6 +47,7 @@ Credit for the reports and requests behind the addon.
 
 | Who | What | Notes |
 |---|---|---|
+| [zazomazzo](https://github.com/zazomazzo) | Mining tooltips use Forever's later yellow-to-green point (code) | GitHub; PR #1261 |
 | [patrikwl](https://github.com/patrikwl) | Routes no longer plan repeated crafts of a recipe with a cooldown | GitHub; #1241, #831 |
 | r3aper0487 | Stop tracking says how to track the profession again | Discord; #1247 |
 | [hgiacoman](https://github.com/hgiacoman) | Updating from an older version keeps one Auctionator list per route (code) | GitHub; #1211, PR #1212 |

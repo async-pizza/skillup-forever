@@ -70,16 +70,17 @@ local GATHER_BANDS = { 0, 25, 50, 100 }
 local CORPSE_RULE_CONFIRMED = false
 
 local HERBALISM = 182
+local MINING = 186
 
--- Herbalism uses Forever's later green threshold, with exceptions for skill 1 and Dreamfoil.
+-- Herbalism and Mining use Forever's later green threshold; Dreamfoil is a Herbalism exception.
 ---@param required number
 ---@param skillLine number?
 ---@return number[]
 function Model.GatherThresholds(required, skillLine)
-	if skillLine == HERBALISM then
+	if skillLine == HERBALISM or skillLine == MINING then
 		if required == 1 then
 			return { 1, 25, 65, 100 }
-		elseif required == 270 then
+		elseif skillLine == HERBALISM and required == 270 then
 			return { 270, 290, 340, 370 }
 		end
 		return { required, required + 25, required + 65, required + 100 }

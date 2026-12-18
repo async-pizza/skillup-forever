@@ -60,7 +60,8 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
   and the tracker are checked in game; the PR lists what was checked.
 - A recipe colour always comes from the game; bundled thresholds only fill in what it does not show. Missing data
   renders `?`, never a guess. A gathering node has no colour in the game: its tooltip colours your live skill against
-  the node's waivered requirement with Classic's gathering bands (orange to 25 past it, yellow 50, green 100).
+  the node's waivered requirement: Forever's bands for Herbalism and Mining (orange to 25 past it, yellow to 65, green to
+  100, with the exceptions in `Model.GatherThresholds`) and Classic's (yellow to 50) for the rest.
   Match the object GUID when present and the client's localized node name otherwise. A corpse shows `?` until
   `CORPSE_RULE_CONFIRMED` in `Core/Model.lua`.
 - Keep tracker sections in the shared column: build one with `ForeverCore.TrackerSection.Create`, give its lines

@@ -56,7 +56,13 @@ c.Fire("SKILL_LINES_CHANGED")
 equal(Show(OBJECT, { "Iron Deposit" })[1].right, "Skill range starts at 125", "below it, where it starts")
 c.professions[1].rank = 160
 c.Fire("SKILL_LINES_CHANGED")
-equal(Show(OBJECT, { "Iron Deposit" })[1].right, "yellow until 175", "yellow from 25 past it")
+equal(Show(OBJECT, { "Iron Deposit" })[1].right, "yellow until 190", "yellow from 25 past it")
+c.professions[1].rank = 185
+c.Fire("SKILL_LINES_CHANGED")
+equal(Show(OBJECT, { "Iron Deposit" })[1].right, "yellow until 190", "iron stays yellow at 185")
+c.professions[1].rank = 190
+c.Fire("SKILL_LINES_CHANGED")
+equal(Show(OBJECT, { "Iron Deposit" })[1].right, "green until 225", "iron turns green at 190")
 equal(#Show(OBJECT, { "Mailbox" }), 0, "an object that is no node gets nothing")
 
 -- Issue #826: the GUID names the node's entry in every language.
@@ -105,7 +111,8 @@ equal(table.concat(ns.Model.GatherThresholds(125), " "), "125 150 175 225", "Cla
 equal(table.concat(ns.Model.GatherThresholds(70, 182), " "), "70 95 135 170", "Briarthorn in Forever")
 equal(table.concat(ns.Model.GatherThresholds(1, 182), " "), "1 25 65 100", "starter herbs in Forever")
 equal(table.concat(ns.Model.GatherThresholds(270, 182), " "), "270 290 340 370", "Dreamfoil in Forever")
-equal(table.concat(ns.Model.GatherThresholds(70, 186), " "), "70 95 120 170", "Mining bands are unchanged")
+equal(table.concat(ns.Model.GatherThresholds(125, 186), " "), "125 150 190 225", "Iron Deposit in Forever")
+equal(table.concat(ns.Model.GatherThresholds(1, 186), " "), "1 25 65 100", "Copper Vein in Forever")
 
 -- Issue #1041: the nodes new in Forever, which classic-db lacks, from the bundled data.
 c = Client.load({ saved = { gatherTooltip = true } })
