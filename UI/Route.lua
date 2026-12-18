@@ -668,7 +668,13 @@ local function ReagentTooltip(tooltip, item)
 	tooltip:SetItemByID(item.itemID)
 	GameTooltip_AddBlankLineToTooltip(tooltip)
 	local have = ns.RouteDemand.Held(item)
-	AddLine(tooltip, L["Have (bags and bank)"], have and tostring(have) or "?")
+	if ns.db.combineBank then
+		AddLine(tooltip, L["Have (bags and bank)"], have and tostring(have) or "?")
+	else
+		local bags = ns.Have(item.itemID, true)
+		AddLine(tooltip, L["Have (bags)"], tostring(bags))
+		AddLine(tooltip, L["Have (bank)"], tostring(math.max(ns.Have(item.itemID) - bags, 0)))
+	end
 	AddLine(tooltip, L["Route needs"], tostring(item.need))
 	for _, alt in ipairs(ns.AltCounts(item.itemID)) do
 		AddLine(tooltip, string.format(L["On %s"], alt.name), tostring(alt.count), GRAY_FONT_COLOR)

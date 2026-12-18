@@ -210,7 +210,7 @@
 ---@field AuctionListName fun(profession: string): string?
 ---@field AuctionListNote fun(names: string[]?): string? what the Shopping list and the Search tooltip say about the list
 ---@field KeptAuctionList fun(skillLine: integer?, profession: string): string? the list SkillUp keeps for a route
----@field Have fun(itemID: integer): number
+---@field Have fun(itemID: integer, bagsOnly: boolean?): number
 ---@field Readable fun(value: any): any
 ---@field Usable fun(frame?: Frame): boolean
 ---@field AltCounts fun(itemID: integer): {name: string, count: number}[]
@@ -347,6 +347,7 @@
 ---@field showProfessionTabs boolean
 ---@field showRouteTab boolean
 ---@field showTracker boolean
+---@field combineBank boolean
 ---@field showGearTab boolean
 ---@field ownProfessionsOnly boolean
 ---@field showBuffsTab boolean

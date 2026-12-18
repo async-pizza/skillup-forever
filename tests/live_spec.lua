@@ -101,6 +101,28 @@ c.live[BANDAGE].requirements[1].met = true
 equal(ns.MissingTool(BANDAGE), nil, "a carried tool is not missing")
 equal(#ns.MissingToolItems(plan), 0, "and does not join the shopping list")
 
+-- A learned recipe needing two carried tools, neither in the bags, shops for both (#1264).
+local CLANKING_CORD, SPANNER, ADJUSTOR = 1308180, 6219, 10498
+c.known[CLANKING_CORD] = true
+c.live[CLANKING_CORD] = {
+	info = { learned = true, numSkillUps = 1 },
+	requirements = {
+		{ name = "Arclight Spanner", type = required.Totem, met = false },
+		{ name = "Gyromatic Micro-Adjustor", type = required.Totem, met = false },
+	},
+}
+c.items[SPANNER] = { name = "Arclight Spanner", sell = 1 }
+c.items[ADJUSTOR] = { name = "Gyromatic Micro-Adjustor", sell = 1 }
+local cordPlan = { crafts = { { recipeID = CLANKING_CORD } } }
+local cordTools = ns.MissingToolItems(cordPlan)
+equal(#cordTools, 2, "every unmet tool of a learned recipe joins the shopping list")
+equal(cordTools[1], SPANNER, "the spanner")
+equal(cordTools[2], ADJUSTOR, "and the micro-adjustor")
+c.live[CLANKING_CORD].requirements[1].met = true
+cordTools = ns.MissingToolItems(cordPlan)
+equal(#cordTools, 1, "a carried tool drops out")
+equal(cordTools[1], ADJUSTOR, "leaving the one still missing")
+
 --[[ A recipe the character has not learned reports no tools: the bundled list names them. ]]
 
 local ENCHANT_BRACER, COPPER_ROD, SILVER_ROD = 7418, 6218, 6339

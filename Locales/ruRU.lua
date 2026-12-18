@@ -118,6 +118,11 @@ L["Gather %d %s"] = "Добыть %d %s"
 L["Gathering skill on nodes"] = "Навык сбора на месторождениях"
 L["Hands"] = "Кисти рук"
 L["Have (bags and bank)"] = "Есть (сумки и банк)"
+L["Combine reagents in bags and bank"] = "Объединять реагенты в сумках и банке" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"Выкл.: подсказки реагентов показывают сумки и банк отдельными строками, а трекер считает реагент собранным, только когда он в сумках." -- mt
+L["Have (bags)"] = "Есть (сумки)" -- mt
+L["Have (bank)"] = "Есть (банк)" -- mt
 L["Head"] = "Голова"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"Подсказки трав и рудных жил показывают нужный навык и его цвет для вашего. Для свежуемых трупов показывается ?, пока правило снятия шкур не подтверждено на Forever."

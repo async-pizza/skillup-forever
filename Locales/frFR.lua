@@ -113,6 +113,11 @@ L["Gather %d %s"] = "Récolter %d %s" -- mt
 L["Gathering skill on nodes"] = "Compétence de récolte sur les gisements" -- mt
 L["Hands"] = "Mains" -- mt
 L["Have (bags and bank)"] = "Possédé (sacs et banque)" -- mt
+L["Combine reagents in bags and bank"] = "Combiner les composants des sacs et de la banque" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"Désactivé : les infobulles des composants affichent vos sacs et votre banque sur des lignes séparées, et le suivi ne compte un composant comme récolté qu'une fois dans vos sacs." -- mt
+L["Have (bags)"] = "Possédé (sacs)" -- mt
+L["Have (bank)"] = "Possédé (banque)" -- mt
 L["Head"] = "Tête" -- mt
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"Les infobulles des herbes et gisements affichent la compétence requise et sa couleur à votre niveau. Les cadavres dépeçables affichent ? tant que la règle du dépeçage n'est pas confirmée sur Forever." -- mt

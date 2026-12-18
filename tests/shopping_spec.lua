@@ -85,6 +85,25 @@ ns.db.showTracker = true
 ns.Changed("settings")
 equal(#c.Tracker(), 1, "showing restores the tracked profession")
 
+-- Reagents in the bank count as held until the bags and bank are split (#1243): then only the bags do.
+c.bank[SILK], c.bags[SILK] = 3, 1
+ns.Changed("bags")
+local function SilkLine()
+	for _, line in ipairs(c.Tracker()[1].lines) do
+		if line.key == SILK then
+			return line.text
+		end
+	end
+end
+local combined = SilkLine()
+equal(combined:match("^(%d+)/"), "4", "the tracker counts the bags and bank together")
+ns.db.combineBank = false
+ns.Changed("settings")
+equal(SilkLine():match("^(%d+)/"), "1", "split, it counts only the bags")
+ns.db.combineBank = true
+c.bank[SILK], c.bags[SILK] = nil, nil
+ns.Changed("settings")
+
 -- A rank no trainer teaches comes from a book (#121): the tracker's line points at a vendor, not a trainer.
 local trainerRanks = ns.TrainerRanks[129]
 ns.TrainerRanks[129], ns.RankBooks[129] = {}, { { 150, BOOK, 500, 50, 0 } }

@@ -271,6 +271,12 @@ function ns.RegisterSettings()
 			L["Show tracked professions"],
 			L["Show profession routes in the objective tracker. Hiding them keeps your tracked professions and targets."]
 		)
+		Checkbox(
+			rows,
+			"combineBank",
+			L["Combine reagents in bags and bank"],
+			L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."]
+		)
 		PercentSlider(
 			rows,
 			Register(rows, "windowScale", Settings.VarType.Number, L["Window scale"]),

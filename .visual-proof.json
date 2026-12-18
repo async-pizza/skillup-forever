@@ -1,22 +1,33 @@
 {
-  "input_digest": "c3ebfdcd93f16a6af64472881f9bef7bfc5175343c63b189aaf6cb38f75a93f5",
-  "runtime_sha256": "c3ebfdcd93f16a6af64472881f9bef7bfc5175343c63b189aaf6cb38f75a93f5",
-  "candidate": "890f70c5aca99aef7e573268100a59d2aadd05c5ed61af8baf9f2b691ce0552a",
+  "input_digest": "38d98bcb9793603b60c09e32aaf6f0ae479235afc8985627f67ab1a80dac08f3",
+  "runtime_sha256": "38d98bcb9793603b60c09e32aaf6f0ae479235afc8985627f67ab1a80dac08f3",
+  "candidate": "9e80596c4b7e9626bb9b30f957c02689159c81bd12b2ec6c92532df985df18cf",
   "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "696e2d2d0b9e94d4dedd96d512b3fd2f0b895165",
+  "source_commit": "be459d4057cd866d1735cf121f3fde00e2fc7d23",
   "flows": [
     {
-      "name": "settings",
+      "name": "settings-row",
       "steps": [
-        "/skillup"
+        "sha256:52352a750d2b8f4030bcc698d52fa886849cd24ca23bfd48ff8ebcb52df01228 su-settings-off.lua"
+      ],
+      "inputs": [
+        {
+          "type": "/skillup"
+        },
+        {
+          "click": [
+            618,
+            488
+          ]
+        }
       ],
       "result": "pass"
     },
     {
-      "name": "route",
+      "name": "route-tooltip-split",
       "steps": [
-        "sha256:7d22d4df4deb8770a796c03048fd7821d5073e5907643d9ad8f57bf5d90399be su-route.lua"
+        "sha256:ee642d103904eae40eee66ed4df05f31df5139c79c291e17f34b82a145b16c3f su-tooltip-off.lua"
       ],
       "inputs": [
         {
@@ -28,12 +39,12 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/d85e491cf3f287ea403d22017e2d644f/raw/1c7d7e05f69e13efde4d60eab4b1ad539f1da1bd/1-settings.png",
-      "sha256": "49560a286291560ad7e19c73da0d9a6b4c17e741856e09138b1728dc58264834"
+      "url": "https://gist.githubusercontent.com/cjber/065a55f1ad56f615e54d5ca8aea49a48/raw/40adb2fa0ddc618ac9179c6326fab4612266b4d1/1-settings-row.png",
+      "sha256": "58aeaccd531fa64f71abf3e1f45dfe39384166567a91d8db8fe1fa2169b8fce0"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/d85e491cf3f287ea403d22017e2d644f/raw/1c7d7e05f69e13efde4d60eab4b1ad539f1da1bd/2-route.png",
-      "sha256": "82d9370d7c00391eb0194c3b8aabfd34d203f1d2490b567c431c54326507099f"
+      "url": "https://gist.githubusercontent.com/cjber/065a55f1ad56f615e54d5ca8aea49a48/raw/40adb2fa0ddc618ac9179c6326fab4612266b4d1/2-route-tooltip-split.png",
+      "sha256": "cc8a1c537398561c9fde903ca33de8bcd9c7788427eefefa1b7ba24a7bbf6817"
     }
   ]
 }

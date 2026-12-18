@@ -117,6 +117,11 @@ L["Gather %d %s"] = "%d %s sammeln"
 L["Gathering skill on nodes"] = "Sammelfertigkeit an Vorkommen"
 L["Hands"] = "Hände"
 L["Have (bags and bank)"] = "Vorhanden (Taschen und Bank)"
+L["Combine reagents in bags and bank"] = "Reagenzien in Taschen und Bank zusammenzählen" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"Aus: Reagenz-Tooltips zeigen Eure Taschen und Bank in getrennten Zeilen, und der Tracker zählt ein Reagenz erst als gesammelt, wenn es in Euren Taschen ist." -- mt
+L["Have (bags)"] = "Vorhanden (Taschen)" -- mt
+L["Have (bank)"] = "Vorhanden (Bank)" -- mt
 L["Head"] = "Kopf"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"Tooltips von Kräutern und Erzvorkommen zeigen die nötige Fertigkeit und ihre Farbe bei Eurer. Kürschnerbare Leichen zeigen ?, bis die Kürschnerregel auf Forever bestätigt ist."

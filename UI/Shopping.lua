@@ -19,21 +19,25 @@ function ns.HasAuctionator()
 	return api and api.CreateShoppingList and api.ConvertToSearchString and true or false
 end
 
--- The last count the client let us read per item, for when it hands over a secret one.
-local lastCounts = {}
+-- The last count the client let us read per item, for when it hands over a secret one: with the bank, and in the
+-- bags alone.
+local lastCounts, lastBagCounts = {}, {}
 
--- Bags and bank: the client knows bank counts once the bank has been opened. A secret count would turn every
--- sum, comparison and cache it reaches secret until a reload, so it reads as the last count seen instead.
+-- Bags and bank, or the bags alone with `bagsOnly`: the client knows bank counts once the bank has been opened. A
+-- secret count would turn every sum, comparison and cache it reaches secret until a reload, so it reads as the last
+-- count seen instead.
 ---@param itemID integer
+---@param bagsOnly boolean?
 ---@return number
-function ns.Have(itemID)
+function ns.Have(itemID, bagsOnly)
 	ns.NoteItemCount(itemID)
-	local count = ns.Readable(C_Item.GetItemCount(itemID, true))
+	local last = bagsOnly and lastBagCounts or lastCounts
+	local count = ns.Readable(C_Item.GetItemCount(itemID, not bagsOnly))
 	if count then
-		lastCounts[itemID] = count
+		last[itemID] = count
 		return count
 	end
-	return lastCounts[itemID] or 0
+	return last[itemID] or 0
 end
 
 -- Whether a Syndicator inventory record is this character: prefer Syndicator's own key (which includes
@@ -1361,7 +1365,7 @@ local function LayoutEntry(self, entry)
 	end
 	local shown = 0
 	for _, item in ipairs(entry.items) do
-		local have = ns.RouteDemand.Held(item)
+		local have = ns.RouteDemand.Gathered(item)
 		if have == nil or have < item.need then
 			if shown == MAX_OBJECTIVES then
 				block:AddObjective("Extra", "...", nil, nil, OBJECTIVE_DASH_STYLE_HIDE)

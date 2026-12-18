@@ -111,6 +111,11 @@ L["Gather %d %s"] = "採集%d個%s"
 L["Gathering skill on nodes"] = "採集點的採集技能"
 L["Hands"] = "手"
 L["Have (bags and bank)"] = "已有（背包和銀行）"
+L["Combine reagents in bags and bank"] = "合併背包和銀行中的材料" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"關閉時：材料提示分行顯示背包和銀行，追蹤器只在材料位於背包中時才算作已收集。" -- mt
+L["Have (bags)"] = "已有（背包）" -- mt
+L["Have (bank)"] = "已有（銀行）" -- mt
 L["Head"] = "頭部"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"草藥和礦脈的滑鼠提示會顯示所需技能及其相對你技能的顏色。可剝皮的屍體在Forever上的剝皮規則確認前顯示?。"

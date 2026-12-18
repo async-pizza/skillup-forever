@@ -855,7 +855,7 @@ local function RouteTexts(itemID)
 			local need = 0
 			repeat
 				local item = rows[indexInRows].item
-				local held = ns.RouteDemand.Held(item)
+				local held = ns.RouteDemand.Gathered(item)
 				have = have and held and have + held
 				need = need + item.need
 				indexInRows = indexInRows + 1

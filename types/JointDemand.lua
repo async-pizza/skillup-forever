@@ -41,6 +41,7 @@
 ---@field Vendors fun(item: SkillUpNeededItem|SkillUpAPIShoppingItem, byTravel?: boolean): integer[]
 ---@field Shortfalls fun(tracked: SkillUpTracked[]): table<integer, number>
 ---@field Held fun(item: SkillUpNeededItem): number?
+---@field Gathered fun(item: SkillUpNeededItem): number?
 ---@field Count fun(itemID: integer, includeBank: boolean): integer?, string?
 ---@field QuoteOrders fun(orders: {offer: SkillUpObservedMerchantOffer, bundles: integer}[]): SkillUpMerchantOrderQuote?, string?
 ---@field Snapshot fun(plan: SkillUpPlan, buy: table<integer, integer>, includeBank?: boolean, tick?: fun(), deferInventory?: boolean): SkillUpJointDemandInput?, string?

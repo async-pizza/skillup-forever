@@ -127,10 +127,11 @@ function ns.MissingToolItems(plan)
 	---@param recipeID integer
 	local function Add(recipeID)
 		if ReportsTool(recipeID) then
-			local tool = ns.MissingTool(recipeID)
-			local itemID = tool and tool.name and ns.ToolItemID(tool.name)
-			if itemID then
-				AddItem(itemID)
+			for _, requirement in ipairs(ns.RecipeRequirements(recipeID)) do
+				local itemID = IsTool(requirement) and requirement.met == false and ns.ToolItemID(requirement.name)
+				if itemID then
+					AddItem(itemID)
+				end
 			end
 			return
 		end

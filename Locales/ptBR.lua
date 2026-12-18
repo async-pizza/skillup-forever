@@ -111,6 +111,11 @@ L["Gather %d %s"] = "Coletar %d %s"
 L["Gathering skill on nodes"] = "Perícia de coleta em nódulos e ervas"
 L["Hands"] = "Mãos"
 L["Have (bags and bank)"] = "Tem (bolsas e banco)"
+L["Combine reagents in bags and bank"] = "Combinar reagentes das bolsas e do banco" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"Desligado: as dicas de reagentes mostram suas bolsas e seu banco em linhas separadas, e o rastreador só conta um reagente como coletado quando ele está nas suas bolsas." -- mt
+L["Have (bags)"] = "Tem (bolsas)" -- mt
+L["Have (bank)"] = "Tem (banco)" -- mt
 L["Head"] = "Cabeça"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"As dicas de ervas e nódulos de minério mostram a perícia necessária e sua cor no seu nível. Corpos esfoláveis mostram ? até a regra de esfolamento ser confirmada no Forever."

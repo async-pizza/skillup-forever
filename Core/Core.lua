@@ -50,6 +50,8 @@ local DEFAULTS = {
 	showRouteTab = true,
 	showProfessionTabs = true,
 	showTracker = true,
+	-- Reagent counts add the bank to the bags; off, tooltips split them and the tracker counts only the bags (#1243).
+	combineBank = true,
 	windowScale = 100,
 	showGearTab = false,
 	ownProfessionsOnly = false, -- the crafted gear tab lists only items this character's professions make

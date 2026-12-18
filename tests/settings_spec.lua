@@ -366,7 +366,8 @@ local groups = {
 	},
 	{
 		"Route and trainer",
-		"checkbox:showTracker slider:windowScale checkbox:trackerAttached slider:trackerScale checkbox:trackerLocked"
+		"checkbox:showTracker checkbox:combineBank slider:windowScale checkbox:trackerAttached slider:trackerScale"
+			.. " checkbox:trackerLocked"
 			.. " checkbox:showRouteTab"
 			.. " checkbox:showGearTab checkbox:ownProfessionsOnly checkbox:showBuffsTab"
 			.. " checkbox:merchantButton checkbox:auctionSearch checkbox:auctionShoppingLists checkbox:showTrainer",
