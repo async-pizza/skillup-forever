@@ -4,8 +4,7 @@ if GetLocale() ~= "koKR" then
 	return
 end
 local L = ns.L
-L["Mining tooltips now show Forever's skill-up colours."] =
-	"채광 툴팁이 이제 Forever의 숙련도 색상을 표시합니다." -- mt
+L["Bags and bank counted apart."] = "가방과 은행을 따로 집계합니다." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"각 제조법 옆에 금액을 표시합니다. 끄면 가격은 제조법 툴팁에만 표시됩니다." -- mt
 L["Show prices on recipe rows"] = "제조법 줄에 가격 표시" -- mt

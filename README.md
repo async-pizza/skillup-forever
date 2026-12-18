@@ -60,6 +60,10 @@ Each trainer recipe's chance and cost, with a green arrow on the best next one.
 
 Hover a reagent to see what your routes still need.
 
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/reagent-bank.png" width="320" alt="A route reagent's tooltip with separate lines for what your bags and your bank hold, then what the route needs and what is left to buy"></p>
+
+With **Combine reagents in bags and bank** off, the tooltip counts bags and bank apart (preview render).
+
 ## Known limitations
 
 - Unseen recipes use bundled colour thresholds that can be slightly off.

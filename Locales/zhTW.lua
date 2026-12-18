@@ -4,7 +4,7 @@ if GetLocale() ~= "zhTW" then
 	return
 end
 local L = ns.L
-L["Mining tooltips now show Forever's skill-up colours."] = "採礦提示現在顯示永恆服的技能提升顏色。" -- mt
+L["Bags and bank counted apart."] = "背包和銀行分開計數。" -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"在每個配方旁顯示金錢。關閉後價格仍顯示在配方滑鼠提示中。" -- mt
 L["Show prices on recipe rows"] = "在配方行顯示價格" -- mt

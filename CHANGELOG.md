@@ -10,6 +10,19 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.24.0] - 2026-12-18
+
+<!-- discord-image: docs/screenshots/reagent-bank.png -->
+
+### Added
+
+- **Bags and bank counted apart.** Turn off "Combine reagents in bags and bank" under Route and trainer to see a reagent's bags and bank on separate tooltip lines, and to have the tracker and the route progress on item tooltips count a reagent as gathered only once it is in your bags. Thanks to Pyrois81 for the suggestion.
+- **Patch notes in Addon Gazette.** With Addon Gazette installed, SkillUp Forever's release notes show in game after each update. Without it nothing changes.
+
+### Fixed
+
+- **The shopping list adds every tool a learned recipe needs.** A recipe that needs two tools, such as Clanking Cord with its Arclight Spanner and Gyromatic Micro-Adjustor, now lists both when your bags hold neither.
+
 ## [1.23.6] - 2026-12-18
 
 ### Added

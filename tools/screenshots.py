@@ -246,6 +246,10 @@ def range_thresholds(recipe_id, t):
 
 
 BAGS = {2318: 23}  # Light Leather
+BANK_ITEM = 2320  # Coarse Thread, a reagent the route buys
+# The thread the character carries and the bank holds beyond it, shown when the bags and bank are counted apart.
+SPLIT_BAGS = {**BAGS, BANK_ITEM: 4}
+BANK = {BANK_ITEM: 12}
 # ItemID: copper from Auctionator. Light Leather, Light Hide, Ruined Leather Scraps, Handstitched Leather Bracers.
 AUCTION = {2318: 90, 783: 320, 2934: 8, 7277: 90}
 PROFESSIONS = [  # GetProfessions order, as the side tabs show them: name, icon, rank, max, skill line
@@ -637,6 +641,10 @@ env = setmetatable({
 	GameTooltip_AddColoredLine = function(tooltip, text, color)
 		AddLine(tooltip, text, color)
 	end,
+	GameTooltip_AddColoredDoubleLine = function(tooltip, left, right, leftColor, rightColor)
+		local lines = TooltipLines(tooltip)
+		lines[#lines + 1] = { left = left, right = right, color = leftColor, rightColor = rightColor }
+	end,
 	GameTooltip_AddNormalLine = function(tooltip, text)
 		AddLine(tooltip, text, env.NORMAL_FONT_COLOR)
 	end,
@@ -761,8 +769,8 @@ env = setmetatable({
 		GetItemQualityColor = function()
 			return 1, 1, 1
 		end,
-		GetItemCount = function(itemID)
-			return STATE.bags[itemID] or 0
+		GetItemCount = function(itemID, includeBank)
+			return (STATE.bags[itemID] or 0) + (includeBank and STATE.bank[itemID] or 0)
 		end,
 		GetItemInfo = function() end,
 		RequestLoadItemDataByID = function() end,
@@ -929,6 +937,8 @@ env = setmetatable({
 		-- The scenes draw the reagent lines, which a player turns on in settings (#811).
 		reagentTooltip = "route",
 		reagentTooltipOffSeen = true,
+		-- "Combine reagents in bags and bank" is on unless the scene shows the split.
+		combineBank = not STATE.bankSplit,
 	},
 	-- The optional databases the addon reads through their public tables: absent in this scene.
 	AtlasLoot = false,
@@ -1161,7 +1171,7 @@ local function Json(value)
 end
 
 -- The route page: the lists record their rows; the page's own frames record the rest.
-local lists = {}
+local lists, rowTooltips = {}, {}
 ns.CreateList = function()
 	local list = { rows = {}, scrollBox = Stub() }
 	function list:Begin()
@@ -1186,6 +1196,7 @@ ns.CreateList = function()
 		}
 	end
 	function list:Add(entry)
+		rowTooltips[entry.text] = entry.tooltip
 		self.rows[#self.rows + 1] = {
 			kind = "row",
 			icon = entry.icon,
@@ -1280,6 +1291,19 @@ local route = {
 }
 for _, list in ipairs(lists) do
 	route.lists[#route.lists + 1] = { rows = list.rows }
+end
+
+-- The tooltip a reagent row shows on hover: with the bags and bank apart it has a line for each.
+local rowTooltip = {}
+if STATE.bankSplit then
+	local tooltip = Stub()
+	rawset(tooltip, "SetItemByID", function() end)
+	rowTooltips["{item:" .. STATE.bankItem .. "}"](tooltip)
+	for _, line in ipairs(TooltipLines(tooltip)) do
+		rowTooltip[#rowTooltip + 1] = {
+			left = line.left, right = line.right, color = Rgb(line.color), rightColor = Rgb(line.rightColor),
+		}
+	end
 end
 
 -- The tracker: its module lays out blocks of objectives.
@@ -1554,7 +1578,7 @@ do
 	end
 end
 io.write(Json({
-	route = route, tracker = tracker, trainer = trainer, reagent = reagent,
+	route = route, tracker = tracker, trainer = trainer, reagent = reagent, rowTooltip = rowTooltip,
 	gear = gear, buffs = buffs, shopping = shopping, shoppingNote = shoppingNote, unlearned = unlearned,
 }))
 """
@@ -1609,7 +1633,7 @@ def buff_spell_text(ui):
     return names, descriptions
 
 
-def lua_scene(ui, *, buy_reagents=False, buffs=False, lose_prices=False):
+def lua_scene(ui, *, buy_reagents=False, buffs=False, lose_prices=False, bank_split=False):
     """What the route, gear and buffs pages, the tracker, trainer and reagent tooltip draw for the scene."""
     canvas = ui.canvas(1, 1)
     professions = [
@@ -1624,7 +1648,10 @@ def lua_scene(ui, *, buy_reagents=False, buffs=False, lose_prices=False):
         "level": 12 if buffs else LEVEL,
         "money": MONEY,
         "learned": list(set(LEARNED) | set(COOKING_LEARNED)) if buffs else LEARNED,
-        "bags": BAGS,
+        "bags": SPLIT_BAGS if bank_split else BAGS,
+        "bank": BANK if bank_split else {},
+        "bankSplit": bank_split,
+        "bankItem": BANK_ITEM,
         "auction": AUCTION,
         "professions": professions,
         "professionIndices": list(range(1, len(professions) + 1)),
@@ -3275,6 +3302,21 @@ def reagent_tooltip(ui, scene_data):
     return scene(ui, [(tooltip(ui, lines), 0, 0)])
 
 
+def reagent_row_tooltip(ui, scene_data):
+    """The route's reagent row tooltip with "Combine reagents in bags and bank" off: UI/Route.lua ReagentTooltip."""
+    item = ui.item(BANK_ITEM)
+    lines = [TooltipLine(item.name, QUALITY_TEXT[item.quality]), TooltipLine("Sell Price:", money=item.sell_price)]
+    for line in scene_data["rowTooltip"]:
+        color = tuple(line["color"]) if line.get("color") else WHITE
+        if line.get("right") is None:
+            lines.append(TooltipLine(expand(ui, line["left"]), color))
+        else:
+            lines.append(
+                TooltipLine(expand(ui, line["left"]), color, expand(ui, line["right"]), tuple(line["rightColor"]))
+            )
+    return scene(ui, [(tooltip(ui, lines), 0, 0)])
+
+
 def main():
     scale = float(os.environ.get("SCALE", "2"))
     ui = Ui(build=UI_ART_BUILD, scale=scale)
@@ -3297,6 +3339,7 @@ def main():
     tracker_scene(ui, data).save(OUT / "tracker.png")
     trainer_scene(ui, data).save(OUT / "trainer.png")
     reagent_tooltip(ui, data).save(OUT / "reagent.png")
+    reagent_row_tooltip(ui, lua_scene(ui, buy_reagents=True, bank_split=True)).save(OUT / "reagent-bank.png")
 
 
 if __name__ == "__main__":

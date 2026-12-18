@@ -4,8 +4,7 @@ if GetLocale() ~= "ptBR" then
 	return
 end
 local L = ns.L
-L["Mining tooltips now show Forever's skill-up colours."] =
-	"As dicas de Mineração agora mostram as cores de progressão do Forever." -- mt
+L["Bags and bank counted apart."] = "Bolsas e banco contados separadamente." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Mostra o dinheiro ao lado de cada receita. Desligado, os preços continuam na dica da receita." -- mt
 L["Show prices on recipe rows"] = "Mostrar preços nas linhas de receitas" -- mt
