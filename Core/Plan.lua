@@ -1175,7 +1175,7 @@ end
 ---@param part SkillUpExpanded
 ---@return number|false|nil
 local function ExpandedMaterialCost(part)
-	if part.stockSensitive or part.wholeBatches then
+	if part.stockSensitive or part.wholeBatches or part.held then
 		return ExpansionCost(part.raw) or false
 	end
 end
@@ -1612,6 +1612,51 @@ local plans = {}
 ---@type table<integer, SkillUpFollowedRoute>
 local committed = {}
 
+---@param skillLine integer
+---@return SkillUpLockedRoute?
+local function LockedRoute(skillLine)
+	local saved = ns.db.lockedRoutes
+	local key = saved and ns.CharacterKey()
+	local routes = key and saved[key]
+	return routes and routes[skillLine] or nil
+end
+
+function ns.HasLockedRoute(skillLine)
+	return LockedRoute(skillLine) ~= nil
+end
+
+---@param skillLine integer
+---@param plan? SkillUpPlan
+function ns.SetLockedRoute(skillLine, plan)
+	local key = ns.CharacterKey()
+	if not key then
+		return
+	end
+	local saved = ns.db.lockedRoutes
+	local routes = saved[key] or {}
+	if plan then
+		if routes[skillLine] or plan.profession.skillLine ~= skillLine or #plan.crafts == 0 then
+			return
+		end
+		local crafts, training = {}, {}
+		for index, craft in ipairs(plan.crafts) do
+			crafts[index] = { recipeID = craft.recipeID, from = craft.from, to = craft.to }
+		end
+		for index, step in ipairs(plan.training) do
+			training[index] = { recipeID = step.recipeID }
+		end
+		routes[skillLine] = { target = plan.target, crafts = crafts, training = training, stopReason = plan.stopReason }
+		saved[key] = routes
+	else
+		routes[skillLine] = nil
+		if next(routes) == nil then
+			saved[key] = nil
+		end
+	end
+	committed[skillLine] = nil
+	ns.Changed("target")
+end
+
 ---@type table<integer, true>
 local queued = {}
 ---@type table<integer, string>
@@ -1942,10 +1987,11 @@ end
 
 -- Advance the purchased recipe bands before checking what can still be made from today's bags.
 ---@param profession SkillUpProfession
----@param plan SkillUpPlan
+---@param plan SkillUpPlan|SkillUpLockedRoute
 ---@param excluded { unpriced: integer, recipes: integer[] }
+---@param locked? boolean Keep the saved bands when prices are missing.
 ---@return SkillUpPlan?
-local function Advance(profession, plan, excluded)
+local function Advance(profession, plan, excluded, locked)
 	local base, modifier = profession.base, profession.modifier
 	local trainable, trained, training, segments = {}, {}, {}, {}
 	for _, step in ipairs(plan.training) do
@@ -1993,7 +2039,7 @@ local function Advance(profession, plan, excluded)
 			at = craft.to
 		end
 	end
-	if at == base then
+	if at == base and not locked then
 		return nil
 	end
 	local advanced = Finish(profession, plan.target, {
@@ -2004,9 +2050,9 @@ local function Advance(profession, plan, excluded)
 		reachedSkill = at + modifier,
 		excluded = excluded,
 		-- A route that stopped short still stops there, for the same reason.
-		stopReason = plan.stopReason,
+		stopReason = at < plan.target and plan.stopReason or nil,
 	})
-	if Affordable(planExpansions[advanced]) then
+	if locked or Affordable(planExpansions[advanced]) then
 		return advanced
 	end
 	return nil
@@ -2043,7 +2089,37 @@ local function Intent(profession)
 		ns.db.routeTargets[profession.skillLine] or "",
 		ns.CollectMode(),
 		UnitLevel("player") or 0,
+		LockedRoute(profession.skillLine) and "locked" or "",
 	}, ":")
+end
+
+---@param profession SkillUpProfession
+---@param saved SkillUpLockedRoute
+---@param intent string
+---@return SkillUpPlan
+local function PlanLocked(profession, saved, intent)
+	local skillLine = profession.skillLine
+	local kept = committed[skillLine]
+	local key = table.concat({ profession.skill, profession.max, saved.target, intent }, ":")
+	if kept and kept.key == key and not kept.replace and kept.epoch == planEpoch and kept.bags == bagEpoch then
+		return kept.plan
+	end
+	local excluded = { unpriced = 0, recipes = {} }
+	local plan = Advance(profession, saved, excluded, true)
+	if not plan then
+		plan = Finish(profession, saved.target, {
+			segments = {},
+			training = {},
+			trainingCost = 0,
+			expectedCost = 0,
+			reachedSkill = profession.skill,
+			excluded = excluded,
+		})
+		plan.lockedUnavailable = true
+	end
+	plan.locked = true
+	Commit(skillLine, key, intent, plan)
+	return plan
 end
 
 -- The cheapest way to the target from the recipes this character knows, with whatever training
@@ -2059,8 +2135,12 @@ function ns.PlanRoute(profession)
 		end
 		ready = true
 	end
-	local target = RouteTarget(profession)
 	local intent = Intent(profession)
+	local saved = LockedRoute(skillLine)
+	if saved then
+		return PlanLocked(profession, saved, intent)
+	end
+	local target = RouteTarget(profession)
 	local cache = plans[skillLine]
 	if not cache then
 		cache = { plans = {}, order = {}, bags = {} }
@@ -2480,7 +2560,11 @@ end
 ---@param plan SkillUpPlan
 ---@return string?
 function ns.RouteBlocked(plan)
-	if #plan.crafts > 0 then
+	if plan.lockedUnavailable then
+		return L["A saved recipe can no longer be followed. Forget the plan to find a new route."]
+	elseif plan.locked and plan.profession.base >= plan.target then
+		return L["Locked plan complete. Forget it to plan a new target."]
+	elseif #plan.crafts > 0 then
 		return nil
 	elseif plan.profession.capped and #plan.ranks == 0 then
 		return string.format(L["At the %d cap: no trainer teaches the next rank."], plan.profession.max)

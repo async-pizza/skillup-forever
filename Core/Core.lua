@@ -93,6 +93,7 @@ local DEFAULTS = {
 	-- after the one it was seen on.
 	builds = {},
 	routeTargets = {}, -- [profession skill line] = target base skill
+	lockedRoutes = {}, -- [character][profession] = the saved recipe bands and training
 	learned = {}, -- ["Name-Realm"] = { [recipeID] = true }
 	observedRecipes = {}, -- ["Name-Realm"] = { ids = { [recipeID] = true }, eventUnix = latest observation }
 	professionIDs = {}, -- [localized profession name] = skill line, seen with the profession open

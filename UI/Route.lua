@@ -559,7 +559,10 @@ end
 local function RenderRoute(list, plan)
 	local profession = plan.profession
 	local blocked = ns.RouteBlocked(plan)
-	if blocked and profession.capped and #plan.ranks == 0 then
+	if
+		blocked
+		and (plan.lockedUnavailable or (plan.locked and #plan.crafts == 0) or (profession.capped and #plan.ranks == 0))
+	then
 		list:Message(blocked)
 		RenderPinned(list, plan)
 		return
@@ -902,6 +905,8 @@ end
 ---@field targetShown? boolean
 ---@field trackEnabled? boolean
 ---@field trackChecked? boolean
+---@field lockEnabled? boolean
+---@field replanEnabled? boolean
 ---@field collectEnabled? boolean
 ---@field collectChecked? boolean
 ---@field vendorShown? boolean
@@ -909,7 +914,17 @@ end
 ---@type SkillUpPendingRoute?
 local pendingRoute
 
----@param key "targetShown"|"trackEnabled"|"trackChecked"|"collectEnabled"|"collectChecked"|"vendorShown"
+---@alias SkillUpProtectedRouteField
+---| "targetShown"
+---| "trackEnabled"
+---| "trackChecked"
+---| "lockEnabled"
+---| "replanEnabled"
+---| "collectEnabled"
+---| "collectChecked"
+---| "vendorShown"
+
+---@param key SkillUpProtectedRouteField
 ---@param value boolean
 local function SetProtected(key, value)
 	if InCombatLockdown() then
@@ -923,6 +938,10 @@ local function SetProtected(key, value)
 		page.Track:SetEnabled(value)
 	elseif key == "trackChecked" then
 		page.Track:SetChecked(value)
+	elseif key == "lockEnabled" then
+		page.LockRoute:SetEnabled(value)
+	elseif key == "replanEnabled" then
+		page.Replan:SetEnabled(value)
 	elseif key == "collectEnabled" then
 		page.Collect:Enable()
 	elseif key == "collectChecked" then
@@ -1120,6 +1139,12 @@ local function ApplyPendingRoute()
 	if queued.trackChecked ~= nil then
 		page.Track:SetChecked(queued.trackChecked)
 	end
+	if queued.lockEnabled ~= nil then
+		page.LockRoute:SetEnabled(queued.lockEnabled)
+	end
+	if queued.replanEnabled ~= nil then
+		page.Replan:SetEnabled(queued.replanEnabled)
+	end
 	if queued.collectEnabled ~= nil then
 		page.Collect:Enable()
 	end
@@ -1164,6 +1189,10 @@ end
 
 local function Render()
 	local profession = selected and ns.RouteProfessions()[selected]
+	local locked = profession ~= nil and ns.HasLockedRoute(profession.skillLine)
+	page.LockRoute:SetText(locked and L["Forget plan"] or L["Lock plan"])
+	SetProtected("lockEnabled", locked)
+	SetProtected("replanEnabled", profession ~= nil and not locked)
 	page.Profession:GenerateMenu()
 	page.Skill:SetShown(profession ~= nil)
 	SetProtected("targetShown", profession ~= nil)
@@ -1202,6 +1231,10 @@ local function Render()
 		page.ReagentList:Finish()
 		return
 	end
+	SetProtected(
+		"lockEnabled",
+		locked or (not planning and #plan.crafts > 0 and ns.db.lockedRoutes ~= nil and ns.CharacterKey() ~= nil)
+	)
 	ShowCraft(not planning)
 	RenderMoney(plan)
 	if not page.Target:HasFocus() then
@@ -1259,7 +1292,7 @@ end
 ---@param editBox EditBox
 local function CommitTarget(editBox)
 	local value = tonumber(editBox:GetText())
-	if selected and value then
+	if selected and value and not ns.HasLockedRoute(selected) then
 		if not ns.TargetChanged(selected, value) then
 			return
 		end
@@ -1538,6 +1571,39 @@ local function CreateButtons()
 	end)
 	replan:SetScript("OnLeave", ns.HideOwnedTooltip)
 	page.Replan = replan
+
+	local lock = CreateFrame("Button", nil, page, "SharedButtonSmallTemplate") --[[@as Button]]
+	lock:SetSize(94, 22)
+	lock:SetText(L["Lock plan"])
+	lock:SetScript("OnClick", function()
+		if not selected then
+			return
+		end
+		if ns.HasLockedRoute(selected) then
+			ns.SetLockedRoute(selected)
+			return
+		end
+		local profession = ns.RouteProfessions()[selected]
+		if profession then
+			local plan, planning = ns.TrackedPlan(profession)
+			if plan and not planning then
+				ns.SetLockedRoute(selected, plan)
+			end
+		end
+	end)
+	lock:SetScript("OnEnter", function(self)
+		local tooltip = ns.OwnTooltip(self, "ANCHOR_TOP")
+		local saved = selected and ns.HasLockedRoute(selected)
+		GameTooltip_SetTitle(tooltip, saved and L["Forget plan"] or L["Lock plan"])
+		GameTooltip_AddNormalLine(
+			tooltip,
+			saved and L["Forget the saved recipes and plan again from current settings and reagents."]
+				or L["Save this profession's recipes and target across logins. Progress and reagent counts keep updating."]
+		)
+		tooltip:Show()
+	end)
+	lock:SetScript("OnLeave", ns.HideOwnedTooltip)
+	page.LockRoute = lock
 end
 
 -- Occupies the crafting page's place, as the overview page does.
@@ -1577,6 +1643,7 @@ local function CreatePage()
 	page.ShoppingList:SetPoint("RIGHT", page.Vendor, "LEFT", -8, 0)
 	-- Replan sits after Track, where the row starts: the actions end at the reagents' edge.
 	page.Replan:SetPoint("LEFT", page.TrackLabel, "RIGHT", 20, 0)
+	page.LockRoute:SetPoint("LEFT", page.Replan, "RIGHT", 8, 0)
 	-- The portrait follows the profession shown here, and is given back on the way out.
 	local portrait
 	page:SetScript("OnShow", function()

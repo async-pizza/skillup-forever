@@ -213,6 +213,16 @@ L["Required skill, skill-up chance and cost on profession trainer recipes, and w
 	"Требуемый навык, шанс повышения и стоимость в рецептах учителей профессий, а также какой изучить следующим для вашего маршрута."
 L["Requires"] = "Требуется"
 L["Replan"] = "Перепланировать"
+L["Lock plan"] = "Закрепить план" -- mt
+L["Forget plan"] = "Сбросить план" -- mt
+L["Save this profession's recipes and target across logins. Progress and reagent counts keep updating."] =
+	"Сохранить рецепты и цель этой профессии между входами в игру. Прогресс и количество реагентов обновляются." -- mt
+L["Forget the saved recipes and plan again from current settings and reagents."] =
+	"Сбросить сохранённые рецепты и построить маршрут по текущим настройкам и реагентам." -- mt
+L["A saved recipe can no longer be followed. Forget the plan to find a new route."] =
+	"Один из сохранённых рецептов больше не подходит. Сбросьте план, чтобы найти новый маршрут." -- mt
+L["Locked plan complete. Forget it to plan a new target."] =
+	"Закреплённый план выполнен. Сбросьте его, чтобы выбрать новую цель." -- mt
 L["Resizes the Shopping list and its copy window, and changes the size of reagent text on SkillUp profession pages."] =
 	"Меняет размер списка покупок и окна его копирования, а также размер текста реагентов на страницах профессий SkillUp." -- mt
 L["Route"] = "Маршрут"

@@ -16,6 +16,12 @@ Disenchant value uses TSM **Destroy** for uncommon, rare and epic gear when Ench
 
 Recipe tooltips display sales statistics and per-craft proceeds. Hover a route step for quantities by resale method and the cost of the step. Hover the route's net-expenses line for all proceeds, expenses and any liquidity warning.
 
+## Keep a route between logins
+
+On the Route page, choose **Lock plan** to save the current target and recipe order for this character and profession. After login, the saved route resumes from your current skill. Craft counts, shopping requirements and prices use current information. If a saved recipe becomes unavailable, the route shows a message and keeps the saved selection.
+
+Choose **Forget plan** to clear the saved route and immediately calculate another with the current settings. When choosing recipes, the planner gives extra weight to the reagents you already hold. It can use those copies even before it learns a purchase price, and it switches recipes when those copies run out and another recipe is cheaper.
+
 ## Settings
 
 Open **Settings → AddOns → SkillUp Forever → Market and liquidity**.
@@ -39,7 +45,7 @@ Open **Settings → AddOns → SkillUp Forever → Market and liquidity**.
 2. From the fork checkout, run the installer with the ZIP and your Forever client's `Interface/AddOns` directory. The script stages and checks the package first, then moves the existing `SkillUpForever` into a backup directory outside `AddOns`. It uses the original addon directory and SavedVariables name. Use only one copy in `AddOns`.
 
    ```powershell
-   ./tools/Install-Fork.ps1 -Archive './.release/SkillUpForever-1.22.3-liquidity.1.zip' -AddOns '<WoW>/_forever_/Interface/AddOns'
+   ./tools/Install-Fork.ps1 -Archive './.release/SkillUpForever-1.24.0-liquidity.1.zip' -AddOns '<WoW>/_forever_/Interface/AddOns'
    ```
 
 3. Start the game and open the desired profession. For Lua-only edits, use `/reload`. Restart the client after changing the TOC or the list of addon files.
@@ -53,7 +59,7 @@ In the fork checkout, obtain the ForeverCore version listed in `tools/forever-co
 ```powershell
 $coreTag = (Get-Content tools/forever-core.txt -Raw).Trim()
 git clone --branch $coreTag --depth 1 https://github.com/cjber/forever-core.git forever-core
-python -X utf8 -m tools.build_fork --version 1.22.3-liquidity.1
+python -X utf8 -m tools.build_fork --version 1.24.0-liquidity.1
 ```
 
 For development, a Windows junction named `SkillUpForever` can point to the source checkout if the exact pinned standalone ForeverCore is also installed. Keep any prior addon folder outside `AddOns`. The built ZIP is the supported layout for ordinary local installation.

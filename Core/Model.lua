@@ -286,6 +286,9 @@ Model.ROUTE_CONFIDENCE = 0.95
 -- a free recipe's last point before grey, which can take dozens of crafts, would still look free (#400).
 Model.CRAFT_TIME_COST = 100
 
+-- Having inputs ready saves a little time even when their net gold cost would tie another recipe.
+local HELD_REAGENT_BONUS = 10
+
 ---@param quote SkillUpMarketQuote
 ---@param materials number
 ---@param crafts number
@@ -865,6 +868,23 @@ local function Planner(snapshot)
 		return total
 	end
 
+	---@param recipe SkillUpCandidate
+	---@param crafts number
+	---@param pool table<integer, number>
+	---@return number
+	local function HeldBonus(recipe, crafts, pool)
+		local reagents = recipe.reagents
+		if not reagents or #reagents == 0 then
+			return 0
+		end
+		for _, reagent in ipairs(reagents) do
+			if (pool[reagent.itemID] or 0) < reagent.quantity * crafts then
+				return 0
+			end
+		end
+		return HELD_REAGENT_BONUS
+	end
+
 	-- A recipe's rank at `skill` from the pool: Model.RouteStepCost's own money, with the reagents it takes
 	-- there priced from what is left in the bags and bank. The crafts and the points they are divided by are
 	-- Rank's own, so a pooled recipe is keyed on the same basis as every static one it is compared against.
@@ -884,10 +904,11 @@ local function Planner(snapshot)
 			return nil, chance
 		end
 		local crafts = Covered(recipe.thresholds, skill, skill + ups, ups)
+		local bonus = HeldBonus(recipe, crafts, pool)
 		local batch
 		if recipe.stockSensitive and stockCost then
 			-- Lower bound: even with free reagents, every craft takes time.
-			local floor = Model.CRAFT_TIME_COST * crafts / ups
+			local floor = Model.CRAFT_TIME_COST * crafts / ups - bonus
 			if not Beats(recipe, floor, chance, best, bestKey, bestChance, buffs) then
 				return nil, chance
 			end
@@ -910,17 +931,17 @@ local function Planner(snapshot)
 			batch = recipe.reagentCost * crafts
 		end
 		if not batch then
-			return recipe.stockSensitive and math.huge or nil, chance
+			return (recipe.stockSensitive or recipe.gatherableUnknown) and math.huge or nil, chance
 		end
 		local market = recipe.market
 		if market then
-			return MarketStepCost(market, batch, crafts, offered[market.itemID] or 0) / ups, chance
+			return MarketStepCost(market, batch, crafts, offered[market.itemID] or 0) / ups - bonus, chance
 		end
 		-- RouteStepCost takes one craft's money and multiplies it by the crafts, so the batch is divided back.
 		local each = crafts > 0 and batch / crafts or 0
 		local netCost = each - (recipe.value or 0)
 		local cost = Model.RouteStepCost(netCost, each, crafts, Model.CRAFT_TIME_COST)
-		return (cost or 0) / ups, chance
+		return (cost or 0) / ups - bonus, chance
 	end
 
 	-- A fresh copy of what the bags and bank hold, for one walk to take reagents out of.
@@ -956,7 +977,7 @@ local function Planner(snapshot)
 				excluded.unpriced = excluded.unpriced + 1
 				excluded.recipes[excluded.unpriced] = recipe.recipeID
 			end
-			if not waiting then
+			if not waiting and not IsPooled(recipe) then
 				return
 			end
 		end
@@ -1027,6 +1048,7 @@ local function Planner(snapshot)
 					local each = segment.crafts > 0 and pooledCost / segment.crafts or 0
 					reagentCost = each
 					cost = each - (candidate.value or 0)
+					segment.reagentCost = segment.reagentCost or each
 				end
 			end
 			local market = candidate and candidate.market
@@ -1059,7 +1081,7 @@ local function Planner(snapshot)
 	---@return SkillUpRoute
 	---@return number[]
 	local function Route(extra)
-		if extra and extra.netCost == nil and not extra.gatherableUnknown then
+		if extra and extra.netCost == nil and not extra.gatherableUnknown and not IsPooled(extra) then
 			extra = nil
 		end
 		local route = { segments = {}, expectedCost = 0, reachedSkill = from, excluded = excluded }
@@ -1145,7 +1167,7 @@ local function Planner(snapshot)
 	---@param picked number[]
 	---@return boolean
 	local function Changes(extra, picked)
-		if extra.netCost == nil and not extra.gatherableUnknown then
+		if extra.netCost == nil and not extra.gatherableUnknown and not IsPooled(extra) then
 			return false
 		elseif NeedsWalk(extra) or costOf[extra.recipeID] ~= nil then
 			return true
@@ -1169,7 +1191,7 @@ local function Planner(snapshot)
 		local count = 0
 		for _, segment in ipairs(route.segments) do
 			local candidate = extra and extra.recipeID == segment.recipeID and extra or byID[segment.recipeID]
-			if candidate and candidate.netCost == nil and candidate.gatherableUnknown == "auction" then
+			if candidate and segment.reagentCost == nil and candidate.gatherableUnknown == "auction" then
 				count = count + 1
 			end
 		end

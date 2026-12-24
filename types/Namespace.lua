@@ -137,6 +137,8 @@
 ---@field RoutePlansPending fun(): boolean
 ---@field TrackedPlan fun(profession: SkillUpProfession): SkillUpPlan?, boolean
 ---@field PlanRoute fun(profession: SkillUpProfession): SkillUpPlan
+---@field HasLockedRoute fun(skillLine: integer): boolean
+---@field SetLockedRoute fun(skillLine: integer, plan?: SkillUpPlan)
 ---@field RouteFollowable fun(plan: SkillUpPlan): boolean Whether every step of a route can still be walked
 ---@field TargetChanged fun(skillLine: integer, value: number): boolean Whether committing a route target would change it
 ---@field RankText fun(rank: SkillUpRank): string
@@ -384,6 +386,7 @@
 ---@field whatsNew boolean
 ---@field lastVersion string
 ---@field routeTargets table<integer, number>
+---@field lockedRoutes table<string, table<integer, SkillUpLockedRoute>>
 ---@field learned table<string, table<integer, boolean>>
 ---@field professionIDs table<string, integer>
 ---@field trackedProfessions table<integer, boolean>
@@ -608,6 +611,13 @@ SkillUpForeverDB = nil
 ---@field Changes fun(extra: SkillUpCandidate, picked: number[]): boolean Whether `extra` changes the route.
 ---@field Waiting fun(route: SkillUpRoute, extra?: SkillUpCandidate): integer The route's steps waiting on an auction price.
 
+-- The recipe choices stored between logins.
+---@class SkillUpLockedRoute
+---@field target number
+---@field crafts {recipeID: integer, from: number, to: number}[]
+---@field training {recipeID: integer}[]
+---@field stopReason? 'no_recipe'
+
 -- What Core/Plan.lua returns: the levelling plan as a player reads it.
 ---@class SkillUpPlan
 ---@field profession SkillUpProfession
@@ -623,6 +633,8 @@ SkillUpForeverDB = nil
 ---@field unpriced integer Known recipes left out for an unpriced reagent.
 ---@field unpricedRecipes integer[]
 ---@field stopReason? 'no_recipe'
+---@field locked? boolean This plan uses the saved recipe bands.
+---@field lockedUnavailable? boolean The saved route asks for a recipe that cannot advance it now.
 ---@field revision? integer Bumped when a kept route's expansion changes in place, for caches keyed on the plan.
 ---@field expanded? string The kept route's sub-crafts, raw and held totals at its last refresh.
 
@@ -1113,6 +1125,7 @@ SkillUpForeverDB = nil
 ---@field Vendor Button
 ---@field ShoppingList Button
 ---@field Replan Button
+---@field LockRoute Button
 ---@field vendorItems SkillUpNeededItem[]
 ---@field RouteList SkillUpList
 ---@field ReagentList SkillUpList
