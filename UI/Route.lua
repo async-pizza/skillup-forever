@@ -199,6 +199,14 @@ local function CraftTooltip(tooltip, profession, craft)
 	end
 	AddBands(tooltip, profession, recipeID)
 	AddToolLines(tooltip, recipeID)
+	if craft.cooldown then
+		AddLine(tooltip, L["Cooldown"], SecondsToTime(craft.cooldown))
+		local remaining = ns.Readable(C_TradeSkillUI.GetRecipeCooldown(recipeID))
+		if type(remaining) == "number" and remaining > 0 then
+			AddLine(tooltip, L["Cooldown remaining"], SecondsToTime(remaining))
+		end
+		GameTooltip_AddNormalLine(tooltip, L["One craft per cooldown."])
+	end
 	GameTooltip_AddBlankLineToTooltip(tooltip)
 	AddReagentLines(tooltip, recipeID, craft.crafts)
 	AddLine(tooltip, L["Cost"], Money(ns.StepCost(recipeID, craft.crafts, craft)))
@@ -679,7 +687,13 @@ local function ReagentTooltip(tooltip, item)
 	tooltip:SetItemByID(item.itemID)
 	GameTooltip_AddBlankLineToTooltip(tooltip)
 	local have = ns.RouteDemand.Held(item)
-	AddLine(tooltip, L["Have (bags and bank)"], have and tostring(have) or "?")
+	if ns.db.combineBank then
+		AddLine(tooltip, L["Have (bags and bank)"], have and tostring(have) or "?")
+	else
+		local bags = ns.Have(item.itemID, true)
+		AddLine(tooltip, L["Have (bags)"], tostring(bags))
+		AddLine(tooltip, L["Have (bank)"], tostring(math.max(ns.Have(item.itemID) - bags, 0)))
+	end
 	AddLine(tooltip, L["Route needs"], tostring(item.need))
 	for _, alt in ipairs(ns.AltCounts(item.itemID)) do
 		AddLine(tooltip, string.format(L["On %s"], alt.name), tostring(alt.count), GRAY_FONT_COLOR)

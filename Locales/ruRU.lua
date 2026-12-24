@@ -4,8 +4,7 @@ if GetLocale() ~= "ruRU" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"Поиск реагентов больше не появляется в чужом окне профессии по ссылке." -- mt
+L["Bags and bank counted apart."] = "Сумки и банк считаются отдельно." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Показывать деньги рядом с каждым рецептом. Если выключить, цены останутся в подсказке рецепта." -- mt
 L["Show prices on recipe rows"] = "Показывать цены в строках рецептов" -- mt
@@ -118,6 +117,11 @@ L["Gather %d %s"] = "Добыть %d %s"
 L["Gathering skill on nodes"] = "Навык сбора на месторождениях"
 L["Hands"] = "Кисти рук"
 L["Have (bags and bank)"] = "Есть (сумки и банк)"
+L["Combine reagents in bags and bank"] = "Объединять реагенты в сумках и банке" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"Выкл.: подсказки реагентов показывают сумки и банк отдельными строками, а трекер считает реагент собранным, только когда он в сумках." -- mt
+L["Have (bags)"] = "Есть (сумки)" -- mt
+L["Have (bank)"] = "Есть (банк)" -- mt
 L["Head"] = "Голова"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"Подсказки трав и рудных жил показывают нужный навык и его цвет для вашего. Для свежуемых трупов показывается ?, пока правило снятия шкур не подтверждено на Forever."
@@ -502,7 +506,7 @@ L["Nothing is tracked for %s."] = "Для %s ничего не отслежив�
 L["+%d more to train"] = "ещё %d выучить" -- mt
 L["Also train"] = "Также выучить" -- mt
 L["Auctionator list: %s. Open the auction house, Shopping tab, pick it and Search; buy each row with a click."] =
-	"Список Auctionator: %s. Откройте аукцион, вкладку «Покупки», выберите список и нажмите «Поиск»; покупайте каждую строку одним щелчком."
+	"Список Auctionator: %s. Откройте аукцион, вкладку «Покупка», выберите список и нажмите «Поиск»; покупайте каждую строку одним щелчком."
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs nothing."] =
 	"Вкл. (по умолчанию): реагент, который можно собрать, выловить или добыть с существ, покупается у торговца или на аукционе. Выкл.: добыть его самостоятельно ничего не стоит."
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs what it would sell for."] =
@@ -616,8 +620,8 @@ L["Show reagent search"] = "Показывать поиск реагентов"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"Нажмите «Поиск» в окне профессий, чтобы найти недостающие реагенты. Без Auctionator каждое нажатие подставляет следующий реагент в строку поиска аукциона."
 L["Keep Auctionator shopping lists"] = "Сохранять списки покупок Auctionator"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"Сохраняет списки для отслеживаемых маршрутов с покупкой реагентов и для поиска по рецептам. Отключите, чтобы перестать сохранять списки и продолжать пользоваться поиском."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"Сохраняет списки для отслеживаемых маршрутов с покупкой реагентов и для поиска по рецептам. Отключите, чтобы перестать сохранять списки и продолжать пользоваться поиском. Если ваша версия Auctionator не может удалять списки для SkillUp, сохранённые списки останутся: удалите их на вкладке «Покупка» в Auctionator."
 
 L["Price route"] = "Узнать цены для маршрута" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
@@ -631,3 +635,11 @@ L["Farm gathered materials in Gathering Guide"] =
 	"Фармить собираемые материалы в Gathering Guide" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"Список сохраняет порядок игры, пока включён интерфейс геймпада." -- mt
+L["Sort the game's own rows (beta)"] = "Сортировать собственные строки игры (бета)" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"Перемещает собственные строки рецептов игры вместо замены списка, чтобы предметы в сумках оставались доступными при открытии банка рядом с окном профессий. Приостанавливает сортировку, пока свёрнута любая категория с рецептами. Вступает в силу после /reload." -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	"Отслеживайте снова с помощью флажка «Отслеживать» на странице «Маршрут» в SkillUp." -- mt
+L["Cooldown"] = "Перезарядка" -- mt
+L["Cooldown remaining"] = "Оставшаяся перезарядка" -- mt
+L["One craft per cooldown."] = "Одно создание за перезарядку." -- mt

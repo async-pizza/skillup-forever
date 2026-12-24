@@ -323,11 +323,7 @@ bar.Count:SetText("2")
 search.scripts.OnClick(search)
 equal(#c.auctionSearches, 1, "clicking Search starts exactly one Auctionator search")
 equal(c.auctionSearches[1][1], "Linen Clothx2", "the button searches for the selected craft count")
-equal(
-	c.shoppingLists["SkillUp: Tester Surname-6941: crafting"][1],
-	"Linen Clothx2",
-	"the button saves the crafting list"
-)
+equal(c.shoppingLists[ns.AuctionListName("crafting")][1], "Linen Clothx2", "the button saves the crafting list")
 -- Turning off persistent lists still lets the button run a search.
 local craftingList = ns.AuctionListName("crafting")
 api.DeleteShoppingList = function(_, name)

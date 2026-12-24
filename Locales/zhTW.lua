@@ -4,8 +4,7 @@ if GetLocale() ~= "zhTW" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"材料搜尋不再出現在連結的專業技能視窗中。" -- mt
+L["Bags and bank counted apart."] = "背包和銀行分開計數。" -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"在每個配方旁顯示金錢。關閉後價格仍顯示在配方滑鼠提示中。" -- mt
 L["Show prices on recipe rows"] = "在配方行顯示價格" -- mt
@@ -112,6 +111,11 @@ L["Gather %d %s"] = "採集%d個%s"
 L["Gathering skill on nodes"] = "採集點的採集技能"
 L["Hands"] = "手"
 L["Have (bags and bank)"] = "已有（背包和銀行）"
+L["Combine reagents in bags and bank"] = "合併背包和銀行中的材料" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"關閉時：材料提示分行顯示背包和銀行，追蹤器只在材料位於背包中時才算作已收集。" -- mt
+L["Have (bags)"] = "已有（背包）" -- mt
+L["Have (bank)"] = "已有（銀行）" -- mt
 L["Head"] = "頭部"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"草藥和礦脈的滑鼠提示會顯示所需技能及其相對你技能的顏色。可剝皮的屍體在Forever上的剝皮規則確認前顯示?。"
@@ -574,8 +578,8 @@ L["Show reagent search"] = "顯示材料搜尋"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"點擊專業視窗中的搜尋來尋找缺少的材料。若未安裝 Auctionator，每次點擊會在拍賣場搜尋欄中填入下一種材料。"
 L["Keep Auctionator shopping lists"] = "保留 Auctionator 購物清單"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"為設為購買材料的追蹤路線與配方搜尋儲存購物清單。關閉後不再儲存購物清單，仍可使用搜尋。"
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"為設為購買材料的追蹤路線與配方搜尋儲存購物清單。關閉後不再儲存購物清單，仍可使用搜尋。如果 Auctionator 版本無法為 SkillUp 刪除清單，已儲存的購物清單仍會保留：請在 Auctionator 的「購買」分頁中刪除它們。"
 
 L["Price route"] = "查詢路線價格" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
@@ -587,3 +591,11 @@ L["Auctionator could not start the route search."] = "Auctionator 無法開始�
 L["Farm gathered materials in Gathering Guide"] = "在 Gathering Guide 中採集材料" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"啟用手把介面時，清單會保持遊戲本身的順序。" -- mt
+L["Sort the game's own rows (beta)"] = "排序遊戲內建列（測試版）" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"透過移動遊戲內建的配方列來排序與篩選，而不是替換清單，用於在銀行與專業視窗同時開啟時保持背包物品可用。摺疊包含配方的分類時會暫停排序。輸入 /reload 後生效。" -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	"在 SkillUp 的「路線」頁面勾選「追蹤」方塊即可再次追蹤。" -- mt
+L["Cooldown"] = "冷卻時間" -- mt
+L["Cooldown remaining"] = "剩餘冷卻時間" -- mt
+L["One craft per cooldown."] = "每次冷卻只能製造一次。" -- mt

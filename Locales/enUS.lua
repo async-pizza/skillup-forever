@@ -13,8 +13,7 @@ L["How recipes you have not learned are ordered. Learned recipes keep the select
 	"How recipes you have not learned are ordered. Learned recipes keep the selected recipe order."
 L["Only show gear from my professions"] = "Only show gear from my professions"
 L["Select %s in the recipe list first."] = "Select %s in the recipe list first."
-L["The reagent search stays out of a linked profession window."] =
-	"The reagent search stays out of a linked profession window."
+L["Bags and bank counted apart."] = "Bags and bank counted apart."
 ns.L = L
 L["This route is mostly %s: %d recipes are left out until their costs or sale values are known."] =
 	"This route is mostly %s: %d recipes are left out until their costs or sale values are known."
@@ -130,5 +129,10 @@ L["Show reagent search"] = "Show reagent search"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."
 L["Keep Auctionator shopping lists"] = "Keep Auctionator shopping lists"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."
+L["Track it again with the Track box on SkillUp's route page."] =
+	"Track it again with the Track box on SkillUp's route page."
+L["Cooldown"] = "Cooldown"
+L["Cooldown remaining"] = "Cooldown remaining"
+L["One craft per cooldown."] = "One craft per cooldown."

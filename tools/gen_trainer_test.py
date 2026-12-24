@@ -156,6 +156,12 @@ class RequirementTests(unittest.TestCase):
         self.assertNotIn(12072, entries(table(text, "TrainerInferred")))
         self.assertNotIn(3759, entries(table(text, "TrainerInferred")))
 
+    # Issue #722: Hahrana Ironhide taught nothing to a level 34 Leatherworker at 180; classic-db asks 205.
+    def test_nightscape_headband_keeps_classics_requirement(self):
+        text = (ROOT / "Data" / "Trainer.lua").read_text(encoding="utf-8")
+        self.assertRegex(text, r"\n\t\[10507\] = \{ 3500, 205 \},")
+        self.assertNotIn(10507, entries(table(text, "TrainerInferred")))
+
     def test_unmoved_zero_requirement_is_not_inferred(self):
         effects = [
             {"SpellID": str(teach), "DifficultyID": "0", "Effect": "36", "EffectTriggerSpell": str(taught)}

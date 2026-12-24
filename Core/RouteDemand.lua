@@ -255,6 +255,18 @@ function RouteDemand.Held(item)
 	return ns.Have(item.itemID)
 end
 
+-- What the tracker and item tooltips count as gathered: Held, or only what the bags hold of it when the player keeps
+-- the bags and bank apart (#1243). Planning and buying still count the bank.
+---@param item SkillUpNeededItem
+---@return number?
+function RouteDemand.Gathered(item)
+	local have = RouteDemand.Held(item)
+	if have and not ns.db.combineBank then
+		return math.min(have, ns.Have(item.itemID, true))
+	end
+	return have
+end
+
 -- Purchases arrive in bags, and every row counts bags and bank together. Count each shared holding only once.
 ---@param tracked SkillUpTracked[]
 ---@return table<integer, number> missing
@@ -355,6 +367,7 @@ end
 
 ns.RouteDemand = {
 	Held = RouteDemand.Held,
+	Gathered = RouteDemand.Gathered,
 	Shortfalls = RouteDemand.Shortfalls,
 	Vendors = RouteDemand.Vendors,
 	Summary = RouteDemand.Summary,

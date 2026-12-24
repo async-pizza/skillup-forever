@@ -44,6 +44,10 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
   public API and trainer window draw what it returns and never read the modifier or trainer tables.
 - `Core/Changes.lua` decides what goes stale: a writer calls `ns.Changed(kind)`, game events arrive on its one frame.
   No file clears or redraws another's cache or view: own one with `ns.WhenStale`, per-event work with `ns.WhenEvent`.
+- `UI/RecipeList.lua` plans the sorted/filtered order (`ns.PlanRecipeList`) and, by default, replaces the crafting
+  list's data provider. With `sortGameRows` on (read once on attach), `UI/RecipeRows.lua` leaves the client's provider
+  and nodes alone and lays out the client's own row frames with `ClearAllPoints`/`SetPoint`, its own scrollbar and
+  SkillUp-owned unlearned rows.
 - `Locales/enUS.lua` makes `ns.L` keyed by the English phrase, text is a whole `L["..."]` phrase;
   `python3 tools/phrases.py > Locales/phrases.txt` after a change (`tests/locale_spec.lua` checks both).
 - `tools/forever_tools/` and `tools/forever_sim/` are vendored from forever-core: never edit them here.
@@ -56,7 +60,8 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
   and the tracker are checked in game; the PR lists what was checked.
 - A recipe colour always comes from the game; bundled thresholds only fill in what it does not show. Missing data
   renders `?`, never a guess. A gathering node has no colour in the game: its tooltip colours your live skill against
-  the node's waivered requirement with Classic's gathering bands (orange to 25 past it, yellow 50, green 100).
+  the node's waivered requirement: Forever's bands for Herbalism and Mining (orange to 25 past it, yellow to 65, green to
+  100, with the exceptions in `Model.GatherThresholds`) and Classic's (yellow to 50) for the rest.
   Match the object GUID when present and the client's localized node name otherwise. A corpse shows `?` until
   `CORPSE_RULE_CONFIRMED` in `Core/Model.lua`.
 - Keep tracker sections in the shared column: build one with `ForeverCore.TrackerSection.Create`, give its lines
@@ -69,6 +74,18 @@ A change's player-facing notes go in `changes/<issue>.md`; only the release comm
 - Host globals go in `.luacheckrc`, missing Forever or integration APIs get real types in `types/`, never
   `diagnostics.globals`. A scalar `select(...)` in last position is parenthesized or carries `-- multi-value: reason`.
 - Before cleanup, dead-code or refactoring work, read the live roots and settled shapes in `.sloppatrol/instructions.md`.
+
+## Client flavours
+
+SkillUp ships for WoW: Forever only (`## Interface: 16001`); no other flavour gets a TOC. Three things tie it to Forever,
+and dropping any of them would be a fork or a feature cut:
+
+- It needs ForeverCore, which itself ships only a Forever TOC.
+- Every number it shows comes from `Data/*.lua`, generated from the Forever client's DB2 tables (one build pin) and
+  Forever's own trainer, node and recipe changes; other flavours have different recipe sets and thresholds.
+- Its pages draw inside Forever's Professions window (`ProfessionsFrame` and its schematic form, in `UI/`). Classic
+  Era and the other classic clients use the older `TradeSkillFrame`, and retail's Professions window lists retail's
+  recipes, for which no data is bundled.
 
 ## Core flows
 
@@ -86,11 +103,19 @@ how one behaves ships as a CurseForge beta first.
 
 ## Waivers
 
-WFA-38 exception: `UI/RecipeList.lua` replaces the data provider of Blizzard's own recipe list to sort and filter it,
-because only a click on the client's own row selects a recipe in one click without tainting the craft path (#350,
-#1129); every other selection route closes the window or taints Create. It leaves the client's list alone in a linked
-or guild window and with the gamepad interface on (Create was refused as tainted there, #313). Known limitation: the
-swap can block the free first bank tab purchase (#1083), so the README tells the player to /reload and open the bank.
+WFA-38 exception: `UI/RecipeList.lua` replaces the data provider of Blizzard's own recipe list when sorting, filtering
+or showing unlearned recipes (category order alone leaves the native provider untouched), because only a click on the
+client's own row selects a recipe in one click without tainting the craft path (#350, #1129); every other selection
+route closes the window or taints Create. It leaves the client's list alone in a linked or guild window and with the
+gamepad interface on (Create was refused as tainted there, #313). Known limitation of provider replacement: any recipe
+the client selects after the swap writes `SchematicForm.currentRecipeInfo` under SkillUp's taint; in game, opening the
+bank while Professions is open reads that field via `OpenAllBags` -> `ItemButtonUtil.GetItemContext`, taints
+`BankPanel.bankType`, and blocks bag right-clicks, whereas closing Professions first keeps `bankType` clean (#1201,
+`tests/sim/sorted_bank_bag_scenario.lua`). In the simulator it also blocks the free first bank tab purchase (#1083, not
+checked in game; `tests/sim/recipe_preview_input_scenario.lua`), for which `/reload` clears it. The opt-in beta setting
+`sortGameRows` (`UI/RecipeRows.lua`) avoids replacing the provider by moving the client's own row frames via anchors
+(`tests/sim/sort_game_rows_scenario.lua`); it pauses sorting while a category with needed recipes is collapsed or when
+the provider holds 1000 or more realized elements. Verified in the simulator only, not yet checked in game.
 
 WFA-28 exceptions, each from CMaNGOS classic-db unless noted, because neither QuestieDB nor AtlasLoot holds it; what
 the client shows at a window wins over the bundled value:

@@ -8,14 +8,16 @@ report of what the new data adds, removes and changes, not only its name.
 """
 
 import argparse
+import fcntl
 import filecmp
 import os
 import shutil
+import stat
 import subprocess
 import tempfile
 from collections.abc import Callable, Generator, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from .lua import decode_source, read_source
@@ -108,13 +110,73 @@ def same_tree(left: Path, right: Path) -> bool:
     return names == files(right) and all(filecmp.cmp(left / name, right / name, shallow=True) for name in names)
 
 
+SWEEP_LOCK = ".sweep.lock"
+
+
+def open_folder(folder: Path) -> None:
+    """Make `folder` and every folder under it writable, so `shutil.rmtree` can empty a read-only tree."""
+    os.chmod(folder, stat.S_IRWXU)
+    for entry in os.scandir(folder):
+        if entry.is_dir(follow_symlinks=False):
+            open_folder(Path(entry.path))
+
+
+def remove_tree(folder: Path) -> None:
+    """`shutil.rmtree` that also removes a read-only folder, without the error hook Python 3.12 renamed."""
+    try:
+        open_folder(folder)
+    except FileNotFoundError:
+        return
+    shutil.rmtree(folder)
+
+
+def sweep_scratch(temporary_root: Path, prefix: str) -> None:
+    """Remove the `prefix` scratch folders under `temporary_root` that no running process owns.
+
+    A killed run skips its temporary folder's cleanup. Each live scratch tree holds a lock on its own folder for its
+    whole life, which the kernel drops when the process dies, so a folder whose lock can be taken is abandoned. The
+    sweep holds the root's lock exclusively so it never meets a folder that a run has created but not yet locked.
+    """
+    with open(temporary_root / SWEEP_LOCK, "a") as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        for folder in temporary_root.glob(f"{prefix}*"):
+            if not folder.is_dir():
+                continue
+            try:
+                descriptor = os.open(folder, os.O_RDONLY)
+            except OSError:
+                continue  # a finishing run removed it, or it is not a folder we can open
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                continue
+            else:
+                remove_tree(folder)
+            finally:
+                os.close(descriptor)
+
+
 @contextmanager
 def scratch_tree(
     root: Path, shared: Path, local: Path, cache: str, prefix: str, temporary_root: Path | None
 ) -> Generator[Path, None, None]:
-    """A disposable copy of the tracked tree, seeded with shared inputs and any worktree overrides."""
-    with tempfile.TemporaryDirectory(prefix=prefix, dir=temporary_root) as temporary:
-        scratch = Path(temporary)
+    """A disposable copy of the tracked tree, seeded with shared inputs and any worktree overrides.
+
+    Under the shared scratch root the folder stays locked while the run lives, so `sweep_scratch` can tell it from a
+    folder a killed run left behind.
+    """
+    with ExitStack() as stack:
+        if temporary_root is None:
+            holder = tempfile.TemporaryDirectory(prefix=prefix)
+        else:
+            guard = stack.enter_context(open(temporary_root / SWEEP_LOCK, "a"))
+            fcntl.flock(guard, fcntl.LOCK_SH)
+            holder = tempfile.TemporaryDirectory(prefix=prefix, dir=temporary_root)
+            owner = os.open(holder.name, os.O_RDONLY)
+            stack.callback(os.close, owner)
+            fcntl.flock(owner, fcntl.LOCK_EX)
+            fcntl.flock(guard, fcntl.LOCK_UN)
+        scratch = Path(stack.enter_context(holder))
         try:
             copy_tracked(root, scratch)
             if shared.is_dir():
@@ -150,8 +212,9 @@ def check_generated(
     first pass left the inputs byte-identical, so both read the same inputs; otherwise, or when it fails, it runs again
     after the first pass, from that pass's inputs, as a serial gate would. An online first pass copies the inputs it
     downloaded or changed back into the worktree cache if it exists, or the shared cache otherwise, so later runs
-    work offline. Scratch lives in the ignored shared cache, avoiding limited system tmpfs. An explicit TMPDIR,
-    TEMP or TMP keeps the platform's temporary-directory selection.
+    work offline. Scratch lives in the ignored shared cache, avoiding limited system tmpfs; each run first removes the
+    folders a killed run left there. An explicit TMPDIR, TEMP or TMP keeps the platform's temporary-directory
+    selection.
     """
     shared, local = input_cache(root, cache)
     write_cache = local if local.is_dir() else shared
@@ -159,6 +222,7 @@ def check_generated(
     if not any(os.environ.get(name) for name in ("TMPDIR", "TEMP", "TMP")):
         temporary_root = shared / ".scratch"
         temporary_root.mkdir(parents=True, exist_ok=True)
+        sweep_scratch(temporary_root, prefix)
 
     def replay(scratch: Path) -> bool:
         try:

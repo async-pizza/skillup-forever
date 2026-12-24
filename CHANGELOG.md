@@ -10,6 +10,89 @@ Each version's entry is also its release notes on GitHub, CurseForge and Wago. O
 verbatim rather than rewritten as the addon moves. API changes other addons' authors need go under an
 optional `### For addon authors` subsection after a version's player bullets.
 
+## [1.24.0] - 2026-12-18
+
+<!-- discord-image: docs/screenshots/reagent-bank.png -->
+
+### Added
+
+- **Bags and bank counted apart.** Turn off "Combine reagents in bags and bank" under Route and trainer to see a reagent's bags and bank on separate tooltip lines, and to have the tracker and the route progress on item tooltips count a reagent as gathered only once it is in your bags. Thanks to Pyrois81 for the suggestion.
+- **Patch notes in Addon Gazette.** With Addon Gazette installed, SkillUp Forever's release notes show in game after each update. Without it nothing changes.
+
+### Fixed
+
+- **The shopping list adds every tool a learned recipe needs.** A recipe that needs two tools, such as Clanking Cord with its Arclight Spanner and Gyromatic Micro-Adjustor, now lists both when your bags hold neither.
+
+## [1.23.6] - 2026-12-18
+
+### Added
+
+- **The shopping list now includes the tool a planned recipe needs, such as an enchanting rod, even before you learn the recipe.**
+- **The Filter menu sets what crafts count for.** "Count what crafts sell for" is now a submenu of the Professions Filter menu, so the price source changes without opening the settings page.
+
+### Fixed
+
+- **Mining tooltips now show Forever's skill-up colours.** Ore nodes stay yellow 15 skill points longer, as they do in game, including Copper Vein, thanks to zazomazzo for the report and the fix.
+
+## [1.23.5] - 2026-12-17
+
+### Fixed
+
+- **Stop tracking now says how to track the profession again.** The tracker menu entry's tooltip points to the Track box on SkillUp's route page. Thanks to r3aper0487 for the report (cjber/skillup-forever#1247).
+- **Levelling routes no longer plan dozens of crafts of a recipe with a cooldown, such as a transmute.** A cooldown allows one craft until it ends, so a recipe with one now comes after every repeatable recipe and is planned only when nothing else gains skill there. Its step's tooltip shows the cooldown and any time left on it. Thanks to patrikwl for the report (cjber/skillup-forever#831).
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+## [1.23.4] - 2026-12-16
+
+### Fixed
+
+- **Nightscape Headband is no longer planned before its trainer will teach it.** The route sent Leatherworkers at 180 to Hahrana Ironhide or Drakk Stonehand, who showed nothing yet. The recipe now waits for skill 205 (cjber/skillup-forever#722).
+
+## [1.23.3] - 2026-12-16
+
+<!-- forever-core-sync -->
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+## [1.23.2] - 2026-12-15
+
+<!-- forever-core-sync -->
+
+- Game data now matches Forever build 1.60.1.71427. The game asks fewer reagents for Runecloth Bag and the Forever tailoring circlets, gowns, leggings, cuffs and shoulders (such as Pristine Circlet and Nethergeld Cuffs), and changed the reagents for Stealthman 52 and Unsanctified Grenade, so their costs and routes follow, and six new recipes at skill 300 (among them Blessed Moonwell Water and Drums of Glory) get their skill-up colours.
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+## [1.23.1] - 2026-12-14
+
+<!-- discord-image: docs/screenshots/shopping-list.png -->
+
+### Fixed
+
+- **Auctionator list names now start with the profession.** Lists read `SkillUp: <profession> (<character>)`, so the profession stays visible before Auctionator cuts the name off. Lists SkillUp wrote under the old name are renamed in place, and lists you edited keep their name and contents. Thanks to hgiacoman for the report (cjber/skillup-forever#1213).
+- **Updating from an older SkillUp no longer leaves a second "(2)" Auctionator list for each route.** A route's list written by version 1.10.1 to 1.15.6 was no longer recognised as SkillUp's own, so the update left it as it was and wrote a new copy with "(2)" after the name. A list that still holds exactly what SkillUp last wrote there is now updated in place; a list you changed since stays yours. Thanks to hgiacoman for the report and the fix (cjber/skillup-forever#1211).
+- **The shopping list setting says when saved lists stay.** Turning off *Keep Auctionator shopping lists* only removes the saved lists if your Auctionator version can delete them; the setting's tooltip now says so. Thanks to hgiacoman for the report (cjber/skillup-forever#1211).
+- **The Auctionator list hint names the right tab.** In Brazilian Portuguese, Russian and Simplified Chinese it now uses Auctionator's own name for its Shopping tab.
+
+## [1.23.0] - 2026-12-13
+
+<!-- discord-image: docs/screenshots/window-sorted.png -->
+
+### Added
+
+- **A beta setting sorts recipes without blocking your bags.** Turn on **Sort the game's own rows (beta)** under **Tooltips and sorting**, then `/reload`: SkillUp moves the game's own recipe rows instead of replacing the list, so right-clicking bag items keeps working after the bank opens beside Professions. Sorting pauses while any category with recipes is collapsed. The setting is off by default; with it off, sorting, filtering or showing unlearned recipes can still block bag right-clicks if the bank opens while Professions is open, so close Professions first. The free first bank tab is untested with it on; if that is blocked, `/reload`. Thanks to viceaperez for the report (cjber/skillup-forever#1201).
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+## [1.22.4] - 2026-12-13
+
+### Fixed
+
+- **Herb tooltips now show Forever's skill-up colours.** Herbs stay yellow 15 skill points longer, including starter herbs and Dreamfoil, thanks to zazomazzo for the report and the fix.
+
 ## [1.22.3] - 2026-12-11
 
 ### Fixed

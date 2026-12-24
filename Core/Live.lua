@@ -84,20 +84,60 @@ function ns.ToolItemID(name)
 	return type(itemID) == "number" and itemID or nil
 end
 
+-- Whether the recipe's live requirements name a carried tool, met or not.
+---@param recipeID integer
+---@return boolean
+local function ReportsTool(recipeID)
+	for _, requirement in ipairs(ns.RecipeRequirements(recipeID)) do
+		if IsTool(requirement) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether any of the items is in the bags.
+---@param itemIDs integer[]
+---@return boolean
+local function Carries(itemIDs)
+	for _, itemID in ipairs(itemIDs) do
+		local count = ns.Readable(C_Item.GetItemCount(itemID))
+		if count and count > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 -- The distinct carried tools the plan's crafts, sub-crafts included, need and the player is not
--- holding, one each, so a tool used by many steps is added to the shopping list once.
+-- holding, one each, so a tool used by many steps is added to the shopping list once. The client names
+-- the tools of a recipe the character knows; for one it has not learned it names none, so the bundled
+-- list stands in, with the cheapest tool that serves.
 ---@param plan SkillUpPlan
 ---@return integer[]
 function ns.MissingToolItems(plan)
 	local seen, items = {}, {}
+	---@param itemID integer
+	local function AddItem(itemID)
+		if not seen[itemID] then
+			seen[itemID] = true
+			items[#items + 1] = itemID
+		end
+	end
 	---@param recipeID integer
 	local function Add(recipeID)
-		local tool = ns.MissingTool(recipeID)
-		if tool and tool.name and not seen[tool.name] then
-			seen[tool.name] = true
-			local itemID = ns.ToolItemID(tool.name)
-			if itemID then
-				items[#items + 1] = itemID
+		if ReportsTool(recipeID) then
+			for _, requirement in ipairs(ns.RecipeRequirements(recipeID)) do
+				local itemID = IsTool(requirement) and requirement.met == false and ns.ToolItemID(requirement.name)
+				if itemID then
+					AddItem(itemID)
+				end
+			end
+			return
+		end
+		for _, itemIDs in ipairs(ns.RecipeTools[recipeID] or EMPTY) do
+			if not Carries(itemIDs) then
+				AddItem(itemIDs[1])
 			end
 		end
 	end

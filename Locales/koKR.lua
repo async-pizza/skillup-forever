@@ -4,8 +4,7 @@ if GetLocale() ~= "koKR" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"재료 검색이 링크된 전문 기술 창에 더 이상 표시되지 않습니다." -- mt
+L["Bags and bank counted apart."] = "가방과 은행을 따로 집계합니다." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"각 제조법 옆에 금액을 표시합니다. 끄면 가격은 제조법 툴팁에만 표시됩니다." -- mt
 L["Show prices on recipe rows"] = "제조법 줄에 가격 표시" -- mt
@@ -113,6 +112,11 @@ L["Gather %d %s"] = "%d개 채집: %s"
 L["Gathering skill on nodes"] = "채집물의 채집 숙련도"
 L["Hands"] = "손"
 L["Have (bags and bank)"] = "보유 (가방과 은행)"
+L["Combine reagents in bags and bank"] = "가방과 은행의 재료 합치기" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"끄면: 재료 툴팁에 가방과 은행이 따로 표시되고, 추적기는 재료가 가방에 있을 때만 모은 것으로 셉니다." -- mt
+L["Have (bags)"] = "보유 (가방)" -- mt
+L["Have (bank)"] = "보유 (은행)" -- mt
 L["Head"] = "머리"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"약초와 광맥 툴팁에 필요한 숙련도와 내 숙련도 기준 색상을 표시합니다. 무두질 가능한 시체는 Forever에서 무두질 규칙이 확인될 때까지 ?로 표시됩니다."
@@ -589,8 +593,8 @@ L["Show reagent search"] = "재료 검색 표시"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"전문 기술 창에서 검색을 눌러 부족한 재료를 찾습니다. Auctionator가 없으면 누를 때마다 경매장 검색창에 다음 재료가 입력됩니다."
 L["Keep Auctionator shopping lists"] = "Auctionator 쇼핑 목록 유지"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"재료 구매로 설정된 추적 경로와 재료 검색의 목록을 저장합니다. 끄면 목록 저장이 중단되며 검색은 계속 사용할 수 있습니다."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"재료 구매로 설정된 추적 경로와 재료 검색의 목록을 저장합니다. 끄면 목록 저장이 중단되며 검색은 계속 사용할 수 있습니다. 사용 중인 Auctionator 버전이 SkillUp의 목록을 삭제할 수 없으면 저장된 목록은 그대로 남습니다: Auctionator의 구매 탭에서 직접 삭제하세요."
 
 L["Price route"] = "경로 가격 확인" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
@@ -602,3 +606,11 @@ L["Auctionator could not start the route search."] = "Auctionator가 경로 검�
 L["Farm gathered materials in Gathering Guide"] = "Gathering Guide에서 채집 재료 파밍" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"게임패드 인터페이스가 켜져 있는 동안에는 목록이 게임 기본 순서를 유지합니다." -- mt
+L["Sort the game's own rows (beta)"] = "게임 기본 행 정렬 (베타)" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"목록을 교체하는 대신 게임의 제조법 행을 직접 이동하여 전문 기술 창 옆에서 은행이 열려도 가방 아이템을 계속 사용할 수 있도록 합니다. 제조법이 있는 분류가 접혀 있는 동안에는 정렬을 일시 중지합니다. /reload 후 적용됩니다." -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	'SkillUp의 경로 페이지에서 "추적" 상자를 선택해 다시 추적하세요.' -- mt
+L["Cooldown"] = "재사용 대기시간" -- mt
+L["Cooldown remaining"] = "남은 재사용 대기시간" -- mt
+L["One craft per cooldown."] = "재사용 대기시간마다 한 번 제작합니다." -- mt

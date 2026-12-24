@@ -4,8 +4,7 @@ if GetLocale() ~= "deDE" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"Die Reagenziensuche bleibt aus verlinkten Berufsfenstern heraus." -- mt
+L["Bags and bank counted apart."] = "Taschen und Bank werden getrennt gezählt." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Zeigt Gold neben jedem Rezept. Ausgeschaltet bleiben die Preise im Rezept-Tooltip." -- mt
 L["Show prices on recipe rows"] = "Preise in Rezeptzeilen zeigen" -- mt
@@ -117,6 +116,11 @@ L["Gather %d %s"] = "%d %s sammeln"
 L["Gathering skill on nodes"] = "Sammelfertigkeit an Vorkommen"
 L["Hands"] = "Hände"
 L["Have (bags and bank)"] = "Vorhanden (Taschen und Bank)"
+L["Combine reagents in bags and bank"] = "Reagenzien in Taschen und Bank zusammenzählen" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"Aus: Reagenz-Tooltips zeigen Eure Taschen und Bank in getrennten Zeilen, und der Tracker zählt ein Reagenz erst als gesammelt, wenn es in Euren Taschen ist." -- mt
+L["Have (bags)"] = "Vorhanden (Taschen)" -- mt
+L["Have (bank)"] = "Vorhanden (Bank)" -- mt
 L["Head"] = "Kopf"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"Tooltips von Kräutern und Erzvorkommen zeigen die nötige Fertigkeit und ihre Farbe bei Eurer. Kürschnerbare Leichen zeigen ?, bis die Kürschnerregel auf Forever bestätigt ist."
@@ -578,8 +582,8 @@ L["Show reagent search"] = "Reagenziensuche anzeigen"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"Klicke im Berufsfenster auf Suchen, um fehlende Reagenzien zu finden. Ohne Auctionator trägt jeder Klick das nächste Reagenz in das Suchfeld des Auktionshauses ein."
 L["Keep Auctionator shopping lists"] = "Auctionator-Einkaufslisten behalten"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"Speichert Listen für verfolgte Routen mit Reagenzienkauf und für Rezept-Suchen. Deaktiviere dies, um keine Listen mehr zu speichern und die Suche weiter zu nutzen."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"Speichert Listen für verfolgte Routen mit Reagenzienkauf und für Rezept-Suchen. Deaktiviere dies, um keine Listen mehr zu speichern und die Suche weiter zu nutzen. Kann deine Auctionator-Version Listen für SkillUp nicht löschen, bleiben die gespeicherten Listen bestehen: Lösche sie im Reiter „Einkaufen“ von Auctionator."
 
 L["Price route"] = "Routenpreise abrufen" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
@@ -591,3 +595,11 @@ L["Auctionator could not start the route search."] = "Auctionator konnte die Rou
 L["Farm gathered materials in Gathering Guide"] = "Gesammelte Materialien im Gathering Guide farmen" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"Die Liste behält die eigene Reihenfolge des Spiels, solange die Gamepad-Oberfläche aktiv ist." -- mt
+L["Sort the game's own rows (beta)"] = "Eigene Zeilen des Spiels sortieren (Beta)" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"Verschiebt die eigenen Rezeptzeilen des Spiels, statt die Liste zu ersetzen, damit Taschengegenstände nutzbar bleiben, wenn sich die Bank neben Berufen öffnet. Pausiert die Sortierung, solange eine Kategorie mit Rezepten eingeklappt ist. Wirkt nach /reload." -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	"Verfolgt den Beruf erneut mit dem Kästchen „Verfolgen“ auf SkillUps Seite „Route“." -- mt
+L["Cooldown"] = "Abklingzeit" -- mt
+L["Cooldown remaining"] = "Verbleibende Abklingzeit" -- mt
+L["One craft per cooldown."] = "Eine Herstellung pro Abklingzeit." -- mt

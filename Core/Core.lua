@@ -54,11 +54,14 @@ local DEFAULTS = {
 	auctionOnly = false, -- a self-supplied reagent costs a market price, and is unpriced when none is known
 	restockCost = 0, -- copper for one trip to buy more after a route leg falls short; 0 never counts a trip
 	sortMode = "blizzard",
+	sortGameRows = false, -- sort by moving the client's own rows instead of replacing its provider (beta)
 	unlearnedSortMode = "skill",
 	showTrainer = true,
 	showRouteTab = true,
 	showProfessionTabs = true,
 	showTracker = true,
+	-- Reagent counts add the bank to the bags; off, tooltips split them and the tracker counts only the bags (#1243).
+	combineBank = true,
 	windowScale = 100,
 	showGearTab = false,
 	ownProfessionsOnly = false, -- the crafted gear tab lists only items this character's professions make
@@ -145,8 +148,8 @@ ns.TITLE = "SkillUp Forever"
 -- core sync's maintenance entry has no headline, so these stay on the release before it, and an update to a
 -- maintenance version says nothing new but still remembers the version. Rewrite both lines for each release that has
 -- a headline (tests/core_spec.lua checks them against CHANGELOG.md).
-ns.WHATS_NEW_VERSION = "1.22.3"
-ns.WHATS_NEW = L["The reagent search stays out of a linked profession window."]
+ns.WHATS_NEW_VERSION = "1.24.0"
+ns.WHATS_NEW = L["Bags and bank counted apart."]
 
 -- Classic difficulty colours, matching the retail recipe list's own palette.
 ns.COLORS = {

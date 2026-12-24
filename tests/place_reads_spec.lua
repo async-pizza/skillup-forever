@@ -218,7 +218,12 @@ local function Builder()
 	local menu = {}
 	function menu.Title() end
 	function menu.Action(_, label, run)
-		actions[#actions + 1] = { label = label, run = run }
+		local action = { label = label, run = run }
+		function action:SetTooltip(callback)
+			self.tooltip = callback
+		end
+		actions[#actions + 1] = action
+		return action
 	end
 	menu.Open, menu.End = menu.Action, menu.Action
 	function menu.Submenu()

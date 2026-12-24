@@ -377,7 +377,8 @@ local groups = {
 	},
 	{
 		"Route and trainer",
-		"checkbox:showTracker slider:windowScale checkbox:trackerAttached slider:trackerScale checkbox:trackerLocked"
+		"checkbox:showTracker checkbox:combineBank slider:windowScale checkbox:trackerAttached slider:trackerScale"
+			.. " checkbox:trackerLocked"
 			.. " checkbox:showRouteTab"
 			.. " checkbox:showGearTab checkbox:ownProfessionsOnly checkbox:showBuffsTab"
 			.. " checkbox:merchantButton checkbox:auctionSearch checkbox:auctionShoppingLists checkbox:showTrainer",
@@ -385,7 +386,7 @@ local groups = {
 	{
 		"Tooltips and sorting",
 		"dropdown:reagentTooltip checkbox:craftedItemTooltip checkbox:showTooltipRoute"
-			.. " checkbox:gatherTooltip dropdown:sortMode",
+			.. " checkbox:gatherTooltip dropdown:sortMode checkbox:sortGameRows",
 	},
 	{
 		"Market and liquidity",

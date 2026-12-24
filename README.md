@@ -14,27 +14,9 @@ SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in th
 
 For the fork's market-aware route estimates, Windows installation and upstream sync, see [Liquidity-aware levelling](LIQUIDITY.md).
 
-## Known limitations
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/window.png" width="640" alt="The Leatherworking window at 48 of 75, with a skill-up chance and cost on each recipe row and a tooltip showing one recipe's colour thresholds and reagent prices"></p>
 
-- Unseen recipes use bundled colour thresholds that can be slightly off.
-- Trainer fees, requirements and drops come from Classic databases, as the game lists none until you visit.
-- Gathering node and corpse colours are estimated.
-- Skill-up estimates include gear bonuses; whether the game counts them is unconfirmed.
-- Some Demonsage may show no required skill, as one of its two objects lists none.
-- With the gamepad interface on, the recipe list keeps the game's own order.
-- Sorting the recipe list can block buying your free first bank tab. Run `/reload`, then open the bank again.
-- On non-English clients, herb and ore node tooltips may show no required skill because bundled node names are English.
-- Prices need an auction scan or a price addon; until then, steps show a price unknown.
-- **Include Working Overtime estimate** is off by default. The estimate adds 4% of the base chance per rank. The 20% at rank five was fitted from 408 crafts. Lower ranks are extrapolated.
-- Two tracked professions that share reagents can count the same bag items twice.
-
-<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/demo.gif" width="640" alt="Leatherworking levelling from 48 to 60 in the Professions window"></p>
-
-Chances and costs update as your skill rises from 48 to 60.
-
-<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/window.png" width="640" alt="The Leatherworking window with SkillUp chances and costs alongside the recipe names, and a bracers tooltip with reagent prices and cost per skill-up"></p>
-
-Recipe chances beside the names, and how the bracers' reagents are priced.
+Every recipe row shows its skill-up chance and what each skill-up costs. Hover one for its colour thresholds and reagent prices, here with the tooltip set to open next to the recipe.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/tooltip.png" width="640" alt="A recipe tooltip with the orange, yellow, green and grey thresholds on a bar, your skill marked, and each reagent's price and cost per skill-up"></p>
 
@@ -80,9 +62,29 @@ Each trainer recipe's chance and cost, with a green arrow on the best next one.
 
 Hover a reagent to see what your routes still need.
 
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/reagent-bank.png" width="320" alt="A route reagent's tooltip with separate lines for what your bags and your bank hold, then what the route needs and what is left to buy"></p>
+
+With **Combine reagents in bags and bank** off, the tooltip counts bags and bank apart (preview render).
+
+## Known limitations
+
+- Unseen recipes use bundled colour thresholds that can be slightly off.
+- Trainer fees, requirements and drops come from Classic databases, as the game lists none until you visit.
+- Gathering node and corpse colours are estimated.
+- Skill-up estimates include gear bonuses; whether the game counts them is unconfirmed.
+- Some Demonsage may show no required skill, as one of its two objects lists none.
+- With the gamepad interface on, the recipe list keeps the game's own order.
+- Sorting, filtering or showing unlearned recipes can block bag right-clicks if the bank opens while Professions is open; close Professions first. It can also block your free first bank tab, for which run `/reload`. The category order alone does not trigger this. An optional beta setting, **Sort the game's own rows (beta)** under **Tooltips and sorting** (takes effect after `/reload`), moves the game's own rows instead and pauses sorting while any category with recipes is collapsed.
+- Herb and ore tooltips need object IDs to show skill requirements in Brazilian Portuguese. Demonsage and Heavy Thorium Vein need IDs outside English.
+- Prices need an auction scan or a price addon; until then, steps show a price unknown.
+- **Include Working Overtime estimate** is off by default. The estimate adds 4% of the base chance per rank. The 20% at rank five was fitted from 408 crafts. Lower ranks are extrapolated.
+- Two tracked professions that share reagents can count the same bag items twice.
+
 ## Install
 
 Install it from [CurseForge](https://www.curseforge.com/wow/addons/skillup-forever), or take the zip from [Releases](https://github.com/cjber/skillup-forever/releases) and extract it into the client's `Interface/AddOns/` folder (`_forever_` on the live client).
+
+It runs on the WoW: Forever client only: its recipe data and pages are built for Forever's Professions window, so Classic Era, the other classic clients and retail are not supported.
 
 ## Usage
 
@@ -173,7 +175,7 @@ Thresholds come from the game via [wago.tools](https://wago.tools), trainer fees
 
 <!-- forever-credits:start -->
 
-Thanks to kopuliak, bromidious, prokn4h, Mouchoir, xh43k, sundered1985, Chuujitsuna, st3nlee, cursebandit, CorvidofShadows13, user_eq5vm5qd1sa8e2e7, hella_v, analavenger, jugg__, 0xTrk, fusionley, davef1n, trias6657, iPulse, cotijelucie, CtrlDKhayos, Mystic-W, adamhl8, MatthewSokol, TheCyberKnight, leepeque, airplaner, makubob, okaybumble, user_u14t41nfioo0lomr, ZMasterKing, sirbobbydanger, alexaroth, GoinBallistic, knetoen, user_oin05iu5ioauw23u, Bogdanov89, Amryu, Trejonv, Declan_Does, thetruekritze, Aperolll, b-morgan, sn0rlacks, woke3k, oriax06, treadpool, BeneG_, fantqt, blaauwe, user_euigz728rowxf4f7, high_knuth52, jovial_torvalds97, ratman_codes, irspeshal, snoochiedk, linhkawa, ratman-codes, jp7312, Joly0, Tinter, user_2z94vp7dvu2wcvai, user_2md58226ziq3j0em, cheeq, Mirades96, p1tu, Laddylucks, thirex, axejess, user_g496wu46adiwjuc5, noenken, ayacostv, user_46x8szwptrswqttc, AlteredIgor, Benjy_Boi, DemDragons, user_nd8yffdjkebopqym, vulpeep, messajahswe, user_bvgv4fnauhmhf9i7, puschie286, Belth, yavinn, rissole, codipherus, keerp, yusufdanis, Diamondclaw, mimmordino, soviman1, Yivry, luna, FreakinNerd, nookie909, vladdoubrov, _spada, SanyaBane, Rambomst, ItachiGrave, .phear, Brainc3ll, berserkerlxl, SilentGentlemanSG, BallaRa, kurila11478, Bolthorr, TechnoHunter, Viper2042, Syrberus, zazomazzo, Setuaro, 3kinex, icouldonlygetthisname, jakeyjake07, Rekalicious, leenagil-coder, Weythx, lokitako, Rawveggie, hardliquor, CodexFD, rockhumper84, Kozoaku, turkeyfire69, Kirdan, rick1tz, time2w8, ThePNAG, derzwiebelritter, Ekallo, Sogu, achubbert, jackthereaper_, qwertzyxc, Da_Tronic, shenhyrosame, davefin, tindrith, VeryViscid, sincityforge2018, BlaugranaGames, roaringwaves, focused_khorana73, _zylo and everyone who reported a bug or asked for a feature.
+Thanks to kopuliak, bromidious, prokn4h, Mouchoir, zazomazzo, xh43k, sundered1985, Chuujitsuna, st3nlee, cursebandit, CorvidofShadows13, user_eq5vm5qd1sa8e2e7, hella_v, analavenger, jugg__, 0xTrk, fusionley, davef1n, trias6657, iPulse, cotijelucie, CtrlDKhayos, Mystic-W, patrikwl, r3aper0487, hgiacoman, adamhl8, viceaperez, MatthewSokol, TheCyberKnight, leepeque, airplaner, makubob, okaybumble, user_u14t41nfioo0lomr, ZMasterKing, sirbobbydanger, alexaroth, GoinBallistic, knetoen, user_oin05iu5ioauw23u, Bogdanov89, Amryu, Trejonv, Declan_Does, thetruekritze, Aperolll, b-morgan, sn0rlacks, woke3k, oriax06, treadpool, BeneG_, fantqt, blaauwe, user_euigz728rowxf4f7, high_knuth52, jovial_torvalds97, ratman_codes, irspeshal, snoochiedk, linhkawa, ratman-codes, jp7312, Joly0, Tinter, user_2z94vp7dvu2wcvai, user_2md58226ziq3j0em, cheeq, Mirades96, p1tu, Laddylucks, thirex, axejess, user_g496wu46adiwjuc5, noenken, ayacostv, user_46x8szwptrswqttc, AlteredIgor, Benjy_Boi, DemDragons, user_nd8yffdjkebopqym, vulpeep, messajahswe, user_bvgv4fnauhmhf9i7, puschie286, Belth, yavinn, rissole, codipherus, keerp, yusufdanis, Diamondclaw, mimmordino, soviman1, Yivry, luna, FreakinNerd, nookie909, vladdoubrov, _spada, SanyaBane, Rambomst, ItachiGrave, .phear, Brainc3ll, berserkerlxl, SilentGentlemanSG, BallaRa, kurila11478, Bolthorr, TechnoHunter, Viper2042, Syrberus, Setuaro, 3kinex, icouldonlygetthisname, jakeyjake07, Rekalicious, leenagil-coder, Weythx, lokitako, Rawveggie, hardliquor, CodexFD, rockhumper84, Kozoaku, turkeyfire69, Kirdan, rick1tz, time2w8, ThePNAG, derzwiebelritter, Ekallo, Sogu, achubbert, jackthereaper_, qwertzyxc, Da_Tronic, shenhyrosame, davefin, tindrith, VeryViscid, sincityforge2018, BlaugranaGames, roaringwaves, focused_khorana73, _zylo and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
 

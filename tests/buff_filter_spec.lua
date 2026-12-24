@@ -187,6 +187,7 @@ function ns.SetOption(key, value)
 	ns.db[key] = value
 end
 
+ns.CRAFT_VALUE_OPTIONS = { { "none", "Don't count it" }, { "vendor", "Vendor sell price" } }
 local MENU_REFRESH = "refresh"
 local menuGenerator
 local function Description()
@@ -200,8 +201,15 @@ local function Description()
 		return {}
 	end
 	function description.CreateRadio() end
-	function description.CreateButton()
-		return { CreateRadio = function() end }
+	function description:CreateButton(text)
+		local button = { text = text, radios = {} }
+		function button.CreateRadio(_, label, isSelected, setSelected, value)
+			button.radios[#button.radios + 1] =
+				{ text = label, isSelected = isSelected, setSelected = setSelected, value = value }
+		end
+		self.buttons = self.buttons or {}
+		self.buttons[#self.buttons + 1] = button
+		return button
 	end
 	return description
 end
@@ -414,6 +422,31 @@ assert(checkbox, "the menu gets the buff filter's checkbox")
 assert(checkbox.isSelected() == false, "unchecked while the setting is off")
 assert(checkbox.setSelected() == MENU_REFRESH, "checking it refreshes the menu")
 assert(ns.db.buffsOnly == true, "and turns the filter on")
+
+-- The price source submenu lists every craft value and writes the chosen one.
+ns.db.craftValue = "none"
+menu = Description()
+menuGenerator(recipeList.FilterDropdown, menu)
+local source
+for _, button in ipairs(menu.buttons) do
+	if button.text == "Count what crafts sell for" then
+		source = button
+	end
+end
+assert(source and #source.radios == 2, "the menu gets a radio per craft value")
+assert(source.radios[1].isSelected(source.radios[1].value), "the saved value is selected")
+assert(source.radios[2].setSelected(source.radios[2].value) == MENU_REFRESH, "choosing one refreshes the menu")
+assert(ns.db.craftValue == "vendor", "and saves it")
+
+-- Nothing is added under the gamepad interface.
+local gamepadUI = ns.GamepadUI
+ns.GamepadUI = function()
+	return true
+end
+menu = Description()
+menuGenerator(recipeList.FilterDropdown, menu)
+assert(menu.buttons == nil and #menu.checkboxes == 0, "the gamepad interface gets no entries")
+ns.GamepadUI = gamepadUI
 
 -- BuffLevel is nil for a recipe with no item output, and for a product that is no buff.
 assert(ns.BuffLevel(9) == nil, "a recipe with output false has no buff level")

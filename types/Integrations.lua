@@ -19,6 +19,14 @@
 ---@field ScanComplete string
 ---@field ScanFailed string
 
+-- Auctionator's own shopping list, as its edit button renames it.
+---@class SkillUpAuctionatorList
+---@field Rename fun(self: SkillUpAuctionatorList, name: string)
+
+---@class SkillUpAuctionatorListManager
+---@field GetByName fun(self: SkillUpAuctionatorListManager, name: string): SkillUpAuctionatorList?
+---@field Sort fun(self: SkillUpAuctionatorListManager)
+
 ---@class SkillUpAuctionatorEventBus
 ---@field Register fun(self: SkillUpAuctionatorEventBus, listener: {ReceiveEvent: fun(self: table, event: string)}, events: string[])
 
@@ -29,6 +37,7 @@
 ---@field EventBus? SkillUpAuctionatorEventBus
 ---@field FullScan? {Events: SkillUpAuctionatorScanEvents}
 ---@field IncrementalScan? {Events: SkillUpAuctionatorScanEvents}
+---@field Shopping? {ListManager: SkillUpAuctionatorListManager?}
 
 ---@type SkillUpAuctionator?
 Auctionator = nil

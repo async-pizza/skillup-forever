@@ -4,7 +4,16 @@ local _, ns = ...
 
 ns.Credits = {
 	players = {
+		{ name = "zazomazzo", what = "Mining tooltips use Forever's later yellow-to-green point (code)" },
+		{ name = "patrikwl", what = "Routes no longer plan repeated crafts of a recipe with a cooldown" },
+		{ name = "r3aper0487", what = "Stop tracking says how to track the profession again" },
+		{ name = "hgiacoman", what = "Updating from an older version keeps one Auctionator list per route (code)" },
 		{ name = "adamhl8", what = "Replanning keeps the route target and raw materials already bought" },
+		{
+			name = "viceaperez",
+			what = "Optional beta setting to sort the game's own recipe rows so bag right-clicks keep working",
+		},
+		{ name = "zazomazzo", what = "Herb tooltips use Forever's later yellow-to-green point" },
 		{
 			name = "MatthewSokol",
 			what = "API for live auction prices and on-demand replans; alt counts exclude current character with surnames",

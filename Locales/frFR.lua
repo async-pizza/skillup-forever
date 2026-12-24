@@ -5,8 +5,7 @@ if GetLocale() ~= "frFR" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"La recherche de composants reste hors d'une fenêtre de métier liée." -- mt
+L["Bags and bank counted apart."] = "Sacs et banque comptés séparément." -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"Affiche l'argent à côté de chaque recette. Désactivé, les prix restent dans l'infobulle de la recette." -- mt
 L["Show prices on recipe rows"] = "Afficher les prix sur les lignes de recettes" -- mt
@@ -113,6 +112,11 @@ L["Gather %d %s"] = "Récolter %d %s" -- mt
 L["Gathering skill on nodes"] = "Compétence de récolte sur les gisements" -- mt
 L["Hands"] = "Mains" -- mt
 L["Have (bags and bank)"] = "Possédé (sacs et banque)" -- mt
+L["Combine reagents in bags and bank"] = "Combiner les composants des sacs et de la banque" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"Désactivé : les infobulles des composants affichent vos sacs et votre banque sur des lignes séparées, et le suivi ne compte un composant comme récolté qu'une fois dans vos sacs." -- mt
+L["Have (bags)"] = "Possédé (sacs)" -- mt
+L["Have (bank)"] = "Possédé (banque)" -- mt
 L["Head"] = "Tête" -- mt
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"Les infobulles des herbes et gisements affichent la compétence requise et sa couleur à votre niveau. Les cadavres dépeçables affichent ? tant que la règle du dépeçage n'est pas confirmée sur Forever." -- mt
@@ -584,8 +588,8 @@ L["Show reagent search"] = "Afficher la recherche de composants"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"Cliquez sur Rechercher dans la fenêtre des métiers pour trouver les composants manquants. Sans Auctionator, chaque clic saisit le composant suivant dans le champ de recherche de l’hôtel des ventes."
 L["Keep Auctionator shopping lists"] = "Conserver les listes d’achats Auctionator"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"Enregistre des listes pour les parcours suivis avec achat de composants et pour les recherches de recettes. Désactivez cette option pour arrêter d’enregistrer les listes tout en gardant la recherche."
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"Enregistre des listes pour les parcours suivis avec achat de composants et pour les recherches de recettes. Désactivez cette option pour arrêter d’enregistrer les listes tout en gardant la recherche. Si votre version d’Auctionator ne peut pas supprimer les listes pour SkillUp, les listes enregistrées restent : supprimez-les dans l’onglet Achats d’Auctionator." -- mt
 
 L["Price route"] = "Actualiser les prix du parcours" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
@@ -597,3 +601,11 @@ L["Auctionator could not start the route search."] = "Auctionator n’a pas pu l
 L["Farm gathered materials in Gathering Guide"] = "Farmer les matériaux récoltés dans Gathering Guide" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"La liste garde l'ordre du jeu tant que l'interface manette est active." -- mt
+L["Sort the game's own rows (beta)"] = "Trier les lignes propres du jeu (bêta)" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"Déplace les propres lignes de recettes du jeu au lieu de remplacer la liste, afin de garder les objets des sacs utilisables quand la banque s'ouvre à côté des Métiers. Met le tri en pause tant qu'une catégorie contenant des recettes est repliée. Prend effet après /reload." -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	"Suivez-le à nouveau avec la case « Suivre » sur la page « Parcours » de SkillUp." -- mt
+L["Cooldown"] = "Temps de recharge" -- mt
+L["Cooldown remaining"] = "Temps de recharge restant" -- mt
+L["One craft per cooldown."] = "Une fabrication par temps de recharge." -- mt

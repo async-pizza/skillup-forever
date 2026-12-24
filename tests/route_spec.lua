@@ -272,7 +272,7 @@ page = {
 		return page.auctionAutoscan
 	end,
 	AuctionListName = function(profession)
-		return not page.identityMissing and ("SkillUp: Tester-Realm: " .. profession) or nil
+		return not page.identityMissing and ("SkillUp: " .. profession .. " (Tester-Realm)") or nil
 	end,
 	IsTracked = function()
 		return page.tracked == true
@@ -283,7 +283,7 @@ page = {
 				and page.HasAuctionator()
 				and page.collectMode == "auction"
 				and not page.identityMissing
-				and ("SkillUp: Tester-Realm: " .. profession)
+				and ("SkillUp: " .. profession .. " (Tester-Realm)")
 			or nil
 	end,
 	CreateList = function()
@@ -1082,7 +1082,7 @@ Drain()
 equal(
 	table
 		.concat(lists[2].messages, " | ")
-		:find("Kept in the Auctionator list 'SkillUp: Tester-Realm: First Aid'.", 1, true) ~= nil,
+		:find("Kept in the Auctionator list 'SkillUp: First Aid (Tester-Realm)'.", 1, true) ~= nil,
 	true,
 	"the reagent list names the Auctionator list"
 )

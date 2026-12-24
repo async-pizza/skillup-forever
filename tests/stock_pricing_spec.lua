@@ -8,6 +8,8 @@ local function recipe(item, output, n)
 	}
 end
 local function setup(data, target)
+	-- The recipe ids here are made up; bundled tools for the real spells that share them would join the lists.
+	data.RecipeTools = {}
 	local c = Client.load({ saved = { routeTargets = { [C] = target } }, data = data })
 	c.professions = { { name = "Cooking", id = C, rank = 1, max = 75 } }
 	c.player.faction = "Alliance"

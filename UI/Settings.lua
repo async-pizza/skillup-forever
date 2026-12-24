@@ -286,6 +286,12 @@ function ns.RegisterSettings()
 			L["Show tracked professions"],
 			L["Show profession routes in the objective tracker. Hiding them keeps your tracked professions and targets."]
 		)
+		Checkbox(
+			rows,
+			"combineBank",
+			L["Combine reagents in bags and bank"],
+			L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."]
+		)
 		PercentSlider(
 			rows,
 			Register(rows, "windowScale", Settings.VarType.Number, L["Window scale"]),
@@ -391,7 +397,7 @@ function ns.RegisterSettings()
 			rows,
 			"auctionShoppingLists",
 			L["Keep Auctionator shopping lists"],
-			L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."]
+			L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."]
 		)
 
 		Checkbox(
@@ -440,6 +446,13 @@ function ns.RegisterSettings()
 			L["Sort recipes in one list, learned first, then unlearned. Highest craft profit includes grey recipes. Default restores categories."]
 				.. " "
 				.. L["The list keeps the game's own order while the gamepad interface is on."]
+		)
+
+		Checkbox(
+			rows,
+			"sortGameRows",
+			L["Sort the game's own rows (beta)"],
+			L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."]
 		)
 	end)
 

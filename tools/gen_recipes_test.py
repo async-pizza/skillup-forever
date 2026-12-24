@@ -2,7 +2,15 @@
 
 import unittest
 
-from gen_recipes import XP_BONUS, buff_effects, buff_items, rank_books, scroll_abilities
+from gen_recipes import (
+    XP_BONUS,
+    buff_effects,
+    buff_items,
+    cooldowns_by_spell,
+    rank_books,
+    reagents_by_spell,
+    scroll_abilities,
+)
 
 
 def effect(spell, kind, trigger=0, points=0, misc=0):
@@ -170,6 +178,45 @@ class BuffEffectTests(unittest.TestCase):
     def test_the_xp_bonus_is_never_the_row(self):
         self.assertEqual(buff_effects({XP_BONUS}, self.effects), {})
         self.assertEqual(buff_effects({200}, self.effects), {})
+
+
+def reagent_row(spell, *slots):
+    row = {"SpellID": str(spell)}
+    for slot in range(8):
+        item, count = slots[slot] if slot < len(slots) else (0, 0)
+        row[f"Reagent_{slot}"], row[f"ReagentCount_{slot}"] = str(item), str(count)
+    return row
+
+
+class CooldownTests(unittest.TestCase):
+    def test_longer_base_difficulty_recovery_wins(self):
+        rows = [
+            # 11479 and 11480: 1 h RecoveryTime, as in build 1.60.1.71427.
+            {"SpellID": "11479", "DifficultyID": "0", "RecoveryTime": "3600000", "CategoryRecoveryTime": "0"},
+            {"SpellID": "11480", "DifficultyID": "0", "RecoveryTime": "0", "CategoryRecoveryTime": "3600000"},
+            # A non-zero difficulty row is ignored even when its recovery is longer.
+            {"SpellID": "11480", "DifficultyID": "1", "RecoveryTime": "7200000", "CategoryRecoveryTime": "0"},
+            # The larger of the two columns wins.
+            {"SpellID": "17187", "DifficultyID": "0", "RecoveryTime": "60000", "CategoryRecoveryTime": "169200000"},
+            # A zero recovery is no cooldown field (synthetic spell ID).
+            {"SpellID": "900001", "DifficultyID": "0", "RecoveryTime": "0", "CategoryRecoveryTime": "0"},
+            # A spell outside the threshold recipes is ignored.
+            {"SpellID": "99999", "DifficultyID": "0", "RecoveryTime": "3600000", "CategoryRecoveryTime": "0"},
+        ]
+        cooldowns = cooldowns_by_spell({11479, 11480, 17187, 900001}, rows)
+        self.assertEqual(cooldowns, {11479: 3600, 11480: 3600, 17187: 169200})
+
+
+class ReagentTests(unittest.TestCase):
+    def test_a_zero_count_slot_is_no_reagent(self):
+        # Build 1.60.1.71427 leaves item 11082 in its SpellReagents slot with count 0.
+        row = reagent_row(1257400, (4305, 10), (11082, 0))
+        self.assertEqual(reagents_by_spell({1257400}, [row]), {1257400: ((4305, 10),)})
+
+    def test_item_zero_with_a_positive_count_fails(self):
+        row = reagent_row(1, (0, 1))
+        with self.assertRaisesRegex(ValueError, "Recipe 1: contradictory reagent 0 x 1"):
+            reagents_by_spell({1}, [row])
 
 
 if __name__ == "__main__":

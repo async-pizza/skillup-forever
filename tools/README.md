@@ -6,6 +6,7 @@ python3 tools/gen_vendor.py
 python3 tools/gen_recipes.py
 python3 tools/gen_trainer.py
 python3 tools/gen_sources.py
+python3 tools/gen_tools.py
 luacheck .
 tools/typecheck.sh
 for s in tests/*_spec.lua; do luajit "$s" || exit 1; done
@@ -40,7 +41,7 @@ luajit tools/data_dump.lua Data data.jsonl
 python3 tools/check_refresh.py --old <data-dir> --new <data-dir> --fdb <forever-db.zip>
 ```
 
-`data_dump.lua` loads the five generated files with a stub namespace and writes one JSON line per record the
+`data_dump.lua` loads the six generated files with a stub namespace and writes one JSON line per record the
 player could lose: each recipe's thresholds, a craft's reagents and output, a trainer row (fee and required
 skill), the trainers who teach a recipe, a profession's rank trainings and the quests and books that teach a
 rank, which trainer trains which profession, a recipe's teaching scroll, a scroll's named drops and
@@ -130,14 +131,14 @@ writes `ns.TrainerAbilities` from the pinned CMaNGOS dump. The spell comes from 
 or a specialisation quest's `RewSpell` and its finisher in `creature_involvedrelation`. Engineering membership
 renewals also identify a trainer by the membership card they award.
 
-All five generators accept `--offline` and `--refresh`. To verify the data
+All six generators accept `--offline` and `--refresh`. To verify the data
 is fresh and reproducible:
 
 ```sh
 python3 tools/check_generated.py --offline
 ```
 
-It regenerates all five `Data` files in a scratch copy, fails if any differs from the
+It regenerates all six `Data` files in a scratch copy, fails if any differs from the
 committed file, then regenerates again and fails if any is not byte-stable.
 
 `gen_trainer.py` writes `Data/Trainer.lua`: base trainer fees for recipes with
@@ -164,6 +165,12 @@ requirement for each one the range rule moved, so `/skillup trainers` can show w
 `TRAINER_REQUIREMENTS` holds exact skill requirements, each added with its source and a test. A trainer
 window can confirm a requirement. `/skillup trainers` lists the misses and `/skillup export trainers` prints them.
 An exact value can raise or lower the bundled requirement and is excluded from `ns.TrainerInferred`.
+
+`gen_tools.py` writes `Data/Tools.lua`: the carried tools each threshold recipe needs, from the same build's
+`SpellTotems` (a tool item, or a `TotemCategory` such as Runed Copper Rod) joined to the items `ItemSparse` gives each
+category. A better tool of the same category type and a superset mask (a Runed Silver Rod for a Copper one) is listed after
+the cheapest. The client names a recipe's tools only for a recipe the character has learned; this table lets the shopping
+list include a rod for a planned recipe not yet learned (#1227).
 
 `gen_sources.py` writes `Data/Sources.lua`: what neither QuestieDB nor AtlasLoot holds about
 where recipes come from, from the same classic-db dump. Who sells a scroll or a reagent, the
@@ -217,7 +224,9 @@ for the two Forever-only nodes. A lock asking no skill (quest plants) is left ou
 by nodes asking different skills within one locale.
 
 The recipe generator joins `SkillLineAbility` to `SpellReagents` and base-difficulty
-`SpellEffect` rows. Reagents are sorted by item ID and repeated slots combined.
+`SpellEffect` rows. A recipe's optional `cooldown` comes from the longer of `SpellCooldowns`
+`RecoveryTime` and `CategoryRecoveryTime` on its base-difficulty row, in whole seconds when above zero.
+Reagents are sorted by item ID and repeated slots combined.
 Missing or unresolved reagent rows are omitted, never converted into free recipes.
 Conflicting memberships, reagent rows, outputs or names fail before replacing the
 generated file. Output quantities are mean yields from `EffectBasePointsF`; zero
@@ -247,8 +256,7 @@ no shopping rows, so only use priced route segments for a complete list.
 
 ## Screenshots
 
-`docs/screenshots/*.png` and `demo.gif` are mocks rendered from the
-client's own UI art, not in-game captures. Regenerate them from the repository
+`docs/screenshots/*.png` are mocks rendered from the client's own UI art, not in-game captures. Regenerate them from the repository
 root with:
 
 ```sh

@@ -37,6 +37,7 @@ local ORDER = {
 	"auctionSearch",
 	"detailsBar",
 	"recipePreview",
+	"previewSelection",
 	"shoppingList",
 	"windowScale",
 }
@@ -287,7 +288,9 @@ local STALE = {
 		shoppingList = true,
 	},
 	-- The preview covers the recipe pane and temporarily hides the auction action for the selected learned recipe.
-	preview = { auctionSearch = true },
+	preview = { auctionSearch = true, previewSelection = true },
+	-- Switching between two already-open previews only updates row selection highlights.
+	previewSelection = { previewSelection = true },
 	-- The page's Replan button: the player asked for this route afresh, so the one they were following is
 	-- forgotten (`replan`) and every view that draws a plan goes with the plans. Nothing else moved.
 	replan = {

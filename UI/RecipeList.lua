@@ -10,6 +10,8 @@ local recipeList
 
 ---@type fun(row: SkillUpRecipeRow, data?: SkillUpRecipeNodeData)
 local bindPreview
+---@type SkillUpRecipeRowsController?
+local recipeRows
 
 ---@param recipeID integer
 ---@return integer
@@ -119,7 +121,9 @@ local function DecorateRow(row, elementData)
 		row:SetMouseMotionEnabled(true)
 		return
 	end
-	row:EnableMouse(true)
+	if not recipeRows then
+		row:EnableMouse(true)
+	end
 	if not ns.db.showRowText then
 		text:Hide()
 		return
@@ -127,6 +131,7 @@ local function DecorateRow(row, elementData)
 	local d = ns.Describe(recipeInfo, ns.SkillContext())
 	FitLabel(row, text, ns.FormatRow(d), d.chance and ns.FormatRow(d, true) or nil, ns.RowColor(d))
 end
+ns.DecorateRecipeRow = DecorateRow
 
 -- Redraws the rows on screen from what they hold. A settings, price or profession change used to rebuild
 -- the list through the crafting page's Init, which wrote Blizzard's recipe selection and schematic from
@@ -186,18 +191,28 @@ local pendingLevels = {}
 ---@param learned SkillUpRecipeNodeData[]
 ---@param unlearned SkillUpRecipeNodeData[]
 ---@param seen table<integer, boolean>
-local function CollectRecipes(node, learned, unlearned, seen)
+---@param nodeByData? table<SkillUpRecipeNodeData, SkillUpTreeNode>
+---@param collapsedData? table<SkillUpRecipeNodeData, true>
+---@param inCollapsed? boolean
+local function CollectRecipes(node, learned, unlearned, seen, nodeByData, collapsedData, inCollapsed)
 	for _, child in ipairs(node:GetNodes()) do
 		local data = child:GetData()
 		local info = data.recipeInfo
 		if not info then
-			CollectRecipes(child, learned, unlearned, seen)
+			local childCollapsed = inCollapsed or (child.IsCollapsed ~= nil and child:IsCollapsed() == true)
+			CollectRecipes(child, learned, unlearned, seen, nodeByData, collapsedData, childCollapsed)
 		elseif not info.favoritesInstance and not seen[info.recipeID] then
 			seen[info.recipeID] = true
 			-- The client's own node data goes into the sorted provider: a table of ours would be the addon's,
 			-- and the selection keeps it for the craft path to read (#350).
 			local list = info.learned and learned or unlearned
 			list[#list + 1] = data
+			if nodeByData then
+				nodeByData[data] = child
+			end
+			if collapsedData and inCollapsed then
+				collapsedData[data] = true
+			end
 		end
 	end
 end
@@ -367,6 +382,7 @@ local function HasRecipe(node)
 	end
 	return false
 end
+ns.HasLearnedRecipe = HasRecipe
 
 -- The client's learned categories, copied as they are, with the unlearned recipes after them. A copy
 -- loses Blizzard's sort comparator, so the order inserted here is the order drawn. A favourite is
@@ -419,17 +435,19 @@ local function BuildCategories(source, extra)
 	return copied
 end
 
--- The list SkillUp draws for the client's provider, or nil when the client's own list is already it.
+-- The ordered recipes and mode SkillUp wants for the client's provider, shared between provider replacement and
+-- UI/RecipeRows.lua's native-row layout.
 ---@param source SkillUpTreeProvider
 ---@param ctx SkillUpContext?
----@return SkillUpTreeProvider?
-local function BuildProvider(source, ctx)
+---@return SkillUpRecipeListPlan
+function ns.PlanRecipeList(source, ctx)
 	pendingLevels = {}
 	local buffs = BuffFilter()
 	local key = SORT_KEYS[ns.db.sortMode]
 	local unlearnedKey = SORT_KEYS[ns.db.unlearnedSortMode] or SORT_KEYS.skill
 	local learned, unlearned, seen = {}, {}, {}
-	CollectRecipes(source:GetRootNode(), learned, unlearned, seen)
+	local nodeByData, collapsedData = {}, {}
+	CollectRecipes(source:GetRootNode(), learned, unlearned, seen, nodeByData, collapsedData, false)
 	-- What the client lists unlearned stays, and the bundle's only with the setting on.
 	if ns.db.showUnlearned and ctx then
 		for _, data in ipairs(UnlearnedMissing(seen, ctx)) do
@@ -450,13 +468,37 @@ local function BuildProvider(source, ctx)
 	SortRecipes(unlearned, unlearnedKey, ctx)
 	if key then
 		SortRecipes(learned, key, ctx)
-		return Flat(learned, unlearned)
+		return {
+			mode = "flat",
+			learned = learned,
+			unlearned = unlearned,
+			nodeByData = nodeByData,
+			collapsedData = collapsedData,
+		}
 	end
 	-- Default order keeps the client's learned categories, with every unlearned recipe after them in its own order.
-	if #unlearned == 0 then
+	return {
+		mode = #unlearned == 0 and "native" or "categories",
+		learned = learned,
+		unlearned = unlearned,
+		nodeByData = nodeByData,
+		collapsedData = collapsedData,
+	}
+end
+
+-- The list SkillUp draws for the client's provider, or nil when the client's own list is already it.
+---@param source SkillUpTreeProvider
+---@param ctx SkillUpContext?
+---@return SkillUpTreeProvider?
+local function BuildProvider(source, ctx)
+	local plan = ns.PlanRecipeList(source, ctx)
+	if plan.mode == "native" then
 		return nil
 	end
-	return BuildCategories(source, unlearned)
+	if plan.mode == "flat" then
+		return Flat(plan.learned, plan.unlearned)
+	end
+	return BuildCategories(source, plan.unlearned)
 end
 
 -- What a row is: its recipe (and whether it is the favourites copy), its category, or its spacer. The builders make
@@ -501,18 +543,15 @@ local function SameRows(a, b)
 	return true
 end
 
--- Whether SkillUp may write the client's list now. A linked or guild window lists someone else's recipes. With the
+-- Whether SkillUp may reorder the client's list now. A linked or guild window lists someone else's recipes. With the
 -- gamepad interface on, the client's Create button was refused as tainted after the list was replaced (#313), and
 -- replacing the provider refreshes the gamepad footer from addon execution, whose bindings then reach the global
 -- binding stack when Professions closes (#967): the gamepad keeps the client's own order.
--- Sorting always runs otherwise, as in 1.15.8, with one known limitation: the client then selects a recipe while
--- walking SkillUp's rows, ItemButtonUtil's ItemContextChanged registry slot is left written as SkillUp's, and the
--- bank's free first tab purchase reads it (#1083, #1107). The README says to /reload and open the bank again;
--- recipe_preview_input_scenario proves the block.
 ---@return boolean
 local function MayReorder()
 	return not (C_TradeSkillUI.IsTradeSkillLinked() or C_TradeSkillUI.IsTradeSkillGuild() or ns.GamepadUI())
 end
+ns.MayReorderRecipeList = MayReorder
 
 ---@param err unknown
 local function ReportBuildFailure(err)
@@ -524,6 +563,7 @@ local function ReportBuildFailure(err)
 		ns.Print(string.format(L["listing unlearned recipes failed: %s"], tostring(err)))
 	end
 end
+ns.ReportRecipeListFailure = ReportBuildFailure
 
 ---@param scrollBox SkillUpRecipeScrollBox
 local function ApplyList(scrollBox)
@@ -603,6 +643,15 @@ local function AddFilterMenu(owner, rootDescription)
 			return MenuResponse.Refresh
 		end, option[1])
 	end
+	local craftValue = rootDescription:CreateButton(L["Count what crafts sell for"])
+	for _, option in ipairs(ns.CRAFT_VALUE_OPTIONS) do -- menu-scroll-ok: four fixed price sources
+		craftValue:CreateRadio(option[2], function(mode)
+			return ns.db.craftValue == mode
+		end, function(mode)
+			ns.SetOption("craftValue", mode)
+			return MenuResponse.Refresh
+		end, option[1])
+	end
 	local unlearned = rootDescription:CreateButton(L["Unlearned recipe order"])
 	for _, option in ipairs(ns.UNLEARNED_SORT_OPTIONS) do -- menu-scroll-ok: two fixed orders
 		unlearned:CreateRadio(option[2], function(mode)
@@ -625,13 +674,22 @@ function ns.AttachRecipeList()
 	local craftingPage = ProfessionsFrame.CraftingPage --[[@as SkillUpCraftingPage]]
 	recipeList = craftingPage.RecipeList
 	bindPreview = ns.AttachRecipePreview(craftingPage)
+	-- Read once on attach: switching between native-row layout and provider replacement takes effect after /reload.
+	recipeRows = ns.db.sortGameRows == true and ns.AttachRecipeRows(craftingPage, recipeList) or nil
 	-- No iterateExisting: it calls back as (frame, data), not (owner, frame, data),
 	-- and the list is still empty when Blizzard_Professions finishes loading.
 	ScrollUtil.AddInitializedFrameCallback(recipeList.ScrollBox, function(_, row, elementData)
 		DecorateRow(row, elementData)
+		if recipeRows then
+			recipeRows.OnFrameChanged()
+		end
 	end, ns)
 	recipeList.ScrollBox:RegisterCallback("OnDataProviderReassigned", function()
-		ApplyList(recipeList.ScrollBox)
+		if recipeRows then
+			recipeRows.OnProviderChanged()
+		else
+			ApplyList(recipeList.ScrollBox)
+		end
 	end, ns)
 	EventRegistry:RegisterCallback("Professions.RecipeListOnEnter", ns.ShowRecipeTooltip, ns)
 	ns.WhenEvent("ITEM_DATA_LOAD_RESULT", function(itemID)
@@ -642,15 +700,23 @@ function ns.AttachRecipeList()
 	end)
 	ns.WhenEvent("INPUT_DEVICE_INTERFACE_TRANSITION" --[[@as WowEvent]], function()
 		if recipeList:IsVisible() then
-			ApplyList(recipeList.ScrollBox)
+			if recipeRows then
+				recipeRows.Invalidate()
+			else
+				ApplyList(recipeList.ScrollBox)
+			end
 		end
 	end)
 	-- A row setting, a price or a profession changed: redraw the rows and re-sort in place. Never rebuild
 	-- the page through Blizzard's Init, which would write its recipe selection and schematic as ours (#350).
 	ns.WhenStale("recipeList", function()
 		if recipeList:IsVisible() and ProfessionsFrame.professionInfo then
-			ApplyList(recipeList.ScrollBox)
-			Redecorate()
+			if recipeRows then
+				recipeRows.Invalidate(true)
+			else
+				ApplyList(recipeList.ScrollBox)
+				Redecorate()
+			end
 		end
 	end)
 	ns.AttachRoute()

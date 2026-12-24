@@ -81,6 +81,7 @@
 ---@field LiveSchematicsArrived fun(recipeIDs: integer[]): boolean
 ---@field Reagents fun(recipeID: integer): SkillUpReagent[]?
 ---@field RecipeOutput fun(recipeID: integer): SkillUpRecipeOutput?
+---@field RecipeCooldown fun(recipeID: integer): number?
 ---@field UsedIn fun(itemID: integer): integer[]
 ---@field CraftCost fun(recipeID: integer): number?, SkillUpValue?, number?
 ---@field CraftSaleValues fun(recipeID: integer): SkillUpSaleValues
@@ -89,9 +90,17 @@
 ---@field InitPrices fun()
 ---@field AttachRecipeList fun()
 ---@field InitRecipeList fun()
+---@field PlanRecipeList fun(source: SkillUpTreeProvider, ctx?: SkillUpContext): SkillUpRecipeListPlan
+---@field HasLearnedRecipe fun(node: SkillUpTreeNode): boolean
+---@field MayReorderRecipeList fun(): boolean
+---@field ReportRecipeListFailure fun(err: unknown)
+---@field DecorateRecipeRow fun(row: SkillUpRecipeRow, elementData: SkillUpTreeNode)
+---@field AttachRecipeRows fun(page: SkillUpCraftingPage, list: SkillUpRecipeList): SkillUpRecipeRowsController
 ---@field ShowUnlearnedRecipePreview fun(page: SkillUpCraftingPage, recipeID: integer, name: string)
 ---@field AttachRecipePreview fun(page: SkillUpCraftingPage): fun(row: SkillUpRecipeRow, data?: SkillUpRecipeNodeData)
 ---@field IsRecipePreviewShown fun(): boolean
+---@field PreviewRecipeID fun(): integer?
+---@field SetRecipeRowInView fun(row: SkillUpRecipeRow, inView: boolean, topInset?: number, bottomInset?: number)
 ---@field CloseRecipePreview fun()
 ---@field RouteProfessions fun(): table<integer, SkillUpProfession>
 ---@field CraftedGear fun(level: number, classID: integer): SkillUpGearSlot[]
@@ -199,12 +208,12 @@
 ---@field ReplanSkillLine fun(skillLine?: integer)
 ---@field ExpectRoutePrices fun(items: SkillUpShoppingItem[], skillLine: integer?)
 ---@field SearchAuctionator fun(searches: string[], search: fun(caller: string), routePrices: boolean?): boolean
----@field WriteOwnedAuctionList fun(base: string, searches: string[], signature?: string)
+---@field WriteOwnedAuctionList fun(profession: string, searches: string[], signature?: string)
 ---@field OwnedAuctionListName fun(profession: string): string?
 ---@field AuctionListName fun(profession: string): string?
 ---@field AuctionListNote fun(names: string[]?): string? what the Shopping list and the Search tooltip say about the list
 ---@field KeptAuctionList fun(skillLine: integer?, profession: string): string? the list SkillUp keeps for a route
----@field Have fun(itemID: integer): number
+---@field Have fun(itemID: integer, bagsOnly: boolean?): number
 ---@field Readable fun(value: any): any
 ---@field Usable fun(frame?: Frame): boolean
 ---@field AltCounts fun(itemID: integer): {name: string, count: number}[]
@@ -283,6 +292,7 @@
 ---@field db SkillUpDB
 ---@field DEFAULTS SkillUpDefaults
 ---@field Thresholds table<integer, number[]>
+---@field RecipeTools table<integer, integer[][]> Per recipe spell, one list of item IDs per carried tool it needs, the cheapest first.
 ---@field VendorPrices table<integer, number>
 ---@field RecipeData table<integer, SkillUpRecipe>
 ---@field ScrollAbilities table<integer, integer> Required spell by recipe item.
@@ -344,11 +354,13 @@
 ---@field auctionOnly boolean
 ---@field restockCost number Copper for one trip to buy more after a shortfall; 0 counts no trip.
 ---@field sortMode 'blizzard'|'skill'|'newest'|'chance'|'cost'|'profit'
+---@field sortGameRows boolean
 ---@field unlearnedSortMode 'skill'|'newest'
 ---@field showTrainer boolean
 ---@field showProfessionTabs boolean
 ---@field showRouteTab boolean
 ---@field showTracker boolean
+---@field combineBank boolean
 ---@field showGearTab boolean
 ---@field ownProfessionsOnly boolean
 ---@field showBuffsTab boolean
@@ -421,6 +433,7 @@ SkillUpForeverDB = nil
 
 ---@class SkillUpRecipe : SkillUpSchematic
 ---@field skillLine integer
+---@field cooldown? number Seconds between crafts for a recipe with a cooldown.
 
 ---@class SkillUpSchematic
 ---@field reagents SkillUpReagent[]
@@ -464,6 +477,7 @@ SkillUpForeverDB = nil
 ---@field market? SkillUpMarketQuote
 ---@field marketInputs? SkillUpReagent[]
 ---@field preference? integer Most recently pinned recipe wins.
+---@field cooldown? number Seconds between crafts for a recipe with a cooldown.
 ---@field skillUps? integer Skill points one craft grants, from the client.
 
 -- A reagent a learned recipe makes for less than it costs to buy, as its own craft step.
@@ -524,6 +538,7 @@ SkillUpForeverDB = nil
 ---@field from number
 ---@field to number
 ---@field crafts number
+---@field cooldown? number Seconds between crafts for a recipe with a cooldown.
 ---@field points number Skill points the step reaches.
 ---@field skillUps integer Skill points one craft grants.
 ---@field color string The recipe's colour where the craft starts.
@@ -616,8 +631,8 @@ SkillUpForeverDB = nil
 ---@field count number
 
 -- What a writer or a game event says changed, and the caches and views Core/Changes.lua keeps fresh.
----@alias SkillUpChange 'planReady'|'recipeFilter'|'preview'|'sourceEvidence'|'recipes'|'window'|'skill'|'talents'|'professions'|'prices'|'bags'|'items'|'trackerNames'|'names'|'level'|'zone'|'merchant'|'fees'|'sources'|'places'|'target'|'tracking'|'settings'|'windowScale'|'replan'
----@alias SkillUpStale 'craftCosts'|'sourceEvidence'|'schematics'|'prices'|'plans'|'replan'|'bags'|'trackedNeeds'|'tooltipRoute'|'tooltipRouteTools'|'api'|'route'|'recipeList'|'tracker'|'trainer'|'routeTab'|'pages'|'gear'|'buffs'|'tooltipCache'|'tooltip'|'auctionSearch'|'detailsBar'|'recipePreview'|'shoppingList'|'windowScale'
+---@alias SkillUpChange 'planReady'|'recipeFilter'|'preview'|'previewSelection'|'sourceEvidence'|'recipes'|'window'|'skill'|'talents'|'professions'|'prices'|'bags'|'items'|'trackerNames'|'names'|'level'|'zone'|'merchant'|'fees'|'sources'|'places'|'target'|'tracking'|'settings'|'windowScale'|'replan'
+---@alias SkillUpStale 'craftCosts'|'sourceEvidence'|'schematics'|'prices'|'plans'|'replan'|'bags'|'trackedNeeds'|'tooltipRoute'|'tooltipRouteTools'|'api'|'route'|'recipeList'|'tracker'|'trainer'|'routeTab'|'pages'|'gear'|'buffs'|'tooltipCache'|'tooltip'|'auctionSearch'|'detailsBar'|'recipePreview'|'previewSelection'|'shoppingList'|'windowScale'
 ---@alias SkillUpPriceSource 'vendor'|'auctionator'|'tsm'|'ahdb'|'naowh'|'foreverledger'|'gather'|'auction'
 ---@alias SkillUpCollectMode 'gather'|'auction'
 ---@alias SkillUpShoppingSource 'gather'|'vendor'|'auction'|'unknown'
@@ -1190,3 +1205,15 @@ SkillUpForeverDB = nil
 ---@field name string
 ---@field searches string[]
 ---@field signature? string
+
+---@class SkillUpRecipeListPlan
+---@field mode 'native'|'flat'|'categories'
+---@field learned SkillUpRecipeNodeData[]
+---@field unlearned SkillUpRecipeNodeData[]
+---@field nodeByData table<SkillUpRecipeNodeData, SkillUpTreeNode>
+---@field collapsedData table<SkillUpRecipeNodeData, true>
+
+---@class SkillUpRecipeRowsController
+---@field OnProviderChanged fun()
+---@field OnFrameChanged fun()
+---@field Invalidate fun(redecorate?: boolean)

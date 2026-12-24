@@ -10,12 +10,12 @@ from pathlib import Path
 from forever_tools import wago
 
 USER_AGENT = "SkillUpForever/1.0"
-BUILD = "1.60.1.71346"
+BUILD = "1.60.1.71427"
 # The Classic Era build Forever's thresholds are compared with: where Forever moved a recipe's yellow and
 # grey but kept Classic's minimum, the minimum is stale. gen_trainer.py reads its teaching spells too.
 TEACH_BUILD = "1.15.9.71313"
 # Date this source snapshot was selected, not the date of each regeneration.
-SOURCE_DATE = "2026-12-09"
+SOURCE_DATE = "2026-12-15"
 # SpellEffect.Effect codes the generators read.
 DUMMY = 3
 TELEPORT_UNITS = 5
@@ -204,7 +204,11 @@ def check_retired(retired, spells, effect_rows, sparse_ids, item_effect_rows, ef
     for row in effect_link_rows:
         items_of[int(row["ItemEffectID"])].add(int(row["ItemID"]))
     reagents = {
-        int(row["SpellID"]): {int(row[f"Reagent_{i}"] or 0) for i in range(8)} - {0}
+        int(row["SpellID"]): {
+            int(row[f"Reagent_{i}"])
+            for i in range(8)
+            if int(row[f"Reagent_{i}"] or 0) > 0 and int(row[f"ReagentCount_{i}"] or 0) > 0
+        }
         for row in reagent_rows
         if int(row["SpellID"]) in retired
     }
@@ -411,7 +415,15 @@ def main():
         {int(row["ID"]) for row in sparse_rows if not int(row.get("Flags_0") or 0) & ITEM_DEPRECATED},
         item_effect_rows,
         effect_link_rows,
-        db2("SpellReagents", ("SpellID", *(f"Reagent_{i}" for i in range(8))), **options),
+        db2(
+            "SpellReagents",
+            (
+                "SpellID",
+                *(f"Reagent_{i}" for i in range(8)),
+                *(f"ReagentCount_{i}" for i in range(8)),
+            ),
+            **options,
+        ),
     )
     skills, selected, excluded = professions(skill_rows)
     names = {int(row["ID"]): row["Name_lang"] for row in name_rows}

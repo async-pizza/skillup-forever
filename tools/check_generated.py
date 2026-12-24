@@ -10,11 +10,19 @@ from forever_tools import generated
 from forever_tools.report import Subset
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUTS = ["Thresholds.lua", "Vendor.lua", "Recipes.lua", "Trainer.lua", "Sources.lua"]
-GENERATORS = ["gen_thresholds.py", "gen_vendor.py", "gen_recipes.py", "gen_trainer.py", "gen_sources.py"]
+OUTPUTS = ["Thresholds.lua", "Vendor.lua", "Recipes.lua", "Trainer.lua", "Sources.lua", "Tools.lua"]
+GENERATORS = [
+    "gen_thresholds.py",
+    "gen_vendor.py",
+    "gen_recipes.py",
+    "gen_trainer.py",
+    "gen_sources.py",
+    "gen_tools.py",
+]
 # Both are limited to the threshold recipes by their generators, so a recipe that left Thresholds must leave them.
 SUBSETS = [
     Subset("ns.RecipeData", "ns.Thresholds", "recipe data covers threshold recipes only"),
+    Subset("ns.RecipeTools", "ns.Thresholds", "recipe tools cover threshold recipes only"),
     Subset("ns.TrainerFees", "ns.Thresholds", "trainer fees cover threshold recipes only"),
     Subset("ns.TrainerLevels", "ns.TrainerFees", "a level gate belongs to a recipe a trainer teaches"),
     Subset("ns.RecipeTrainerSets", "ns.TrainerFees", "every trainer-taught recipe names its trainers"),

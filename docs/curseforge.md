@@ -1,26 +1,22 @@
 SkillUp Forever shows skill-up chances, recipe costs and colour thresholds in the Professions window. Its side panel has levelling routes, shopping lists, crafted gear and the buffs each profession makes.
 
-Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
-
-[![Join me on Discord](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
-
 **Known limitations**
 
-- Recipe colours come from the game, but a recipe you have not seen yet uses bundled thresholds that can be slightly off.
-- Trainer fees, requirements and drop chances come from Classic databases, as the game lists none until you visit.
+- Recipe colours come from the game, but a recipe you have not seen yet uses built-in colour ranges that can be slightly off.
+- Drop chances, and trainer fees and requirements until you visit, come from Classic databases.
 - Gathering nodes and corpses have no colour in the game, so theirs is an estimate.
 - Skill-up estimates include gear bonuses; whether the game counts them is unconfirmed.
-- Some Demonsage may show no required skill, as one of its two game objects lists none.
 - With the gamepad interface on, the recipe list keeps the game's own order.
-- Sorting the recipe list can block buying your free first bank tab; /reload, then open the bank again.
-- On non-English clients, herb and ore node tooltips may show no required skill, as the bundled node names are English.
+- Sorting, filtering or showing unlearned recipes can block right-clicking bag items if the bank opens beside Professions, so close Professions first. It can block your free first bank tab; type /reload. The beta setting **Sort the game's own rows** aims to avoid this.
+- Some Demonsage may show no required skill.
+- Herb and ore tooltips show no skill requirements in Brazilian Portuguese; Demonsage and Heavy Thorium Vein show none outside English.
 - Prices need an auction scan or a price addon; until then, steps show a price unknown.
-- Optional Working Overtime estimate adds 4% of the base chance per rank. Rank five fits 408 logged crafts; lower ranks are extrapolated.
+- **Include Working Overtime estimate** is off by default and adds the Legacy talent's 4% of the base chance per rank; rank five fits 408 crafts, lower ranks are estimated.
 - Two tracked professions that share reagents can count the same bag items twice in the shopping list.
 
-![Leatherworking levelling from 48 to 60](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/demo.gif)
+![The Leatherworking window at 48 of 75, with a chance and cost on each recipe row and one recipe's tooltip open](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/window.png)
 
-As Leatherworking rises from 48 to 60, the chances and costs update in place. Handstitched Leather Bracers turn green at 55.
+Every recipe row shows its skill-up chance and cost. Here the tooltip is set to open next to the recipe.
 
 ![Recipe tooltip with thresholds, reagent prices and cost per skill-up](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/tooltip.png)
 
@@ -40,13 +36,13 @@ The gear tab, turned on in settings: the newest craftable item for each slot.
 
 ![The Buffs tab: the Cooking buff timeline by skill, its rank divider and legend, and the selected buff's words and reagents](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/screenshots/buffs.png)
 
-The buffs tab: what each profession can make for your level, in columns on a skill timeline.
+The buffs tab: what each profession can make for your level, on a skill timeline.
 
 These images are generated previews of the SkillUp UI.
 
 ## Features
 
-- **Recipe rows and tooltips.** Each recipe shows its skill-up chance, cost and colour thresholds, in the row and in its tooltip.
+- **Recipe rows and tooltips.** Each recipe shows its skill-up chance, cost and colour thresholds in its row and tooltip.
 - **A sortable recipe list.** See how many your bags can make after each name. Sort by difficulty range start, chance, cheapest skill-ups, highest craft profit or newest learned first.
 - **Unlearned recipes.** An optional setting lists them greyed under the learned ones, with their trainer or recipe item and required skill, by skill or newest first. Click one to preview its reagents and cost. Your route shows where to learn them.
 - **Levelling routes.** Crafts, trainer visits, skill books and rank quests to your target skill, in the order you craft them, with fees, tools and stations. Cheaper crafted reagents become their own steps, Craft next makes missing intermediates first, and right-clicking a recipe and choosing *Not this recipe* plans without it.
@@ -69,7 +65,7 @@ A craft's vendor sell value comes off its cost, or its auction value after the 5
 - `/skillup audit`, with a profession open, prints where the bundled thresholds differ from the colours the game shows.
 - `/skillup trainers` lists the trainer skill requirements SkillUp guessed and which ones a trainer has confirmed.
 
-Settings cover tooltips, recipe rows, prices, tabs, trainers and sorting. Crafted gear and reagent tooltips start off, each one setting away.
+Crafted gear and reagent tooltips start off.
 
 Enable **Show prices on crafted item tooltips** under **Tooltips and sorting** to compare the lowest known crafting cost per item with its Auctionator sale estimate, including on item links in chat.
 
@@ -104,9 +100,13 @@ With [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path
 
 <!-- forever-credits:start -->
 
-Thanks to kopuliak, bromidious, prokn4h, Mouchoir, xh43k, sundered1985, Chuujitsuna, st3nlee, cursebandit, CorvidofShadows13, user_eq5vm5qd1sa8e2e7, hella_v, analavenger, jugg__, 0xTrk, fusionley, davef1n, trias6657, iPulse, cotijelucie, CtrlDKhayos, Mystic-W, adamhl8, MatthewSokol, TheCyberKnight, leepeque, airplaner, makubob, okaybumble, user_u14t41nfioo0lomr, ZMasterKing, sirbobbydanger, alexaroth, GoinBallistic, knetoen, user_oin05iu5ioauw23u, Bogdanov89, Amryu, Trejonv, Declan_Does, thetruekritze, Aperolll, b-morgan, sn0rlacks, woke3k, oriax06, treadpool, BeneG_, fantqt, blaauwe, user_euigz728rowxf4f7, high_knuth52, jovial_torvalds97, ratman_codes, irspeshal, snoochiedk, linhkawa, ratman-codes, jp7312, Joly0, Tinter, user_2z94vp7dvu2wcvai, user_2md58226ziq3j0em, cheeq, Mirades96, p1tu, Laddylucks, thirex, axejess, user_g496wu46adiwjuc5, noenken, ayacostv, user_46x8szwptrswqttc, AlteredIgor, Benjy_Boi, DemDragons, user_nd8yffdjkebopqym, vulpeep, messajahswe, user_bvgv4fnauhmhf9i7, puschie286, Belth, yavinn, rissole, codipherus, keerp, yusufdanis, Diamondclaw, mimmordino, soviman1, Yivry, luna, FreakinNerd, nookie909, vladdoubrov, _spada, SanyaBane, Rambomst, ItachiGrave, .phear, Brainc3ll, berserkerlxl, SilentGentlemanSG, BallaRa, kurila11478, Bolthorr, TechnoHunter, Viper2042, Syrberus, zazomazzo, Setuaro, 3kinex, icouldonlygetthisname, jakeyjake07, Rekalicious, leenagil-coder, Weythx, lokitako, Rawveggie, hardliquor, CodexFD, rockhumper84, Kozoaku, turkeyfire69, Kirdan, rick1tz, time2w8, ThePNAG, derzwiebelritter, Ekallo, Sogu, achubbert, jackthereaper_, qwertzyxc, Da_Tronic, shenhyrosame, davefin, tindrith, VeryViscid, sincityforge2018, BlaugranaGames, roaringwaves, focused_khorana73, _zylo and everyone who reported a bug or asked for a feature.
+Thanks to kopuliak, bromidious, prokn4h, Mouchoir, zazomazzo, xh43k, sundered1985, Chuujitsuna, st3nlee, cursebandit, CorvidofShadows13, user_eq5vm5qd1sa8e2e7, hella_v, analavenger, jugg__, 0xTrk, fusionley, davef1n, trias6657, iPulse, cotijelucie, CtrlDKhayos, Mystic-W, patrikwl, r3aper0487, hgiacoman, adamhl8, viceaperez, MatthewSokol, TheCyberKnight, leepeque, airplaner, makubob, okaybumble, user_u14t41nfioo0lomr, ZMasterKing, sirbobbydanger, alexaroth, GoinBallistic, knetoen, user_oin05iu5ioauw23u, Bogdanov89, Amryu, Trejonv, Declan_Does, thetruekritze, Aperolll, b-morgan, sn0rlacks, woke3k, oriax06, treadpool, BeneG_, fantqt, blaauwe, user_euigz728rowxf4f7, high_knuth52, jovial_torvalds97, ratman_codes, irspeshal, snoochiedk, linhkawa, ratman-codes, jp7312, Joly0, Tinter, user_2z94vp7dvu2wcvai, user_2md58226ziq3j0em, cheeq, Mirades96, p1tu, Laddylucks, thirex, axejess, user_g496wu46adiwjuc5, noenken, ayacostv, user_46x8szwptrswqttc, AlteredIgor, Benjy_Boi, DemDragons, user_nd8yffdjkebopqym, vulpeep, messajahswe, user_bvgv4fnauhmhf9i7, puschie286, Belth, yavinn, rissole, codipherus, keerp, yusufdanis, Diamondclaw, mimmordino, soviman1, Yivry, luna, FreakinNerd, nookie909, vladdoubrov, _spada, SanyaBane, Rambomst, ItachiGrave, .phear, Brainc3ll, berserkerlxl, SilentGentlemanSG, BallaRa, kurila11478, Bolthorr, TechnoHunter, Viper2042, Syrberus, Setuaro, 3kinex, icouldonlygetthisname, jakeyjake07, Rekalicious, leenagil-coder, Weythx, lokitako, Rawveggie, hardliquor, CodexFD, rockhumper84, Kozoaku, turkeyfire69, Kirdan, rick1tz, time2w8, ThePNAG, derzwiebelritter, Ekallo, Sogu, achubbert, jackthereaper_, qwertzyxc, Da_Tronic, shenhyrosame, davefin, tindrith, VeryViscid, sincityforge2018, BlaugranaGames, roaringwaves, focused_khorana73, _zylo and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/skillup-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
 
 Source code and issues: [github.com/cjber/skillup-forever](https://github.com/cjber/skillup-forever). Licence: GPL-3.0-or-later.
 

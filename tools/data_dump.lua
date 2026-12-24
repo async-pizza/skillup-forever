@@ -1,7 +1,7 @@
 -- Dumps the generated Data files as JSON lines for tools/check_refresh.py's refresh guard: one line per record
 -- the player could lose, with only the fields the guard compares. Run as:
 --   luajit tools/data_dump.lua <data-dir> <out.jsonl>
--- <data-dir> holds the five files tools/gen_*.py write (Thresholds, Recipes, Trainer, Sources, Vendor). Each is
+-- <data-dir> holds the six files tools/gen_*.py write (Thresholds, Recipes, Trainer, Sources, Vendor, Tools). Each is
 -- loaded with a stub ns, exactly as the addon loads it, so the dump cannot drift from what the game reads.
 -- An output of false is dumped as "none"; absent fields are left out of the line, and object keys are sorted,
 -- so the same data dumps byte for byte identically.
@@ -75,7 +75,7 @@ function json(value)
 end
 
 local ns = {}
-for _, name in ipairs({ "Thresholds", "Recipes", "Trainer", "Sources", "Vendor" }) do
+for _, name in ipairs({ "Thresholds", "Recipes", "Trainer", "Sources", "Vendor", "Tools" }) do
 	local path = data .. "/" .. name .. ".lua"
 	local handle = assert(io.open(path, "r"))
 	local source = handle:read("*a")
@@ -124,6 +124,11 @@ for _, id in ipairs(ids(ns.RecipeData or {})) do
 		out = { i = row.output.itemID, q = row.output.quantity }
 	end
 	add({ kind = "craft", id = id, skill = row.skillLine, reagents = reagents, output = out })
+end
+
+-- tool: the carried tools a recipe needs, one list per tool, the cheapest item first
+for _, id in ipairs(ids(ns.RecipeTools or {})) do
+	add({ kind = "tool", id = id, tools = ns.RecipeTools[id] })
 end
 
 -- trainer_fee: the base fee and required skill a trainer asks for a recipe

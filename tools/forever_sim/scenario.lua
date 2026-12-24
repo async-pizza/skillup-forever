@@ -14,6 +14,37 @@ function M.install(Sim)
 		return spec or {}
 	end
 
+	-- Sets the simulated screen size in UIParent units (callable before or after login).
+	-- UIParentPanelManager reads UIParent:GetRight()/GetTop() and GetScreenWidth()/GetScreenHeight() live and
+	-- registers no resize events; Blizzard_Game refreshes open panels only on UI_SCALE_CHANGED. Changing the screen
+	-- size after login dispatches DISPLAY_SIZE_CHANGED (VideoDocumentation.lua).
+	function Sim:setScreen(width, height)
+		if
+			type(width) ~= "number"
+			or type(height) ~= "number"
+			or not (width > 0 and width < math.huge)
+			or not (height > 0 and height < math.huge)
+		then
+			error(
+				string.format(
+					"setScreen: width and height must be positive finite numbers, got %s, %s",
+					tostring(width),
+					tostring(height)
+				),
+				2
+			)
+		end
+		local changed = self.screenWidth ~= width or self.screenHeight ~= height
+		self.screenWidth, self.screenHeight = width, height
+		self.run(function()
+			self.widgets.root():SetSize(width, height)
+		end)
+		if changed and self.loggedIn then
+			self.events.fire("DISPLAY_SIZE_CHANGED")
+		end
+		return self
+	end
+
 	-- Logs in: every registered addon loads (saved variables first, ADDON_LOADED after each), then
 	-- VARIABLES_LOADED, PLAYER_LOGIN and PLAYER_ENTERING_WORLD, then a few frames pass.
 	function Sim:login(opts)
@@ -781,11 +812,19 @@ function M.install(Sim)
 		error("no slash command named " .. cmd, 2)
 	end
 
-	-- What /reload does: a fresh client with the same options, the same addons and stubs in the same order, then
-	-- a login carrying what this one would have saved.
+	-- What /reload does: a fresh client with the same options, the Blizzard addons loaded before login, and the same
+	-- addons and stubs in the same order, then a login carrying what this one would have saved.
 	function Sim:reload()
 		local saved = self:savedState()
-		local sim = Sim.new(self.opts)
+		local opts = {}
+		for k, v in pairs(self.opts) do
+			opts[k] = v
+		end
+		opts.screenWidth, opts.screenHeight = self.screenWidth, self.screenHeight
+		local sim = Sim.new(opts)
+		for _, name in ipairs(self.bootBlizzard) do
+			sim:loadBlizzard(name)
+		end
 		for _, entry in ipairs(self.registered) do
 			if entry.kind == "stub" then
 				sim:stub(entry.name, entry.options)

@@ -212,6 +212,9 @@ local OPTIONAL_GLOBALS = {
 	AuctionatorFullScanFrame = true,
 	AuctionatorIncrementalScanFrame = true,
 	AuctionatorShoppingFrame = true,
+	-- Addon Gazette: its receiver, present only when Addon Gazette is installed. The generated GazetteProvider.lua, built
+	-- into the package, reads it at load.
+	AddonGazette = true,
 	-- TradeSkillMaster: its public API table, present only when TSM is installed and enabled.
 	TSM_API = true,
 	AuctionDB = true,
@@ -273,6 +276,8 @@ function Client.load(options)
 		traitConfigs = {}, -- [treeID] = configID: the Legacy talent tree's saved config
 		traitNodes = {}, -- [configID] = { [nodeID] = { activeRank, currentRank, maxRanks } }
 		items = {}, -- [itemID] = { name, sell }; a missing field is item data the client has not loaded
+		missingItems = {}, -- [itemID] = true: the item does not exist in the client's data
+		itemLoads = {}, -- [itemID] = the callbacks waiting for that item's data
 		bags = {}, -- [itemID] = count
 		bank = {}, -- [itemID] = count in the bank, counted only when the read includes it
 		unreadable = {}, -- [itemID] = true: the client hands over no count for it
@@ -283,6 +288,7 @@ function Client.load(options)
 		recipeItemLevelMin = 0,
 		recipeItemLevelMax = 0,
 		craftable = 999, -- what C_TradeSkillUI.GetCraftableCount answers
+		cooldowns = {}, -- [recipeID] = seconds left on its cooldown, nil when ready
 		auction = {}, -- [itemID] = copper, as Auctionator last saw it
 		auctionAge = 0, -- whole days
 		auctionAutoscan = nil, -- Auctionator's "scan when the auction house opens" option
@@ -1391,6 +1397,9 @@ function Client.load(options)
 		GetCraftableCount = function()
 			return c.craftable
 		end,
+		GetRecipeCooldown = function(recipeID)
+			return c.cooldowns[recipeID]
+		end,
 		-- The client's own name for a profession's skill line, nil for one it does not know.
 		GetTradeSkillDisplayName = function(skillLine)
 			return c.tradeSkillNames[skillLine]
@@ -1403,6 +1412,9 @@ function Client.load(options)
 		return c.shiftDown or false
 	end
 	G.C_Item = {
+		DoesItemExistByID = function(id)
+			return type(id) == "number" and id > 0 and c.missingItems[id] ~= true
+		end,
 		GetItemInfo = function(id)
 			local item = c.items[id] or {}
 			return item.name,
@@ -1513,10 +1525,10 @@ function Client.load(options)
 
 	local scanned = {}
 	-- Item:CreateFromItemID and ContinuableContainer are what Auctionator's name lookups need; the
-	-- container calls back at once, as it does when every name is already known.
+	-- container calls back at once when every name is cached, or waits for c.LoadItemData on uncached items.
 	G.Item = {
-		CreateFromItemID = function(itemID)
-			return itemID
+		CreateFromItemID = function(_, itemID)
+			return { itemID = itemID }
 		end,
 	}
 	G.ContinuableContainer = {
@@ -1527,11 +1539,37 @@ function Client.load(options)
 					items[#items + 1] = item
 				end,
 				ContinueOnLoad = function(_, callback)
-					callback()
+					local remaining = 0
+					local function Done()
+						remaining = remaining - 1
+						if remaining == 0 then
+							callback()
+						end
+					end
+					for _, item in ipairs(items) do
+						local id = item.itemID
+						assert(G.C_Item.DoesItemExistByID(id), "invalid itemID")
+						if not (c.items[id] and c.items[id].name) then
+							remaining = remaining + 1
+							c.itemLoads[id] = c.itemLoads[id] or {}
+							table.insert(c.itemLoads[id], Done)
+						end
+					end
+					if remaining == 0 then
+						callback()
+					end
 				end,
 			}
 		end,
 	}
+	-- The client finished loading an item's data (with or without a name) and runs the callbacks waiting on it.
+	function c.LoadItemData(id)
+		local callbacks = c.itemLoads[id] or {}
+		c.itemLoads[id] = nil
+		for _, callback in ipairs(callbacks) do
+			callback()
+		end
+	end
 	if options.auctionator ~= false then
 		G.AUCTIONATOR_L_TEMPORARY_LOWER_CASE = "temporary"
 		G.AuctionatorFullScanFrame = { inProgress = false }
@@ -1607,6 +1645,30 @@ function Client.load(options)
 				end,
 			},
 		}
+		-- Auctionator's shopping window renames a list through its list manager; older versions may lack it.
+		if options.auctionatorListManager ~= false then
+			G.Auctionator.Shopping = {
+				ListManager = {
+					GetByName = function(_, name)
+						local searches = c.shoppingLists[name]
+						if not searches then
+							return nil
+						end
+						return {
+							Rename = function(_, newName)
+								if options.auctionatorRenameFails then
+									error("Auctionator could not rename " .. name)
+								end
+								assert(c.shoppingLists[newName] == nil, "Auctionator list name is in use: " .. newName)
+								c.shoppingLists[newName] = searches
+								c.shoppingLists[name] = nil
+							end,
+						}
+					end,
+					Sort = function() end,
+				},
+			}
+		end
 	end
 	c.ahdb, c.naowh, c.foreverLedger = options.ahdb, options.naowh, options.foreverLedger
 	c.ahdbListeners = {}
@@ -1935,6 +1997,33 @@ function Client.load(options)
 	c.locale = "enUS"
 	G.GetLocale = function()
 		return c.locale
+	end
+	-- Blizzard_SharedXML/TimeUtil.lua's SecondsToTime default path, with the client's English unit abbreviations.
+	G.SecondsToTime = function(seconds)
+		seconds = math.floor(seconds)
+		local parts = {}
+		local function Add(value, unit)
+			if #parts >= 2 or value <= 0 then
+				return
+			end
+			parts[#parts + 1] = value .. " " .. unit
+		end
+		if seconds >= 86400 then
+			Add(math.floor(seconds / 86400), "day")
+			seconds = seconds % 86400
+		end
+		if #parts < 2 and seconds >= 3600 then
+			Add(math.floor(seconds / 3600), "hr")
+			seconds = seconds % 3600
+		end
+		if #parts < 2 and seconds >= 60 then
+			Add(math.floor(seconds / 60), "min")
+			seconds = seconds % 60
+		end
+		if #parts < 2 and seconds > 0 then
+			Add(seconds, "sec")
+		end
+		return table.concat(parts, " ")
 	end
 	G.UNIT_SKINNABLE_LEATHER = "Skinnable"
 	G.UNIT_SKINNABLE_HERB, G.UNIT_SKINNABLE_ROCK = "Requires Herbalism", "Requires Mining"

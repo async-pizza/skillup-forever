@@ -19,21 +19,25 @@ function ns.HasAuctionator()
 	return api and api.CreateShoppingList and api.ConvertToSearchString and true or false
 end
 
--- The last count the client let us read per item, for when it hands over a secret one.
-local lastCounts = {}
+-- The last count the client let us read per item, for when it hands over a secret one: with the bank, and in the
+-- bags alone.
+local lastCounts, lastBagCounts = {}, {}
 
--- Bags and bank: the client knows bank counts once the bank has been opened. A secret count would turn every
--- sum, comparison and cache it reaches secret until a reload, so it reads as the last count seen instead.
+-- Bags and bank, or the bags alone with `bagsOnly`: the client knows bank counts once the bank has been opened. A
+-- secret count would turn every sum, comparison and cache it reaches secret until a reload, so it reads as the last
+-- count seen instead.
 ---@param itemID integer
+---@param bagsOnly boolean?
 ---@return number
-function ns.Have(itemID)
+function ns.Have(itemID, bagsOnly)
 	ns.NoteItemCount(itemID)
-	local count = ns.Readable(C_Item.GetItemCount(itemID, true))
+	local last = bagsOnly and lastBagCounts or lastCounts
+	local count = ns.Readable(C_Item.GetItemCount(itemID, not bagsOnly))
 	if count then
-		lastCounts[itemID] = count
+		last[itemID] = count
 		return count
 	end
-	return lastCounts[itemID] or 0
+	return last[itemID] or 0
 end
 
 -- Whether a Syndicator inventory record is this character: prefer Syndicator's own key (which includes
@@ -102,12 +106,21 @@ local function WithNames(items, callback)
 end
 ns.WithItemNames = WithNames
 
--- Auctionator replaces same-named lists account-wide, so each character owns its own namespace.
+-- Auctionator replaces same-named lists account-wide, so each character owns its own namespace. Saved records and
+-- ownership keep this old key, so a visible-name change needs no migration.
+---@param profession string
+---@return string?
+local function AuctionListKey(profession)
+	local character = ns.CharacterKey()
+	return character and ("SkillUp: " .. character .. ": " .. profession) or nil
+end
+
+-- What Auctionator shows, with the profession first because its list column cuts the rest of the name off (#1213).
 ---@param profession string
 ---@return string?
 function ns.AuctionListName(profession)
 	local character = ns.CharacterKey()
-	return character and ("SkillUp: " .. character .. ": " .. profession) or nil
+	return character and ("SkillUp: " .. profession .. " (" .. character .. ")") or nil
 end
 
 -- What the Shopping list says under Auction house, and the auction bar's Search tooltip says in one line (#554).
@@ -171,16 +184,19 @@ local function MissingFromAuction(items)
 	return missing
 end
 
--- The searches a list holds for what the route still needs, in the route's order.
----@param missing SkillUpShoppingItem[]
----@return string[]
-local function AuctionSearches(missing)
+-- The searches a list holds for these items, in order, or nil when an item's name is not available.
+---@param items SkillUpShoppingItem[]
+---@return string[]?
+local function AuctionSearches(items)
 	local api = Auctionator.API.v1
 	local searches = {}
-	for index, item in ipairs(missing) do
+	for index, item in ipairs(items) do
+		local name = C_Item.GetItemNameByID(item.itemID)
+		if not name then
+			return nil
+		end
 		searches[index] = api.ConvertToSearchString(CALLER, {
-			-- WithNames fires only after every item record is cached.
-			searchString = assert(C_Item.GetItemNameByID(item.itemID)),
+			searchString = name,
 			isExact = true,
 			quantity = item.count,
 		})
@@ -266,8 +282,9 @@ local function AuctionSignature(missing)
 	return table.concat(parts, ",")
 end
 
--- A record is written only after SkillUp creates a list. Older demand signatures could be
--- saved for somebody else's list and cannot establish ownership.
+-- A record is written only after SkillUp creates a list. Older demand signatures alone cannot
+-- establish ownership, as they could be saved for somebody else's list; a list that still holds
+-- exactly what that demand produces can.
 ---@param name string
 ---@return SkillUpOwnedAuctionList?
 local function OwnedAuctionList(name)
@@ -285,38 +302,168 @@ local function IsOwnedList(record, held)
 	return held ~= nil and SameSearches(held, record.searches)
 end
 
+-- Before #1067 a record was only the demand string SkillUp last wrote to that name, "itemIDxcount,...".
+---@param name string
+---@return string?
+local function LegacyRecord(name)
+	local saved = ns.db.auctionListSignatures
+	local record = type(saved) == "table" and saved[name]
+	return type(record) == "string" and record or nil
+end
+
+-- Parses an older demand string only when it is an exact demand whose items still exist.
+---@param name string
+---@return SkillUpShoppingItem[]?
+local function LegacyDemand(name)
+	local record = LegacyRecord(name)
+	if not record then
+		return nil
+	end
+	---@type SkillUpShoppingItem[]
+	local items = {}
+	for itemID, count in record:gmatch("(%d+)x(%d+)") do
+		items[#items + 1] = {
+			itemID = tonumber(itemID) --[[@as integer]],
+			count = tonumber(count) --[[@as integer]],
+		}
+	end
+	if AuctionSignature(items) ~= record then
+		return nil
+	end
+	for _, item in ipairs(items) do
+		if not C_Item.DoesItemExistByID(item.itemID) then
+			return nil
+		end
+	end
+	return items
+end
+
+-- A list under the route's own name that still holds exactly what an older SkillUp wrote there is SkillUp's own,
+-- so an update keeps writing it instead of leaving it behind and starting a "(2)" copy. A list the player
+-- changed holds something else and stays theirs. When an item name is not available, ownership is unknown.
 ---@param base string
+---@param held string[]?
+---@return boolean owned
+---@return boolean known
+local function IsLegacyOwnedList(base, held)
+	if not held then
+		return false, true
+	end
+	local legacy = LegacyDemand(base)
+	if not legacy then
+		return false, true
+	end
+	local searches = AuctionSearches(legacy)
+	if not searches then
+		return false, false
+	end
+	return SameSearches(held, searches), true
+end
+
+-- The visible name or one of its "(2)" copies, which a later sync keeps instead of renaming again.
+---@param name string
+---@param preferred string
+---@return boolean
+local function IsNewListName(name, preferred)
+	if name == preferred then
+		return true
+	end
+	local prefix = preferred .. " ("
+	if name:sub(1, #prefix) ~= prefix or name:sub(-1) ~= ")" then
+		return false
+	end
+	return name:sub(#prefix + 1, -2):match("^%d+$") ~= nil
+end
+
+-- The first visible name no list holds; nil when a read leaves a candidate unknown.
+---@param preferred string
+---@return string?
+local function FirstFreeListName(preferred)
+	local name, suffix = preferred, 2
+	local held, known = ReadAuctionList(name)
+	while known and held do
+		name = preferred .. " (" .. suffix .. ")"
+		suffix = suffix + 1
+		held, known = ReadAuctionList(name)
+	end
+	return known and name or nil
+end
+
+-- Auctionator 359 has no public rename: its own edit button renames through the list manager, then sorts. Whether it
+-- worked is decided by reading the target, not by the call; nil when that read leaves it unknown.
+---@param old string
+---@param new string
+---@param held string[]
+---@return string?
+local function RenameOwnedAuctionList(old, new, held)
+	pcall(function()
+		local lists = Auctionator.Shopping and Auctionator.Shopping.ListManager
+		local list = lists and lists:GetByName(old)
+		if lists and list then
+			list:Rename(new)
+			lists:Sort()
+		end
+	end)
+	local moved, known = ReadAuctionList(new)
+	if not known then
+		return nil
+	end
+	return moved and SameSearches(moved, held) and new or old
+end
+
+---@param profession string
 ---@param searches string[]
 ---@param signature? string
-function ns.WriteOwnedAuctionList(base, searches, signature)
+function ns.WriteOwnedAuctionList(profession, searches, signature)
 	local api = Auctionator.API.v1
 	if not api.GetShoppingListItems then
 		return
 	end
-	local record = OwnedAuctionList(base)
-	local name = record and record.name or base
+	local key = AuctionListKey(profession)
+	local preferred = ns.AuctionListName(profession)
+	if not (key and preferred) then
+		return
+	end
+	local record = OwnedAuctionList(key)
+	local name = record and record.name or key
 	local held, known = ReadAuctionList(name)
 	if not known then
 		return
 	end
-	local owned = record and IsOwnedList(record, held)
-	if #searches == 0 and not owned then
-		return
-	end
-	if not held and record and record.signature == signature and signature ~= nil then
-		-- A list the player deleted stays deleted until the route's need changes (#714).
-		return
-	end
-	if held and not owned then
-		local suffix = 2
-		repeat
-			name = base .. " (" .. suffix .. ")"
-			held, known = ReadAuctionList(name)
-			suffix = suffix + 1
-		until not held
+	local owned
+	if record then
+		owned = IsOwnedList(record, held)
+	else
+		owned, known = IsLegacyOwnedList(key, held)
 		if not known then
 			return
 		end
+	end
+	if #searches == 0 and not owned then
+		return
+	end
+	local lastSignature = record and record.signature or LegacyRecord(key)
+	if not held and signature ~= nil and lastSignature == signature then
+		-- A list the player deleted stays deleted until the route's need changes (#714).
+		return
+	end
+	if not owned then
+		local free = FirstFreeListName(preferred)
+		if not free then
+			return
+		end
+		name, held = free, nil
+	elseif not IsNewListName(name, preferred) then
+		local target = FirstFreeListName(preferred)
+		if not target then
+			return
+		end
+		---@cast held string[]
+		local kept = RenameOwnedAuctionList(name, target, held)
+		if not kept then
+			return
+		end
+		name = kept
 	end
 	if not held or not SameSearches(held, searches) then
 		api.CreateShoppingList(CALLER, name, searches)
@@ -324,11 +471,11 @@ function ns.WriteOwnedAuctionList(base, searches, signature)
 	if type(ns.db.auctionListSignatures) ~= "table" then
 		ns.db.auctionListSignatures = {}
 	end
-	ns.db.auctionListSignatures[base] = { name = name, searches = searches, signature = signature }
+	ns.db.auctionListSignatures[key] = { name = name, searches = searches, signature = signature }
 end
 
 local function RemoveAuctionLists()
-	local prefix = ns.AuctionListName("")
+	local prefix = AuctionListKey("")
 	local api = Auctionator and Auctionator.API and Auctionator.API.v1
 	local saved = ns.db.auctionListSignatures
 	if not (prefix and type(saved) == "table" and api and api.GetShoppingListItems and api.DeleteShoppingList) then
@@ -361,7 +508,7 @@ function ns.OwnedAuctionListName(profession)
 	then
 		return nil
 	end
-	local base = ns.AuctionListName(profession)
+	local base = AuctionListKey(profession)
 	local record = base and OwnedAuctionList(base)
 	if record and IsOwnedList(record, (ReadAuctionList(record.name))) then
 		return record.name
@@ -392,29 +539,38 @@ function ns.SyncAuctionShoppingLists()
 	end
 	local active = {}
 	for _, entry in ipairs(tracked) do
-		local name = ns.AuctionListName(entry.plan.profession.name)
-		if name then
-			active[name] = true
+		local profession = entry.plan.profession.name
+		local key = AuctionListKey(profession)
+		if key then
+			active[key] = true
 			local missing = MissingFromAuction(entry.items)
 			local signature = AuctionSignature(missing)
-			if auctionLists[name] ~= signature then
+			if auctionLists[key] ~= signature then
 				local pending = auctionLists
-				pending[name] = signature
-				if #missing == 0 then
-					ns.WriteOwnedAuctionList(name, {}, signature)
+				pending[key] = signature
+				-- An older SkillUp's list is recognised by the names of what it held, so those load too.
+				local named = { unpack(missing) }
+				for _, item in ipairs(LegacyDemand(key) or {}) do
+					named[#named + 1] = item
+				end
+				if #named == 0 then
+					ns.WriteOwnedAuctionList(profession, {}, signature)
 				else
-					WithNames(missing, function()
-						if pending == auctionLists and pending[name] == signature then
-							ns.WriteOwnedAuctionList(name, AuctionSearches(missing), signature)
+					WithNames(named, function()
+						if pending == auctionLists and pending[key] == signature then
+							local searches = AuctionSearches(missing)
+							if searches then
+								ns.WriteOwnedAuctionList(profession, searches, signature)
+							end
 						end
 					end)
 				end
 			end
 		end
 	end
-	for name in pairs(auctionLists) do
-		if not active[name] then
-			auctionLists[name] = nil
+	for key in pairs(auctionLists) do
+		if not active[key] then
+			auctionLists[key] = nil
 		end
 	end
 end
@@ -1049,8 +1205,12 @@ local function TrackerMenu(target, menu)
 	menu:Open(L["Open"], function()
 		return ns.OpenRoute(block.id)
 	end)
-	menu:End(L["Stop tracking"], function()
+	local stop = menu:End(L["Stop tracking"], function()
 		ns.SetTrackedByPlayer(block.id, false)
+	end)
+	stop:SetTooltip(function(tooltip)
+		tooltip:SetText(L["Stop tracking"], 1, 1, 1)
+		tooltip:AddLine(L["Track it again with the Track box on SkillUp's route page."], nil, nil, nil, true)
 	end)
 end
 
@@ -1205,7 +1365,7 @@ local function LayoutEntry(self, entry)
 	end
 	local shown = 0
 	for _, item in ipairs(entry.items) do
-		local have = ns.RouteDemand.Held(item)
+		local have = ns.RouteDemand.Gathered(item)
 		if have == nil or have < item.need then
 			if shown == MAX_OBJECTIVES then
 				block:AddObjective("Extra", "...", nil, nil, OBJECTIVE_DASH_STYLE_HIDE)

@@ -4,8 +4,7 @@ if GetLocale() ~= "zhCN" then
 	return
 end
 local L = ns.L
-L["The reagent search stays out of a linked profession window."] =
-	"材料搜索不再出现在链接的专业技能窗口中。" -- mt
+L["Bags and bank counted apart."] = "背包和银行分开计数。" -- mt
 L["Show money beside each recipe. Turning this off keeps prices in the recipe tooltip."] =
 	"在每个配方旁显示金钱。关闭后价格仍显示在配方鼠标提示中。" -- mt
 L["Show prices on recipe rows"] = "在配方行显示价格" -- mt
@@ -112,6 +111,11 @@ L["Gather %d %s"] = "采集%d个%s"
 L["Gathering skill on nodes"] = "采集点的采集技能"
 L["Hands"] = "手部"
 L["Have (bags and bank)"] = "已有（背包和银行）"
+L["Combine reagents in bags and bank"] = "合并背包和银行中的材料" -- mt
+L["Off: reagent tooltips show your bags and bank on separate lines, and the tracker counts a reagent as gathered only once it is in your bags."] =
+	"关闭时：材料提示分行显示背包和银行，追踪器只在材料位于背包中时才算作已收集。" -- mt
+L["Have (bags)"] = "已有（背包）" -- mt
+L["Have (bank)"] = "已有（银行）" -- mt
 L["Head"] = "头部"
 L["Herb and ore node tooltips show the skill they need and its colour at yours. Skinnable corpses show ? until the skinning rule is confirmed on Forever."] =
 	"草药和矿脉的鼠标提示会显示所需技能及其相对你技能的颜色。可剥皮的尸体在Forever上的剥皮规则确认前显示?。"
@@ -465,7 +469,7 @@ L["Nothing is tracked for %s."] = "没有正在追踪的 %s。" -- mt
 L["+%d more to train"] = "还有 %d 项要学习" -- mt
 L["Also train"] = "还要学习" -- mt
 L["Auctionator list: %s. Open the auction house, Shopping tab, pick it and Search; buy each row with a click."] =
-	"Auctionator 列表：%s。打开拍卖行，进入“购买”标签，选择该列表并搜索；每次点击购买一行。"
+	"Auctionator 列表：%s。打开拍卖行，进入“购物”标签，选择该列表并搜索；每次点击购买一行。"
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs nothing."] =
 	"开启（默认）：你可以采集、钓鱼或从生物身上剥取的试剂会从商人或拍卖行购买。关闭：自己获取不花费任何东西。"
 L["On (the default), a reagent you could gather, fish or loot from creatures is bought at a vendor or the auction house. Off, getting it yourself costs what it would sell for."] =
@@ -573,8 +577,8 @@ L["Show reagent search"] = "显示材料搜索"
 L["Click Search in the Professions window to find missing reagents. Without Auctionator, each click fills the auction house search box with the next reagent."] =
 	"点击专业窗口中的搜索来查找缺少的材料。如果未安装 Auctionator，每次点击会在拍卖行搜索框中填入下一种材料。"
 L["Keep Auctionator shopping lists"] = "保留 Auctionator 购物清单"
-L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search."] =
-	"为设为购买材料的追踪路线和配方搜索保存购物清单。关闭后不再保存购物清单，仍可使用搜索。"
+L["Save lists for tracked routes set to Buy reagents and for recipe searches. Turn this off to stop saving lists and keep using Search. If your Auctionator version cannot delete lists for SkillUp, the saved ones stay: delete them in Auctionator's Shopping tab."] =
+	"为设为购买材料的追踪路线和配方搜索保存购物清单。关闭后不再保存购物清单，仍可使用搜索。如果 Auctionator 版本无法为 SkillUp 删除清单，已保存的购物清单仍会保留：请在 Auctionator 的“购物”标签中删除它们。"
 
 L["Price route"] = "查询路线价格" -- mt
 L["Search for missing or old reagent prices using a temporary Auctionator shopping list."] =
@@ -586,3 +590,11 @@ L["Auctionator could not start the route search."] = "Auctionator 无法开始�
 L["Farm gathered materials in Gathering Guide"] = "在 Gathering Guide 中采集材料" -- mt
 L["The list keeps the game's own order while the gamepad interface is on."] =
 	"启用手柄界面时，列表保持游戏自身的顺序。" -- mt
+L["Sort the game's own rows (beta)"] = "排序游戏自带行（测试版）" -- mt
+L["Moves the game's own recipe rows instead of replacing the list, meant to keep bag items usable when the bank opens beside Professions. Pauses sorting while any category with recipes is collapsed. Takes effect after /reload."] =
+	"通过移动游戏自带的配方行来排序和筛选，而不是替换列表，用于在银行与专业窗口同时打开时保持背包物品可用。折叠包含配方的分类时会暂停排序。输入 /reload 后生效。" -- mt
+L["Track it again with the Track box on SkillUp's route page."] =
+	"在 SkillUp 的“路线”页面勾选“追踪”框即可再次追踪。" -- mt
+L["Cooldown"] = "冷却时间" -- mt
+L["Cooldown remaining"] = "剩余冷却时间" -- mt
+L["One craft per cooldown."] = "每次冷却只能制造一次。" -- mt
